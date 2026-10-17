@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { ArrowLeft, Clock } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { interactiveCardClasses } from "@/components/ui/card";
+import type { Service } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+interface ServiceCardProps {
+  service: Service;
+  categoryTitle?: string;
+  className?: string;
+}
+
+export function ServiceCard({ service, categoryTitle, className }: ServiceCardProps) {
+  return (
+    <article className={cn(interactiveCardClasses, "flex h-full flex-col", className)}>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          {categoryTitle ? <Badge tone="accent">{categoryTitle}</Badge> : <span />}
+          {service.featured ? <Badge tone="warning">پرتقاضا</Badge> : null}
+        </div>
+        <h3 className="mt-4 text-base font-bold text-foreground">
+          <Link
+            href={`/services/${service.slug}`}
+            className="rounded-sm transition-colors hover:text-primary"
+          >
+            {service.title}
+          </Link>
+        </h3>
+        <p className="mt-2 flex-1 text-sm leading-7 text-secondary-foreground">
+          {service.summary}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-secondary-foreground">
+          {service.timeline ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5 text-border-strong" aria-hidden="true" />
+              {service.timeline}
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+            برآورد اختصاصی قیمت
+          </span>
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <Link
+            href={`/services/${service.slug}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-accent-hover"
+          >
+            جزئیات خدمت
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href={`/request?service=${service.slug}`}
+            className="text-sm font-medium text-secondary-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
+            ثبت درخواست
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

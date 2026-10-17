@@ -1,69 +1,229 @@
-import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
+import { ArticleCard } from "@/components/blog/article-card";
+import { HomeHero } from "@/components/home/home-hero";
+import { NeedsGrid } from "@/components/home/needs-grid";
+import { WhyUsGrid } from "@/components/home/why-us-grid";
+import { IndustryCard } from "@/components/industries/industry-card";
+import { PackageCard } from "@/components/packages/package-card";
+import { PortfolioCard } from "@/components/portfolio/portfolio-card";
+import { ServiceCard } from "@/components/services/service-card";
+import { CategoryCard } from "@/components/services/category-card";
+import { CTASection } from "@/components/ui/cta-section";
+import { Container } from "@/components/ui/container";
+import { ProcessTimeline } from "@/components/ui/process-timeline";
+import { SectionHeading } from "@/components/ui/section-heading";
+import {
+  getArticles,
+  getCategories,
+  getFeaturedPackages,
+  getFeaturedPortfolioProjects,
+  getIndustries,
+  getProcessSteps,
+  getServices,
+} from "@/lib/data";
+import { ButtonLink } from "@/components/ui/button";
 
-export default function Home() {
+export default async function HomePage() {
+  const [
+    categories,
+    services,
+    featuredPackages,
+    processSteps,
+    portfolioProjects,
+    industries,
+    articles,
+  ] = await Promise.all([
+    getCategories(),
+    getServices(),
+    getFeaturedPackages(),
+    getProcessSteps(),
+    getFeaturedPortfolioProjects(),
+    getIndustries(),
+    getArticles(),
+  ]);
+
+  const serviceCountByCategory = categories.map((category) => ({
+    category,
+    count: services.filter((service) => service.categorySlug === category.slug).length,
+  }));
+
+  const highlightedServices = services.filter((service) => service.featured).slice(0, 3);
+  const latestArticles = articles.slice(0, 3);
+  const categoryTitles = Object.fromEntries(
+    categories.map((category) => [category.slug, category.title]),
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <HomeHero />
+
+      <section className="py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="حوزه‌های خدمت"
+            title="چهار مسیر که با هم یک راهکار کامل می‌سازند"
+            description="هر مسیر به‌تنهایی هم قابل سفارش است؛ اما وقتی با هم چیده شوند، کسب‌وکار شما یک چهره و یک مسیر منسجم دارد."
+            action={{ label: "مشاهده همه خدمات", href: "/services" }}
+          />
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {serviceCountByCategory.map(({ category, count }) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                serviceCount={count}
+              />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-y border-border bg-white py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="از کجا شروع کنم؟"
+            title="اگر با یکی از این موقعیت‌ها روبه‌رو هستید، نقطه شروع را ببینید"
+            description="لازم نیست از قبل بدانید چه خدمتی لازم دارید؛ از نزدیک‌ترین مشکل خود شروع کنید."
+            action={{ label: "مطمئن نیستم؛ مشورت می‌خواهم", href: "/consultation" }}
+          />
+          <div className="mt-10">
+            <NeedsGrid />
+          </div>
+        </Container>
+      </section>
+
+      <section className="py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="بسته‌های خدمت"
+            title="بسته‌های آماده بر اساس نیاز، نه فقط فهرست خدمات"
+            description="بسته‌ها ترکیبی از خدمات مرتبط هستند تا به‌جای سفارش‌های پراکنده، مسیر مشخصی را شروع کنید."
+            action={{ label: "مشاهده همه بسته‌ها", href: "/packages" }}
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {featuredPackages.map((pkg) => (
+              <PackageCard key={pkg.id} pkg={pkg} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-y border-border bg-white py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="فرایند همکاری"
+            title="مسیر روشن از ثبت درخواست تا تحویل"
+            description="در هر مرحله می‌دانید چه اتفاقی می‌افتد، چه چیزی تحویل می‌گیرید و نقش شما چیست."
+            action={{ label: "جزئیات فرایند هفت‌مرحله‌ای", href: "/process" }}
+          />
+          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+            <ProcessTimeline steps={processSteps} />
+            <div>
+              <SectionHeading
+                as="h3"
+                title="چند خدمت که بیشترین شروع از آن‌ها اتفاق می‌افتد"
+                className="mb-6"
+              />
+              <div className="grid gap-5">
+                {highlightedServices.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    categoryTitle={categoryTitles[service.categorySlug]}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <section className="py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="نمونه‌کارها"
+            title="پروژه‌های نمایشی؛ برای اینکه ساختار کار را ببینید"
+            description="این نمونه‌ها وضعیت ساختگی و برچسب‌گذاری‌شده هستند و ادعای کار برای مشتری واقعی ندارند. هدف، نمایش مسیر و خروجی هر پروژه است."
+            action={{ label: "مشاهده همه نمونه‌کارها", href: "/portfolio" }}
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {portfolioProjects.map((project) => (
+              <PortfolioCard
+                key={project.id}
+                project={project}
+                categoryTitle={categoryTitles[project.categorySlug]}
+              />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-y border-border bg-white py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="چرا پارس نگار"
+            title="هماهنگی کامل، از نیازسنجی تا تحویل"
+            description="به‌جای هماهنگی چند تأمین‌کننده، یک نقطه ارتباط دارید و خروجی‌ها با هم هماهنگ تحویل داده می‌شوند."
+            action={{ label: "درباره پارس نگار", href: "/about" }}
+          />
+          <div className="mt-10">
+            <WhyUsGrid />
+          </div>
+        </Container>
+      </section>
+
+      <section className="py-section-mobile md:py-section">
+        <Container>
+          <SectionHeading
+            eyebrow="حوزه‌های فعالیت"
+            title="آشناترین حوزه را انتخاب کنید"
+            description="برای هر حوزه، چالش‌های رایج و خدمات مناسب آن بررسی شده است."
+            action={{ label: "مشاهده همه حوزه‌ها", href: "/industries" }}
+          />
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {industries.map((industry) => (
+              <IndustryCard key={industry.id} industry={industry} />
+            ))}
+            <div className="flex items-center justify-center rounded-xl border border-dashed border-border-strong bg-muted/40 p-6">
+              <div className="text-center">
+                <p className="text-sm font-semibold text-foreground">
+                  حوزه شما در فهرست نیست؟
+                </p>
+                <p className="mt-1 text-xs leading-6 text-secondary-foreground">
+                  نیاز خود را ثبت کنید؛ راهکار متناسب پیشنهاد می‌شود.
+                </p>
+                <ButtonLink href="/consultation" variant="secondary" size="sm" className="mt-4">
+                  ثبت نیاز
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </ButtonLink>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <CTASection
+        title="راهکار مناسب کسب‌وکار شما از یک جلسه کوتاه شروع می‌شود"
+        description="نیاز خود را توضیح دهید؛ پس از بررسی، مسیر پیشنهادی، برآورد هزینه و زمان‌بندی را دریافت می‌کنید."
+        primaryAction={{ label: "ثبت درخواست پروژه", href: "/request" }}
+        secondaryAction={{ label: "درخواست مشاوره اولیه", href: "/consultation" }}
+        note="پیرامون شرایط و هزینه خدمات، پیش از شروع همکاری برآورد شفاف ارائه می‌شود."
+      />
+
+      <section className="pb-section-mobile pt-6 md:pb-section">
+        <Container>
+          <SectionHeading
+            eyebrow="مجله پارس نگار"
+            title="راهنمای عملی برای کسب‌وکارهای در حال رشد"
+            description="مقالات کوتاه درباره برند، چاپ، وب و بهبود فرایندها؛ با زبان ساده و مثال‌های محلی."
+            action={{ label: "مشاهده همه مقالات", href: "/blog" }}
+          />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {latestArticles.map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+        </Container>
+      </section>
+    </>
   );
 }

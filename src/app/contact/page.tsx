@@ -1,0 +1,119 @@
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ContactForm } from "@/components/forms/contact-form";
+import { PageHero } from "@/components/pages/page-hero";
+import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/ui/container";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { contactConfig } from "@/data/site-config";
+import { getCategories } from "@/lib/data";
+import { createPageMetadata } from "@/lib/metadata";
+
+export const metadata = createPageMetadata({
+  title: "تماس با ما",
+  description:
+    "راه‌های ارتباط با پارس نگار، ساعات پاسخ‌گویی و فرم ارسال پیام برای طرح سؤال یا هماهنگی.",
+  path: "/contact",
+});
+
+const channelIcons = [Phone, Mail, MapPin] as const;
+
+export default async function ContactPage() {
+  const categories = await getCategories();
+
+  return (
+    <>
+      <PageHero
+        eyebrow="تماس با ما"
+        title="در ارتباط باشیم"
+        description="برای طرح سؤال، هماهنگی جلسه یا پیگیری، از فرم این صفحه یا اطلاعات تماس زیر استفاده کنید. پاسخ‌گویی معمولاً در روزهای کاری انجام می‌شود."
+      />
+
+      <section className="py-10 md:py-14">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
+          <div className="flex flex-col gap-6">
+            <div className="rounded-xl border border-border bg-white p-6 shadow-card">
+              <h2 className="text-base font-bold text-foreground">
+                اطلاعات تماس
+              </h2>
+              <p className="mt-2 text-xs leading-6 text-secondary-foreground">
+                مقادیر زیر نمونه هستند و پس از پیکربندی رسمی جایگزین می‌شوند.
+              </p>
+              <ul className="mt-5 flex flex-col gap-5">
+                {contactConfig.channels.map((channel, index) => {
+                  const Icon = channelIcons[index] ?? Phone;
+                  return (
+                    <li key={channel.label} className="flex items-start gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                        <Icon className="size-4.5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                          {channel.label}
+                          {channel.isPlaceholder ? (
+                            <Badge tone="warning">نمونه</Badge>
+                          ) : null}
+                        </p>
+                        <p className="mt-1 text-sm text-secondary-foreground">
+                          {channel.value}
+                        </p>
+                        {channel.note ? (
+                          <p className="mt-1 text-xs leading-6 text-secondary-foreground/80">
+                            {channel.note}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-6 flex items-start gap-3 border-t border-border pt-5">
+                <Clock className="mt-0.5 size-4.5 shrink-0 text-accent" aria-hidden="true" />
+                <p className="text-sm leading-7 text-secondary-foreground">
+                  {contactConfig.hours}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-dashed border-border-strong bg-muted/40 p-6">
+              <p className="text-sm font-bold text-foreground">
+                موقعیت روی نقشه
+              </p>
+              <p className="mt-2 text-xs leading-6 text-secondary-foreground">
+                {contactConfig.mapNote}
+              </p>
+              <p className="mt-3 text-xs leading-6 text-secondary-foreground">
+                {contactConfig.addressNote}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-white p-6 shadow-card">
+              <p className="text-sm font-bold text-foreground">شبکه‌های اجتماعی</p>
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {contactConfig.socials.map((social) => (
+                  <span
+                    key={social.label}
+                    className="inline-flex items-center rounded-full border border-border bg-muted px-3.5 py-1.5 text-xs text-secondary-foreground"
+                    title="پس از پیکربندی فعال می‌شود"
+                  >
+                    {social.label} — به‌زودی
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <SectionHeading
+              eyebrow="فرم تماس"
+              title="پیام خود را بفرستید"
+              description="اطلاعات لازم را تکمیل کنید؛ در اولین فرصت کاری پاسخ داده می‌شود."
+            />
+            <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card sm:p-8">
+              <ContactForm categories={categories} />
+            </div>
+          </div>
+        </Container>
+      </section>
+    </>
+  );
+}

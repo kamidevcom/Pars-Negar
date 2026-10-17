@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="پارس نگار">
+  <rect width="64" height="64" rx="14" fill="#1E3A8A"/>
+  <path d="M20 46V18h13.5c6.1 0 10.5 4 10.5 9.8s-4.4 9.8-10.5 9.8H27V46h-7Zm7-14.2h5.6c2.6 0 4.4-1.6 4.4-4s-1.8-4-4.4-4H27v8Z" fill="#FFFFFF"/>
+  <rect x="17" y="50" width="30" height="3" rx="1.5" fill="#3B82F6"/>
+</svg>

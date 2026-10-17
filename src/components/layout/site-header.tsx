@@ -1,0 +1,206 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+import { ChevronDown, Menu, Search } from "lucide-react";
+import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
+import { cn } from "@/lib/utils";
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function isGroupActive(pathname: string, hrefs: string[]): boolean {
+  return hrefs.some((href) => isRouteActive(pathname, href));
+}
+
+function navLinkClasses(active: boolean) {
+  return cn(
+    "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+    active ? "text-primary" : "text-foreground hover:text-primary",
+  );
+}
+
+interface NavDropdownProps {
+  label: string;
+  items: { label: string; href: string; description?: string }[];
+  active: boolean;
+  menuLabel: string;
+}
+
+function NavDropdown({ label, items, active, menuLabel }: NavDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setOpen(false);
+          wrapperRef.current?.querySelector("button")?.focus();
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+        className={cn(navLinkClasses(active), "inline-flex items-center gap-1")}
+      >
+        {label}
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+          aria-hidden="true"
+        />
+      </button>
+      {open ? (
+        <div className="absolute top-full right-0 z-50 w-72 pt-2">
+          <ul
+            aria-label={menuLabel}
+            className="overflow-hidden rounded-xl border border-border bg-white py-2 shadow-card-hover"
+          >
+            {items.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "block px-4 py-2.5 text-sm transition-colors",
+                    isRouteActive(pathname, item.href)
+                      ? "bg-primary-soft font-semibold text-primary"
+                      : "text-foreground hover:bg-muted",
+                  )}
+                >
+                  {item.label}
+                  {item.description ? (
+                    <span className="mt-0.5 block text-xs text-secondary-foreground">
+                      {item.description}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const serviceHrefs = servicesNav.map((item) => item.href);
+  const aboutHrefs = aboutNav.map((item) => item.href);
+
+  const topLevelNav = mainNav.filter(
+    (item) => !["/", "/services", "/about"].includes(item.href),
+  );
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="flex flex-col leading-tight"
+          aria-label={`${siteConfig.name}، صفحه اصلی`}
+        >
+          <span className="text-lg font-extrabold text-primary">{siteConfig.name}</span>
+          <span className="hidden text-[11px] text-secondary-foreground sm:block">
+            {siteConfig.tagline}
+          </span>
+        </Link>
+
+        <nav aria-label="ناوبری اصلی" className="hidden lg:block">
+          <ul className="flex items-center gap-0.5">
+            <li>
+              <Link href="/" className={navLinkClasses(pathname === "/")}>
+                خانه
+              </Link>
+            </li>
+            <li>
+              <NavDropdown
+                label="خدمات"
+                items={servicesNav}
+                active={isGroupActive(pathname, serviceHrefs)}
+                menuLabel="فهرست خدمات"
+              />
+            </li>
+            {topLevelNav.slice(0, 3).map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={navLinkClasses(isRouteActive(pathname, item.href))}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <NavDropdown
+                label="درباره ما"
+                items={aboutNav}
+                active={isGroupActive(pathname, aboutHrefs)}
+                menuLabel="درباره پارس نگار"
+              />
+            </li>
+            {topLevelNav.slice(3).map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={navLinkClasses(isRouteActive(pathname, item.href))}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="جست‌وجو در سایت"
+            className="flex size-10 items-center justify-center rounded-lg text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Link>
+          <ButtonLink href="/request" size="sm" className="hidden sm:inline-flex">
+            ثبت درخواست
+          </ButtonLink>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="باز کردن منو"
+            aria-expanded={mobileOpen}
+            className="flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted lg:hidden"
+          >
+            <Menu className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      </Container>
+      <MobileNavigation
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        pathname={pathname}
+      />
+    </header>
+  );
+}
