@@ -1,0 +1,90 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getDatabase } from "@/lib/server/database";
+import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
+
+export const runtime = "nodejs";
+
+const statuses = ["new", "in_progress", "completed", "cancelled"] as const;
+type SubmissionStatus = (typeof statuses)[number];
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function isSubmissionStatus(value: unknown): value is SubmissionStatus {
+  return typeof value === "string" && statuses.includes(value as SubmissionStatus);
+}
+
+export async function GET(request: NextRequest) {
+  if (!isAdminRequest(request)) return json({ error: "برای مشاهده درخواست‌ها وارد پنل شوید." }, 401);
+  const search = request.nextUrl.searchParams;
+  const rawOffset = Number(search.get("offset") ?? 0);
+  const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? Math.min(rawOffset, 100_000) : 0;
+  const status = search.get("status");
+
+  try {
+    const sql = getDatabase();
+    const rows = status && isSubmissionStatus(status)
+      ? await sql`
+          SELECT id, kind, reference_id, requester_name, contact_value,
+                 preferred_contact, payload, status, internal_note, created_at, updated_at
+          FROM form_submissions
+          WHERE status = ${status}
+          ORDER BY created_at DESC
+          LIMIT 50 OFFSET ${offset}
+        `
+      : await sql`
+          SELECT id, kind, reference_id, requester_name, contact_value,
+                 preferred_contact, payload, status, internal_note, created_at, updated_at
+          FROM form_submissions
+          ORDER BY created_at DESC
+          LIMIT 50 OFFSET ${offset}
+        `;
+    const counts = await sql`
+      SELECT status, COUNT(*)::integer AS count
+      FROM form_submissions
+      GROUP BY status
+    `;
+    return json({ submissions: rows, counts, offset, pageSize: 50 });
+  } catch {
+    return json({ error: "دریافت درخواست‌ها با خطا روبه‌رو شد." }, 503);
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  if (!isAdminRequest(request)) return json({ error: "برای مدیریت درخواست‌ها وارد پنل شوید." }, 401);
+  if (!isSameOriginRequest(request)) return json({ error: "درخواست معتبر نیست." }, 403);
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "درخواست معتبر نیست." }, 400);
+  }
+
+  if (!body || typeof body !== "object" || !("id" in body) || !("status" in body) || !("internalNote" in body)) {
+    return json({ error: "اطلاعات درخواست کامل نیست." }, 422);
+  }
+
+  const { id, status, internalNote } = body;
+  if (typeof id !== "string" || !/^\d+$/.test(id) || !isSubmissionStatus(status)) {
+    return json({ error: "وضعیت یا شناسه درخواست معتبر نیست." }, 422);
+  }
+  if (typeof internalNote !== "string" || internalNote.length > 2000) {
+    return json({ error: "یادداشت داخلی حداکثر ۲۰۰۰ نویسه است." }, 422);
+  }
+
+  try {
+    const sql = getDatabase();
+    const updated = await sql`
+      UPDATE form_submissions
+      SET status = ${status}, internal_note = ${internalNote.trim() || null}, updated_at = NOW()
+      WHERE id = ${id}
+      RETURNING id, status, internal_note, updated_at
+    `;
+    if (updated.length === 0) return json({ error: "درخواست پیدا نشد." }, 404);
+    return json({ submission: updated[0] });
+  } catch {
+    return json({ error: "ذخیره تغییرات با خطا روبه‌رو شد." }, 503);
+  }
+}

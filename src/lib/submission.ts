@@ -1,23 +1,4 @@
-import type {
-  ConsultationRequest,
-  ProjectInquiry,
-  SubmissionResult,
-} from "@/lib/types";
-
-function simulateDelay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-function generateReferenceId(prefix: string): string {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.floor(Math.random() * 46656)
-    .toString(36)
-    .toUpperCase()
-    .padStart(3, "0");
-  return `${prefix}-${timestamp}-${random}`;
-}
+import type { ConsultationRequest, ProjectInquiry, SubmissionResult } from "@/lib/types";
 
 export interface SubmissionPayload {
   kind: "inquiry" | "consultation";
@@ -25,16 +6,36 @@ export interface SubmissionPayload {
 }
 
 async function submit(payload: SubmissionPayload): Promise<SubmissionResult> {
-  await simulateDelay(900);
-  return {
-    ok: true,
-    referenceId: generateReferenceId(
-      payload.kind === "inquiry" ? "REQ" : "CON",
-    ),
-    submittedAt: new Date().toISOString(),
-    message:
-      "درخواست شما به‌صورت محلی ثبت شد. این نسخه نمایشی است و اطلاعات به سرور ارسال نشده است؛ در نسخه متصل، درخواست مستقیماً وارد صف بررسی می‌شود.",
-  };
+  try {
+    const response = await fetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, website: "" }),
+      cache: "no-store",
+    });
+    const result = (await response.json()) as Partial<SubmissionResult>;
+    if (response.ok && result.ok && result.referenceId && result.submittedAt) {
+      return {
+        ok: true,
+        referenceId: result.referenceId,
+        submittedAt: result.submittedAt,
+        message: result.message || "درخواست شما برای بررسی ارسال شد.",
+      };
+    }
+    return {
+      ok: false,
+      referenceId: "",
+      submittedAt: "",
+      message: result.message || "ثبت درخواست موقتاً ممکن نیست. کمی بعد دوباره تلاش کنید.",
+    };
+  } catch {
+    return {
+      ok: false,
+      referenceId: "",
+      submittedAt: "",
+      message: "ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.",
+    };
+  }
 }
 
 export async function submitProjectInquiry(

@@ -90,6 +90,7 @@ export function InquiryForm({
   const [errors, setErrors] = useState<FieldErrors<InquiryFieldName>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [submissionError, setSubmissionError] = useState("");
   const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   const serviceOptions = useMemo(() => {
@@ -106,9 +107,11 @@ export function InquiryForm({
 
   function update<K extends keyof InquiryFormState>(key: K, value: InquiryFormState[K]) {
     setForm((previous) => ({ ...previous, [key]: value }));
+    setSubmissionError("");
   }
 
   function handleCategoryChange(value: string) {
+    setSubmissionError("");
     setForm((previous) => {
       const serviceStillValid = previous.serviceSlug
         ? services.some(
@@ -126,6 +129,7 @@ export function InquiryForm({
   }
 
   function handleServiceChange(value: string) {
+    setSubmissionError("");
     const service = services.find((item) => item.slug === value);
     setForm((previous) => ({
       ...previous,
@@ -166,6 +170,11 @@ export function InquiryForm({
 
     setStatus("submitting");
     const submission = await submitProjectInquiry(payload);
+    if (!submission.ok) {
+      setSubmissionError(submission.message);
+      setStatus("idle");
+      return;
+    }
     setResult(submission);
     setStatus("success");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -213,6 +222,8 @@ export function InquiryForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+      <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] size-px opacity-0" />
+      {submissionError ? <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft/60 p-4 text-sm text-danger">{submissionError}</p> : null}
       {errorList.length > 0 ? (
         <div
           ref={errorSummaryRef}
