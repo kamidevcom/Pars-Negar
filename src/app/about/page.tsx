@@ -92,7 +92,7 @@ export default async function AboutPage() {
               </div>
             </dl>
             <p className="mt-5 rounded-lg bg-muted/70 p-4 text-xs leading-6 text-secondary-foreground">
-              این وب‌سایت نسخه نمایشی است و اطلاعات تماس و نمونه‌کارهای آن
+              این وب‌سایت نسخه نمایشی است و نمونه‌کارهای آن
               نمونه هستند؛ داده‌های واقعی پس از راه‌اندازی جایگزین می‌شوند.
             </p>
           </div>

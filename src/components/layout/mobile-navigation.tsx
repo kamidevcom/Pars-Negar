@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { aboutNav, mainNav, servicesNav } from "@/data/site-config";
 import { cn } from "@/lib/utils";
 
 interface MobileNavigationProps {
@@ -84,8 +85,7 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <Link href="/" className="flex flex-col leading-tight" onClick={onClose}>
-            <span className="text-base font-extrabold text-primary">{siteConfig.name}</span>
-            <span className="text-[11px] text-secondary-foreground">{siteConfig.tagline}</span>
+            <BrandLogo />
           </Link>
           <button
             ref={closeButtonRef}

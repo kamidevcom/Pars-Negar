@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { CopyrightYear } from "@/components/layout/copyright-year";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -14,7 +15,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const channelIcons = {
-  "شماره تماس": Phone,
+  "شماره اصلی": Phone,
+  "شماره دیگر": Phone,
   ایمیل: Mail,
   "نشانی دفتر": MapPin,
 } as const;
@@ -40,8 +42,9 @@ export function SiteFooter() {
       <Container className="py-12 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
-            <p className="text-lg font-extrabold">{siteConfig.name}</p>
-            <p className="mt-1 text-xs text-white/60">{siteConfig.tagline}</p>
+            <Link href="/" aria-label={`${siteConfig.name}، صفحه اصلی`}>
+              <BrandLogo inverse />
+            </Link>
             <p className="mt-4 text-sm leading-7 text-white/75">
               {siteConfig.description}
             </p>
@@ -98,7 +101,11 @@ export function SiteFooter() {
                     <div>
                       <p className="text-xs text-white/60">{channel.label}</p>
                       <p className="text-sm text-white/90">
-                        {channel.value}
+                        {channel.href ? (
+                          <a href={channel.href} dir="ltr" className="inline-block hover:underline">
+                            {channel.value}
+                          </a>
+                        ) : channel.value}
                         {channel.isPlaceholder ? (
                           <Badge
                             tone="neutral"
@@ -127,6 +134,9 @@ export function SiteFooter() {
                 ))}
               </ul>
             ) : null}
+            <p className="mt-4 text-xs leading-6 text-white/75">
+              {contactConfig.addressNote}
+            </p>
           </div>
         </div>
 
@@ -140,7 +150,7 @@ export function SiteFooter() {
             © <CopyrightYear /> {siteConfig.name} — همه حقوق محفوظ است.
           </p>
           <p>
-            اطلاعات تماس این نسخه، مقادیر نمونه و قابل پیکربندی هستند.
+            {contactConfig.hours}
           </p>
         </div>
       </Container>

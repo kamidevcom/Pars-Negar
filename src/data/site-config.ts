@@ -48,35 +48,35 @@ export const footerLegalNav: NavItem[] = [
 export const contactConfig: ContactConfiguration = {
   channels: [
     {
-      label: "شماره تماس",
-      value: "۰۰۰ - ۰۰۰۰۰۰۰",
-      isPlaceholder: true,
-      note: "این مقدار نمونه است و پس از پیکربندی رسمی به‌روزرسانی می‌شود.",
+      label: "شماره اصلی",
+      value: "۰۹۳۸۵۶۳۱۵۲۲",
+      href: "tel:+989385631522",
+      isPlaceholder: false,
     },
     {
-      label: "ایمیل",
-      value: "info@example.com",
-      isPlaceholder: true,
-      note: "این مقدار نمونه است و جایگزین نشده است.",
+      label: "شماره دیگر",
+      value: "۰۹۱۵۸۳۴۵۴۵۷",
+      href: "tel:+989158345457",
+      isPlaceholder: false,
     },
     {
       label: "نشانی دفتر",
-      value: "نشانی دفتر هنوز ثبت نشده است",
-      isPlaceholder: true,
-      note: "برای هماهنگی حضوری، از فرم درخواست استفاده کنید.",
+      value: "مشهد، بلوار معلم، معلم ۱۹",
+      isPlaceholder: false,
+      note: "مراجعه حضوری با هماهنگی قبلی",
     },
   ],
-  hours: "پاسخ‌گویی به درخواست‌ها: شنبه تا چهارشنبه، درخواست‌های آنلاین در همه ساعات قابل ثبت است.",
-  addressNote:
-    "تا زمان ثبت نشانی رسمی، هماهنگی جلسات و ارسال مدارک از طریق فرم درخواست انجام می‌شود.",
+  hours: "ساعت پاسخ‌گویی: همه‌روزه، از ساعت ۹ صبح تا ۲۲.",
+  addressNote: "مراجعه حضوری با هماهنگی قبلی",
   socials: [
-    { label: "اینستاگرام", href: "#", configured: false },
-    { label: "لینکدین", href: "#", configured: false },
-    { label: "تلگرام", href: "#", configured: false },
+    {
+      label: "اینستاگرام",
+      href: "https://www.instagram.com/pars.negar.co/",
+      configured: true,
+    },
   ],
   mapConfigured: false,
-  mapNote:
-    "موقعیت مکانی روی نقشه نمایش داده نمی‌شود، زیرا نشانی رسمی هنوز در پیکربندی ثبت نشده است.",
+  mapNote: "",
 };
 
 export const budgetRanges = [

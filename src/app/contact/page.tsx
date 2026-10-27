@@ -15,17 +15,23 @@ export const metadata = createPageMetadata({
   path: "/contact",
 });
 
-const channelIcons = [Phone, Mail, MapPin] as const;
+const channelIcons = {
+  "شماره اصلی": Phone,
+  "شماره دیگر": Phone,
+  ایمیل: Mail,
+  "نشانی دفتر": MapPin,
+} as const;
 
 export default async function ContactPage() {
   const categories = await getCategories();
+  const configuredSocials = contactConfig.socials.filter((social) => social.configured);
 
   return (
     <>
       <PageHero
         eyebrow="تماس با ما"
         title="در ارتباط باشیم"
-        description="برای طرح سؤال، هماهنگی جلسه یا پیگیری، از فرم این صفحه یا اطلاعات تماس زیر استفاده کنید. پاسخ‌گویی معمولاً در روزهای کاری انجام می‌شود."
+        description={`برای طرح سؤال، هماهنگی جلسه یا پیگیری، از فرم این صفحه یا اطلاعات تماس زیر استفاده کنید. ${contactConfig.hours}`}
       />
 
       <section className="py-10 md:py-14">
@@ -35,12 +41,9 @@ export default async function ContactPage() {
               <h2 className="text-base font-bold text-foreground">
                 اطلاعات تماس
               </h2>
-              <p className="mt-2 text-xs leading-6 text-secondary-foreground">
-                مقادیر زیر نمونه هستند و پس از پیکربندی رسمی جایگزین می‌شوند.
-              </p>
               <ul className="mt-5 flex flex-col gap-5">
-                {contactConfig.channels.map((channel, index) => {
-                  const Icon = channelIcons[index] ?? Phone;
+                {contactConfig.channels.map((channel) => {
+                  const Icon = channelIcons[channel.label as keyof typeof channelIcons] ?? Phone;
                   return (
                     <li key={channel.label} className="flex items-start gap-3">
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
@@ -54,7 +57,11 @@ export default async function ContactPage() {
                           ) : null}
                         </p>
                         <p className="mt-1 text-sm text-secondary-foreground">
-                          {channel.value}
+                          {channel.href ? (
+                            <a href={channel.href} dir="ltr" className="inline-block hover:underline">
+                              {channel.value}
+                            </a>
+                          ) : channel.value}
                         </p>
                         {channel.note ? (
                           <p className="mt-1 text-xs leading-6 text-secondary-foreground/80">
@@ -76,12 +83,9 @@ export default async function ContactPage() {
 
             <div className="rounded-xl border border-dashed border-border-strong bg-muted/40 p-6">
               <p className="text-sm font-bold text-foreground">
-                موقعیت روی نقشه
+                مراجعه حضوری
               </p>
               <p className="mt-2 text-xs leading-6 text-secondary-foreground">
-                {contactConfig.mapNote}
-              </p>
-              <p className="mt-3 text-xs leading-6 text-secondary-foreground">
                 {contactConfig.addressNote}
               </p>
             </div>
@@ -89,14 +93,14 @@ export default async function ContactPage() {
             <div className="rounded-xl border border-border bg-white p-6 shadow-card">
               <p className="text-sm font-bold text-foreground">شبکه‌های اجتماعی</p>
               <div className="mt-3 flex flex-wrap gap-2.5">
-                {contactConfig.socials.map((social) => (
-                  <span
+                {configuredSocials.map((social) => (
+                  <a
                     key={social.label}
-                    className="inline-flex items-center rounded-full border border-border bg-muted px-3.5 py-1.5 text-xs text-secondary-foreground"
-                    title="پس از پیکربندی فعال می‌شود"
+                    href={social.href}
+                    className="inline-flex items-center rounded-full border border-border bg-muted px-3.5 py-1.5 text-xs text-secondary-foreground hover:underline"
                   >
-                    {social.label} — به‌زودی
-                  </span>
+                    {social.label}
+                  </a>
                 ))}
               </div>
             </div>

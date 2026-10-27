@@ -1,16 +1,17 @@
 import { ArrowLeft } from "lucide-react";
 import { ArticleCard } from "@/components/blog/article-card";
 import { HomeHero } from "@/components/home/home-hero";
+import { HomeServices } from "@/components/home/home-services";
+import { HomeProcess } from "@/components/home/home-process";
+import styles from "@/components/home/home.module.css";
 import { NeedsGrid } from "@/components/home/needs-grid";
 import { WhyUsGrid } from "@/components/home/why-us-grid";
 import { IndustryCard } from "@/components/industries/industry-card";
 import { PackageCard } from "@/components/packages/package-card";
 import { PortfolioCard } from "@/components/portfolio/portfolio-card";
 import { ServiceCard } from "@/components/services/service-card";
-import { CategoryCard } from "@/components/services/category-card";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
-import { ProcessTimeline } from "@/components/ui/process-timeline";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
   getArticles,
@@ -54,10 +55,10 @@ export default async function HomePage() {
   );
 
   return (
-    <>
-      <HomeHero />
+    <div className={styles.page}>
+      <HomeHero serviceCount={services.length} categoryCount={categories.length} />
 
-      <section className="py-section-mobile md:py-section">
+      <section className={styles.section}>
         <Container>
           <SectionHeading
             eyebrow="حوزه‌های خدمت"
@@ -65,33 +66,24 @@ export default async function HomePage() {
             description="هر مسیر به‌تنهایی هم قابل سفارش است؛ اما وقتی با هم چیده شوند، کسب‌وکار شما یک چهره و یک مسیر منسجم دارد."
             action={{ label: "مشاهده همه خدمات", href: "/services" }}
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {serviceCountByCategory.map(({ category, count }) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                serviceCount={count}
-              />
-            ))}
-          </div>
+          <HomeServices items={serviceCountByCategory} />
         </Container>
       </section>
 
-      <section className="border-y border-border bg-white py-section-mobile md:py-section">
-        <Container>
+      <section className={`${styles.section} ${styles.needsSection}`}>
+        <Container className={styles.needsLayout}>
           <SectionHeading
+            className={styles.needsIntro}
             eyebrow="از کجا شروع کنم؟"
             title="اگر با یکی از این موقعیت‌ها روبه‌رو هستید، نقطه شروع را ببینید"
             description="لازم نیست از قبل بدانید چه خدمتی لازم دارید؛ از نزدیک‌ترین مشکل خود شروع کنید."
             action={{ label: "مطمئن نیستم؛ مشورت می‌خواهم", href: "/consultation" }}
           />
-          <div className="mt-10">
-            <NeedsGrid />
-          </div>
+          <NeedsGrid />
         </Container>
       </section>
 
-      <section className="py-section-mobile md:py-section">
+      <section className={`${styles.section} ${styles.packages}`}>
         <Container>
           <SectionHeading
             eyebrow="بسته‌های خدمت"
@@ -107,7 +99,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="border-y border-border bg-white py-section-mobile md:py-section">
+      <section className={`${styles.section} ${styles.processSection}`}>
         <Container>
           <SectionHeading
             eyebrow="فرایند همکاری"
@@ -116,8 +108,8 @@ export default async function HomePage() {
             action={{ label: "جزئیات فرایند هفت‌مرحله‌ای", href: "/process" }}
           />
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
-            <ProcessTimeline steps={processSteps} />
-            <div>
+            <HomeProcess steps={processSteps} />
+            <div className={styles.featuredServices}>
               <SectionHeading
                 as="h3"
                 title="چند خدمت که بیشترین شروع از آن‌ها اتفاق می‌افتد"
@@ -137,7 +129,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="py-section-mobile md:py-section">
+      <section className={`${styles.section} ${styles.portfolio}`}>
         <Container>
           <SectionHeading
             eyebrow="نمونه‌کارها"
@@ -157,7 +149,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="border-y border-border bg-white py-section-mobile md:py-section">
+      <section className={`${styles.section} ${styles.whySection}`}>
         <Container>
           <SectionHeading
             eyebrow="چرا پارس نگار"
@@ -165,13 +157,11 @@ export default async function HomePage() {
             description="به‌جای هماهنگی چند تأمین‌کننده، یک نقطه ارتباط دارید و خروجی‌ها با هم هماهنگ تحویل داده می‌شوند."
             action={{ label: "درباره پارس نگار", href: "/about" }}
           />
-          <div className="mt-10">
-            <WhyUsGrid />
-          </div>
+          <WhyUsGrid />
         </Container>
       </section>
 
-      <section className="py-section-mobile md:py-section">
+      <section className={`${styles.section} ${styles.industries}`}>
         <Container>
           <SectionHeading
             eyebrow="حوزه‌های فعالیت"
@@ -202,6 +192,7 @@ export default async function HomePage() {
       </section>
 
       <CTASection
+        className={styles.homeCta}
         title="راهکار مناسب کسب‌وکار شما از یک جلسه کوتاه شروع می‌شود"
         description="نیاز خود را توضیح دهید؛ پس از بررسی، مسیر پیشنهادی، برآورد هزینه و زمان‌بندی را دریافت می‌کنید."
         primaryAction={{ label: "ثبت درخواست پروژه", href: "/request" }}
@@ -209,7 +200,7 @@ export default async function HomePage() {
         note="پیرامون شرایط و هزینه خدمات، پیش از شروع همکاری برآورد شفاف ارائه می‌شود."
       />
 
-      <section className="pb-section-mobile pt-6 md:pb-section">
+      <section className={`${styles.section} ${styles.articles}`}>
         <Container>
           <SectionHeading
             eyebrow="مجله پارس نگار"
@@ -224,6 +215,6 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
-    </>
+    </div>
   );
 }

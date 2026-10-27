@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { ChevronDown, Menu, Search } from "lucide-react";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
@@ -115,17 +116,15 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
           className="flex flex-col leading-tight"
           aria-label={`${siteConfig.name}، صفحه اصلی`}
         >
-          <span className="text-lg font-extrabold text-primary">{siteConfig.name}</span>
-          <span className="hidden text-[11px] text-secondary-foreground sm:block">
-            {siteConfig.tagline}
-          </span>
+          <BrandLogo compact />
         </Link>
 
         <nav aria-label="ناوبری اصلی" className="hidden lg:block">
@@ -182,9 +181,11 @@ export function SiteHeader() {
           >
             <Search className="size-5" aria-hidden="true" />
           </Link>
-          <ButtonLink href="/request" size="sm" className="hidden sm:inline-flex">
-            ثبت درخواست
-          </ButtonLink>
+          <div className="hidden sm:block">
+            <ButtonLink href="/request" size="sm">
+              ثبت درخواست
+            </ButtonLink>
+          </div>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -196,11 +197,12 @@ export function SiteHeader() {
           </button>
         </div>
       </Container>
+      </header>
       <MobileNavigation
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         pathname={pathname}
       />
-    </header>
+    </>
   );
 }
