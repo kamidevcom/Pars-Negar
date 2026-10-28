@@ -1,21 +1,34 @@
 import "server-only";
 
+import { categories } from "@/data/categories";
+import { packages } from "@/data/packages";
+import { services } from "@/data/services";
+
 const fieldLabels: Record<string, string> = {
-  name: "نام",
-  fullName: "نام و نام خانوادگی",
-  phone: "شماره تماس",
+  name: "👤 نام و نام خانوادگی",
+  contactValue: "📞 راه تماس",
+  preferredContact: "💬 روش ارتباط ترجیحی",
+  businessName: "🏪 نام کسب‌وکار",
+  businessType: "🏢 حوزه فعالیت",
+  serviceCategorySlug: "🧭 حوزه خدمت",
+  serviceSlug: "🛠 خدمت موردنظر",
+  packageSlug: "📦 بستهٔ انتخابی",
+  needDescription: "📝 شرح درخواست",
+  problemDescription: "📝 شرح درخواست",
+  budgetRange: "💰 بودجهٔ تقریبی",
+  timeline: "🗓 زمان‌بندی",
+};
+
+const fieldOrder = [
+  "name", "businessName", "businessType", "contactValue", "preferredContact",
+  "serviceCategorySlug", "serviceSlug", "packageSlug", "needDescription",
+  "problemDescription", "budgetRange", "timeline",
+];
+
+const preferredContactLabels: Record<string, string> = {
+  phone: "تماس تلفنی",
+  message: "پیام‌رسان",
   email: "ایمیل",
-  businessName: "نام کسب‌وکار",
-  businessType: "نوع کسب‌وکار",
-  category: "دسته‌بندی خدمت",
-  service: "خدمت موردنظر",
-  package: "پکیج انتخابی",
-  budget: "بودجه تقریبی",
-  timeline: "زمان‌بندی",
-  preferredContact: "روش ارتباط ترجیحی",
-  contactMethod: "روش ارتباط",
-  description: "توضیحات",
-  message: "پیام",
 };
 
 function displayValue(value: unknown): string {
@@ -24,6 +37,31 @@ function displayValue(value: unknown): string {
   if (Array.isArray(value)) return value.map(displayValue).join("، ");
   if (typeof value === "object") return JSON.stringify(value) ?? "[مقدار پیچیده]";
   return String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim();
+}
+
+function catalogLabel(items: readonly unknown[], slug: string) {
+  const item = items.find((candidate): candidate is Record<string, unknown> =>
+    Boolean(candidate && typeof candidate === "object" && !Array.isArray(candidate)
+      && "slug" in candidate && candidate.slug === slug),
+  );
+  const label = item && [item.title, item.name, item.label].find((value) => typeof value === "string");
+  return typeof label === "string" ? label : slug.replaceAll("-", " ");
+}
+
+function formatFieldValue(key: string, value: unknown) {
+  if (key === "preferredContact" && typeof value === "string") {
+    return preferredContactLabels[value] ?? value;
+  }
+  if (key === "serviceCategorySlug" && typeof value === "string") {
+    return catalogLabel(categories, value);
+  }
+  if (key === "serviceSlug" && typeof value === "string") {
+    return catalogLabel(services, value);
+  }
+  if (key === "packageSlug" && typeof value === "string") {
+    return catalogLabel(packages, value);
+  }
+  return displayValue(value);
 }
 
 function splitTelegramMessages(lines: string[], limit: number) {
@@ -52,6 +90,7 @@ function splitTelegramMessages(lines: string[], limit: number) {
 export async function sendSubmissionTelegramNotification(
   submission: unknown,
   referenceId: string,
+  submittedAt: string,
 ): Promise<"sent" | "disabled" | "failed"> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -59,17 +98,34 @@ export async function sendSubmissionTelegramNotification(
   if (!submission || typeof submission !== "object" || Array.isArray(submission)) return "failed";
 
   const record = submission as Record<string, unknown>;
-  const details = Object.entries(record)
-    .filter(([key, value]) => !["consent", "kind", "website"].includes(key) && value !== undefined)
-    .map(([key, value]) => `${fieldLabels[key] ?? key}: ${displayValue(value)}`);
+  const data = record.data && typeof record.data === "object" && !Array.isArray(record.data)
+    ? record.data as Record<string, unknown>
+    : record;
+  const details = Object.entries(data)
+    .filter(([key, value]) => key !== "consent" && value !== undefined)
+    .sort(([left], [right]) => {
+      const leftOrder = fieldOrder.indexOf(left);
+      const rightOrder = fieldOrder.indexOf(right);
+      return (leftOrder < 0 ? Number.MAX_SAFE_INTEGER : leftOrder)
+        - (rightOrder < 0 ? Number.MAX_SAFE_INTEGER : rightOrder);
+    })
+    .map(([key, value]) => `${fieldLabels[key] ?? `• ${key}`}: ${formatFieldValue(key, value)}`);
   const kindLabel = record.kind === "inquiry"
     ? "درخواست پروژه"
     : record.kind === "consultation"
       ? "درخواست مشاوره / تماس"
       : "درخواست جدید";
+  const formattedDate = new Intl.DateTimeFormat("fa-IR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Tehran",
+  }).format(new Date(submittedAt));
   const lines = [
-    `درخواست جدید پارس نگار | ${kindLabel}`,
-    `کد پیگیری: ${referenceId}`,
+    "🔔 درخواست جدید پارس نگار",
+    `📋 نوع درخواست: ${kindLabel}`,
+    `🆔 کد پیگیری: ${referenceId}`,
+    `🕒 زمان ثبت: ${formattedDate}`,
+    "━━━━━━━━━━━━━━━━━━",
     "",
     ...details,
   ];
