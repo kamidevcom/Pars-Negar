@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/server/database";
 import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
 
-export const runtime = "nodejs";
-
 const statuses = ["new", "in_progress", "completed", "cancelled"] as const;
 type SubmissionStatus = (typeof statuses)[number];
 

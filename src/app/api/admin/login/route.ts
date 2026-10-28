@@ -11,8 +11,6 @@ import {
   verifyAdminPassword,
 } from "@/lib/server/admin-auth";
 
-export const runtime = "nodejs";
-
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
