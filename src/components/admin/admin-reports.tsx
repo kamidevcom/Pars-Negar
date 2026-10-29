@@ -11,10 +11,8 @@ function localDate(date: Date) { return `${date.getFullYear()}-${String(date.get
 function formatDay(day: string) { return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`)); }
 
 export default function AdminReports() {
-  const today = new Date();
-  const monthAgo = new Date(today); monthAgo.setDate(today.getDate() - 30);
-  const [from, setFrom] = useState(localDate(monthAgo));
-  const [to, setTo] = useState(localDate(today));
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
   const [report, setReport] = useState<Report | null>(null);
@@ -38,6 +36,14 @@ export default function AdminReports() {
   }, []);
 
   useEffect(() => {
+    const today = new Date();
+    const monthAgo = new Date(today);
+    monthAgo.setDate(today.getDate() - 30);
+    setFrom(localDate(monthAgo));
+    setTo(localDate(today));
+  }, []);
+
+  useEffect(() => {
     let active = true;
     fetch("/api/admin/login", { cache: "no-store" }).then((response) => response.json()).then((result) => {
       if (!active) return;
@@ -46,7 +52,7 @@ export default function AdminReports() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => { if (authenticated) void load(params); }, [authenticated, load, params]);
+  useEffect(() => { if (authenticated && from && to) void load(params); }, [authenticated, from, to, load, params]);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
