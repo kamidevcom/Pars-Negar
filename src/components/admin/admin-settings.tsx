@@ -1,11 +1,12 @@
 "use client";
 
+import { AdminAccessLoading, AdminHeader } from "./admin-header";
+
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { ContactChannel, ContactConfiguration, SocialLink } from "@/lib/types";
 
 type Settings = { contact: ContactConfiguration; telegramChatId: string; telegramBotConfigured: boolean; updatedAt: string | null };
-const panelLinks = [["/admin", "درخواست‌ها"], ["/admin/catalog", "کاتالوگ"], ["/admin/content", "محتوا"], ["/admin/reports", "گزارش‌ها"], ["/admin/settings", "تنظیمات"], ["/admin/audit", "رخدادها"]];
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -71,11 +72,11 @@ export default function AdminSettings() {
     finally { setBusy(false); }
   }
 
-  if (authenticated === null) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 text-slate-600">در حال بررسی دسترسی…</main>;
+  if (authenticated === null) return <AdminAccessLoading />;
   if (!authenticated) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 px-4"><form onSubmit={login} className="w-full max-w-md rounded-3xl border bg-white p-7 shadow-xl"><a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a><h1 className="mt-6 text-2xl font-black">ورود مدیر</h1><label className="mt-6 block text-sm font-semibold">رمز عبور<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border p-3" /></label>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<button disabled={busy} className="mt-5 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white">{busy ? "در حال ورود…" : "ورود به پنل"}</button></form></main>;
 
   return <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
-    <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6"><div><a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a><h1 className="mt-1 text-xl font-black">تنظیمات سایت</h1></div><nav className="flex flex-wrap gap-2" aria-label="بخش‌های مدیریت">{panelLinks.map(([href, label]) => <a key={href} href={href} aria-current={href === "/admin/settings" ? "page" : undefined} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${href === "/admin/settings" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 hover:bg-slate-50"}`}>{label}</a>)}<button onClick={async () => { await fetch("/api/admin/login", { method: "DELETE" }); window.location.href = "/admin"; }} className="rounded-xl border border-slate-300 px-3 py-2 text-xs">خروج</button></nav></div></header>
+    <AdminHeader section="settings"><button onClick={async () => { await fetch("/api/admin/login", { method: "DELETE" }); window.location.href = "/admin"; }} className="rounded-xl border border-slate-300 px-3 py-2 text-xs">خروج</button></AdminHeader>
     <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6">
       {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
       {!settings ? <p className="rounded-2xl border bg-white p-6 text-sm text-slate-500">در حال دریافت تنظیمات…</p> : <form onSubmit={save} className="space-y-5">

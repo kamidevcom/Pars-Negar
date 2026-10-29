@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminAccessLoading, AdminHeader } from "./admin-header";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -209,7 +211,7 @@ export default function AdminDashboard() {
   }
 
   if (authenticated === null) {
-    return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 text-slate-600">در حال بررسی دسترسی…</main>;
+    return <AdminAccessLoading />;
   }
 
   if (!authenticated) {
@@ -242,22 +244,7 @@ export default function AdminDashboard() {
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-          <div>
-            <a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a>
-            <h1 className="mt-1 text-xl font-black sm:text-2xl">مدیریت درخواست‌ها</h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a href="/admin/catalog" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">خدمات و بسته‌ها</a>
-            <a href="/admin/content" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">محتوای سایت</a>
-            <a href="/admin/reports" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">گزارش‌ها</a>
-            <a href="/admin/settings" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">تنظیمات</a>
-            <a href="/admin/audit" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">رخدادها</a>
-            <button onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">خروج</button>
-          </div>
-        </div>
-      </header>
+      <AdminHeader section="dashboard"><button onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">خروج</button></AdminHeader>
 
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="آمار درخواست‌ها">

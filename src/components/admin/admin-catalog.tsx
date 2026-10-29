@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminHeader } from "./admin-header";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import type { Package, PackageInclude, Service, ServiceCategory, ServiceCategorySlug } from "@/lib/types";
@@ -265,19 +267,7 @@ export default function AdminCatalog() {
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-          <div><a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a><h1 className="mt-1 text-xl font-black sm:text-2xl">مدیریت کاتالوگ</h1></div>
-          <nav aria-label="بخش‌های مدیریت" className="flex items-center gap-2">
-            <a href="/admin" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">درخواست‌ها</a>
-            <a href="/admin/catalog" aria-current="page" className="rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">خدمات و بسته‌ها</a>
-            <a href="/admin/content" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">محتوای سایت</a>
-            <a href="/admin/reports" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">گزارش‌ها</a>
-            <a href="/admin/settings" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">تنظیمات</a>
-            <a href="/admin/audit" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">رخدادها</a>
-          </nav>
-        </div>
-      </header>
+      <AdminHeader section="catalog"></AdminHeader>
 
       <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

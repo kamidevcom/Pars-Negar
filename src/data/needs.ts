@@ -51,18 +51,6 @@ export const businessNeeds: BusinessNeed[] = [
     href: "/services/website-maintenance",
     categorySlug: "web-digital",
   },
-  {
-    id: "need-promotion",
-    problem: "برای جذب مشتری جدید، برنامه تبلیغاتی منظمی نداریم.",
-    solution: "بسته معرفی و تبلیغات",
-    href: "/packages/promotion",
-    categorySlug: "design-brand",
-  },
-  {
-    id: "need-reporting",
-    problem: "گزارش دقیقی از فروش و عملکرد نداریم و تصمیم‌ها بر اساس حدس است.",
-    solution: "داشبورد و گزارش‌گیری",
-    href: "/services/management-dashboards",
-    categorySlug: "business-systems",
-  },
+
+
 ];

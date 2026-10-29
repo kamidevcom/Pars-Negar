@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminAccessLoading, AdminHeader } from "./admin-header";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -125,11 +127,11 @@ export default function AdminContent() {
     </label>
   );
 
-  if (authenticated === null) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 text-slate-600">در حال بررسی دسترسی…</main>;
+  if (authenticated === null) return <AdminAccessLoading />;
   if (!authenticated) return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 px-4 text-slate-900"><form onSubmit={login} className="w-full max-w-md rounded-3xl border bg-white p-7 shadow-xl"><a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a><h1 className="mt-6 text-2xl font-black">ورود مدیر</h1><p className="mt-2 text-sm leading-7 text-slate-500">برای مدیریت محتوای سایت، رمز عبور مدیریت را وارد کنید.</p><label className="mt-6 block text-sm font-semibold">رمز عبور<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border p-3" /></label>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}<button disabled={busy} className="mt-5 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white">{busy ? "در حال ورود…" : "ورود به پنل"}</button><a href="/admin" className="mt-4 block text-center text-sm text-slate-500">بازگشت به پنل</a></form></main>;
 
   return <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
-    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8"><div><a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a><h1 className="mt-1 text-xl font-black">مدیریت محتوای سایت</h1></div><nav className="flex flex-wrap gap-2" aria-label="بخش‌های مدیریت"><a href="/admin" className="rounded-xl border px-3 py-2 text-sm">درخواست‌ها</a><a href="/admin/catalog" className="rounded-xl border px-3 py-2 text-sm">خدمات و بسته‌ها</a><a href="/admin/content" aria-current="page" className="rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">محتوا</a><a href="/admin/reports" className="rounded-xl border px-3 py-2 text-sm">گزارش‌ها</a><a href="/admin/settings" className="rounded-xl border px-3 py-2 text-sm">تنظیمات</a><a href="/admin/audit" className="rounded-xl border px-3 py-2 text-sm">رخدادها</a><button onClick={async () => { await fetch("/api/admin/login", { method: "DELETE" }); window.location.href = "/admin"; }} className="rounded-xl border px-3 py-2 text-sm">خروج</button></nav></div></header>
+    <AdminHeader section="content"><button onClick={async () => { await fetch("/api/admin/login", { method: "DELETE" }); window.location.href = "/admin"; }} className="rounded-xl border px-3 py-2 text-sm">خروج</button></AdminHeader>
     <div className="mx-auto grid max-w-7xl gap-5 px-4 py-7 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:px-8">
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-bold">فهرست محتوا</h2>{kind !== "site_text" && <button onClick={beginNew} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white">مورد جدید</button>}</div>
