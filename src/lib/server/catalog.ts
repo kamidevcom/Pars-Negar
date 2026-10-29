@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { getDatabase } from "@/lib/server/database";
 import type { Package, PackageInclude, Service } from "@/lib/types";
 
@@ -27,6 +28,9 @@ interface PackageItemRow {
 }
 
 export async function readServicesFromDatabase(): Promise<Service[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("service-catalog");
   const sql = getDatabase();
   const [serviceRows, relationRows] = await Promise.all([
     sql`SELECT slug, category_slug, content, timeline, price_type, price_amount, is_featured
@@ -52,6 +56,9 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
 }
 
 export async function readPackagesFromDatabase(): Promise<Package[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("package-catalog");
   const sql = getDatabase();
   const [packageRows, itemRows, relationRows] = await Promise.all([
     sql`SELECT slug, content, is_featured FROM package_catalog
