@@ -104,7 +104,7 @@ export default async function HomePage() {
             description="بسته‌ها ترکیبی از خدمات مرتبط هستند تا به‌جای سفارش‌های پراکنده، مسیر مشخصی را شروع کنید."
             action={{ label: "مشاهده همه بسته‌ها", href: "/packages" }}
           />
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className={styles.packageGrid}>
             {featuredPackages.map((pkg) => (
               <PackageCard key={pkg.id} pkg={pkg} />
             ))}
@@ -120,7 +120,7 @@ export default async function HomePage() {
             description="در هر مرحله می‌دانید چه اتفاقی می‌افتد، چه چیزی تحویل می‌گیرید و نقش شما چیست."
             action={{ label: "جزئیات فرایند هفت‌مرحله‌ای", href: "/process" }}
           />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+          <div className={styles.processLayout}>
             <HomeProcess steps={processSteps} />
             <div className={styles.featuredServices}>
               <SectionHeading
@@ -150,7 +150,7 @@ export default async function HomePage() {
             description="این نمونه‌ها وضعیت ساختگی و برچسب‌گذاری‌شده هستند و ادعای کار برای مشتری واقعی ندارند. هدف، نمایش مسیر و خروجی هر پروژه است."
             action={{ label: "مشاهده همه نمونه‌کارها", href: "/portfolio" }}
           />
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.portfolioGrid}>
             {portfolioProjects.map((project) => (
               <PortfolioCard
                 key={project.id}
@@ -182,7 +182,7 @@ export default async function HomePage() {
             description="برای هر حوزه، چالش‌های رایج و خدمات مناسب آن بررسی شده است."
             action={{ label: "مشاهده همه حوزه‌ها", href: "/industries" }}
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.industryGrid}>
             {industries.map((industry) => (
               <IndustryCard key={industry.id} industry={industry} />
             ))}
@@ -221,7 +221,7 @@ export default async function HomePage() {
             description="مقالات کوتاه درباره برند، چاپ، وب و بهبود فرایندها؛ با زبان ساده و مثال‌های محلی."
             action={{ label: "مشاهده همه مقالات", href: "/blog" }}
           />
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.articleGrid}>
             {latestArticles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
