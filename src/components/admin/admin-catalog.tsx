@@ -271,6 +271,10 @@ export default function AdminCatalog() {
           <nav aria-label="بخش‌های مدیریت" className="flex items-center gap-2">
             <a href="/admin" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">درخواست‌ها</a>
             <a href="/admin/catalog" aria-current="page" className="rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">خدمات و بسته‌ها</a>
+            <a href="/admin/content" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">محتوای سایت</a>
+            <a href="/admin/reports" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">گزارش‌ها</a>
+            <a href="/admin/settings" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">تنظیمات</a>
+            <a href="/admin/audit" className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">رخدادها</a>
           </nav>
         </div>
       </header>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { categories } from "@/data/categories";
 import { getPackages, getServices } from "@/lib/data";
+import { readSiteSettings } from "@/lib/server/site-settings";
 
 const fieldLabels: Record<string, string> = {
   name: "👤 نام و نام خانوادگی",
@@ -92,7 +93,8 @@ export async function sendSubmissionTelegramNotification(
   submittedAt: string,
 ): Promise<"sent" | "disabled" | "failed"> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const settings = await readSiteSettings();
+  const chatId = settings.telegramChatId ?? process.env.TELEGRAM_CHAT_ID;
   if (!botToken || !chatId) return "disabled";
   if (!submission || typeof submission !== "object" || Array.isArray(submission)) return "failed";
 

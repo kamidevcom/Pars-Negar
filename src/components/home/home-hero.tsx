@@ -3,7 +3,6 @@ import { ArrowLeft, ClipboardList, Handshake, Lightbulb, Wrench } from "lucide-r
 import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { siteConfig } from "@/data/site-config";
 import { toPersianDigits } from "@/lib/format";
 import styles from "./home.module.css";
 
@@ -14,8 +13,8 @@ const journeySteps = [
   { icon: Wrench, title: "اجرا و تحویل هماهنگ", description: "همه بخش‌ها با یک نقطه ارتباط پیش می‌روند و تحویل می‌شوند." },
 ];
 
-export function HomeHero({ serviceCount, categoryCount, services }: { serviceCount: number; categoryCount: number; services: { slug: string; title: string; summary: string }[] }) {
-  const [firstLine, ...rest] = siteConfig.tagline.split("،");
+export function HomeHero({ serviceCount, categoryCount, services, siteText }: { serviceCount: number; categoryCount: number; services: { slug: string; title: string; summary: string }[]; siteText: { tagline: string; supportingTagline: string; description: string } }) {
+  const [firstLine, ...rest] = siteText.tagline.split("،");
   return (
     <section className={styles.hero}>
       <span className={styles.cornerFold} aria-hidden="true" />
@@ -23,9 +22,9 @@ export function HomeHero({ serviceCount, categoryCount, services }: { serviceCou
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span aria-hidden="true" />تحلیل نیاز، راهکار و اجرا در یک مسیر واحد</p>
-            <h1 className={styles.heroTitle}>{firstLine}،<br /><span>{rest.join("،").trim()}</span></h1>
+            <h1 className={styles.heroTitle}>{rest.length ? <>{firstLine}،<br /><span>{rest.join("،").trim()}</span></> : firstLine}</h1>
             <p className={styles.heroDescription}>
-              {siteConfig.supportingTagline} — خدمات طراحی، چاپ، وب و سیستم‌های کسب‌وکار، بدون نیاز به هماهنگی با چند تأمین‌کننده جدا.
+              {siteText.supportingTagline} — {siteText.description}
             </p>
             <div className={styles.heroActions}>
               <ButtonLink href="/services" size="lg">مشاهده خدمات<ArrowLeft className="size-4.5" aria-hidden="true" /></ButtonLink>

@@ -7,11 +7,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { categories } from "@/data/categories";
 import {
-  contactConfig,
   footerLegalNav,
   mainNav,
   siteConfig,
 } from "@/data/site-config";
+import { getContactConfiguration } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const channelIcons = {
@@ -34,7 +34,8 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const contactConfig = await getContactConfiguration();
   const configuredSocials = contactConfig.socials.filter((social) => social.configured);
 
   return (

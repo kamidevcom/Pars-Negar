@@ -9,8 +9,7 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar, type FilterChip } from "@/components/ui/filter-bar";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { contactConfig } from "@/data/site-config";
-import { getFaqs } from "@/lib/data";
+import { getContactConfiguration, getFaqs } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { buildFilterHref, readStringParam } from "@/lib/search-params";
 import { toPersianDigits } from "@/lib/format";
@@ -72,7 +71,7 @@ async function FAQExplorer({
 
   const validGroup = activeGroup && groupOrder.includes(activeGroup) ? activeGroup : undefined;
 
-  const faqs = await getFaqs();
+  const [faqs, contactConfig] = await Promise.all([getFaqs(), getContactConfiguration()]);
 
   const chips: FilterChip[] = [
     {

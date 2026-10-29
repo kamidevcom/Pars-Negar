@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { categories } from "@/data/categories";
 import { getDatabase } from "@/lib/server/database";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
 import type { PackageInclude, Service, ServiceCategorySlug } from "@/lib/types";
 
@@ -317,6 +318,7 @@ async function mutateCatalog(request: NextRequest, kind: CatalogKind, method: "P
     }
 
     await sql.transaction(queries);
+    await writeAdminAudit(`catalog.${method.toLowerCase()}`, kind, slug, { published: input.active });
     revalidateTag("service-catalog", { expire: 0 });
     revalidateTag("package-catalog", { expire: 0 });
     return json({ saved: true, kind, slug });

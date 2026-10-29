@@ -20,7 +20,7 @@ export function PortfolioCard({ project, categoryTitle, className }: PortfolioCa
         className="flex h-full flex-col rounded-xl"
         aria-label={`مشاهده جزئیات ${project.title}`}
       >
-        <PlaceholderVisual visual={project.visual} className="h-44 w-full shrink-0 rounded-b-none" />
+        {project.imageUrl ? <img src={project.imageUrl} alt="" className="h-44 w-full shrink-0 object-cover" /> : <PlaceholderVisual visual={project.visual} className="h-44 w-full shrink-0 rounded-b-none" />}
         <div className="flex flex-1 flex-col p-5">
           <div className="flex flex-wrap items-center gap-2">
             {categoryTitle ? <Badge tone="accent">{categoryTitle}</Badge> : null}

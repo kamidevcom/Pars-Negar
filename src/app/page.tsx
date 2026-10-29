@@ -18,6 +18,7 @@ import {
   getCategories,
   getFeaturedPackages,
   getFeaturedPortfolioProjects,
+  getManagedSiteText,
   getIndustries,
   getProcessSteps,
   getServices,
@@ -33,6 +34,7 @@ export default async function HomePage() {
     portfolioProjects,
     industries,
     articles,
+    siteText,
   ] = await Promise.all([
     getCategories(),
     getServices(),
@@ -41,6 +43,7 @@ export default async function HomePage() {
     getFeaturedPortfolioProjects(),
     getIndustries(),
     getArticles(),
+    getManagedSiteText(),
   ]);
 
   const serviceCountByCategory = categories.map((category) => ({
@@ -66,7 +69,7 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
-      <HomeHero serviceCount={services.length} categoryCount={categories.length} services={heroServices} />
+      <HomeHero serviceCount={services.length} categoryCount={categories.length} services={heroServices} siteText={siteText} />
 
       <section className={styles.section}>
         <Container>

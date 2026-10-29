@@ -248,8 +248,12 @@ export default function AdminDashboard() {
             <a href="/" className="text-sm font-bold text-blue-700">پارس نگار</a>
             <h1 className="mt-1 text-xl font-black sm:text-2xl">مدیریت درخواست‌ها</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a href="/admin/catalog" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">خدمات و بسته‌ها</a>
+            <a href="/admin/content" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">محتوای سایت</a>
+            <a href="/admin/reports" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">گزارش‌ها</a>
+            <a href="/admin/settings" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">تنظیمات</a>
+            <a href="/admin/audit" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">رخدادها</a>
             <button onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">خروج</button>
           </div>
         </div>

@@ -94,21 +94,19 @@ export function HomeHeroCarousel({ services }: { services: HeroService[] }) {
           </div>
         ) : (
           <div className={styles.serviceSlide}>
+            <div className={styles.slideArtwork} aria-hidden="true">
+              <Image
+                src={current.image}
+                alt=""
+                fill
+                sizes="(max-width: 639px) 174px, (max-width: 1023px) 220px, 250px"
+              />
+              <span className={styles.slideArtworkMark}><BrandMark className="h-6 w-5" /></span>
+            </div>
             <div className={styles.slideTop}>
-              <div className={styles.slideIntro}>
-                <p className={styles.slideEyebrow}>خدمات پارس نگار</p>
-                <h2>{current.title}</h2>
-                <p className={styles.slideDescription}>{current.description}</p>
-              </div>
-              <div className={styles.slideArtwork} aria-hidden="true">
-                <Image
-                  src={current.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 639px) 92px, 132px"
-                />
-                <span className={styles.slideArtworkMark}><BrandMark className="h-6 w-5" /></span>
-              </div>
+              <p className={styles.slideEyebrow}>خدمات پارس نگار</p>
+              <h2>{current.title}</h2>
+              <p className={styles.slideDescription}>{current.description}</p>
             </div>
             <ul className={styles.slideServices}>
               {current.slugs.map((slug) => {

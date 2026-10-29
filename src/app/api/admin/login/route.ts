@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { getDatabase } from "@/lib/server/database";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_MAX_AGE_SECONDS,
@@ -67,6 +68,7 @@ export async function POST(request: NextRequest) {
   }
 
   const response = json({ authenticated: true });
+  await writeAdminAudit("admin.login", "admin", "admin");
   response.cookies.set(ADMIN_COOKIE_NAME, createAdminSession(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

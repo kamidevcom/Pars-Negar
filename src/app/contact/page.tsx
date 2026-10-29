@@ -4,8 +4,7 @@ import { PageHero } from "@/components/pages/page-hero";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { contactConfig } from "@/data/site-config";
-import { getCategories } from "@/lib/data";
+import { getCategories, getContactConfiguration } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -23,7 +22,7 @@ const channelIcons = {
 } as const;
 
 export default async function ContactPage() {
-  const categories = await getCategories();
+  const [categories, contactConfig] = await Promise.all([getCategories(), getContactConfiguration()]);
   const configuredSocials = contactConfig.socials.filter((social) => social.configured);
 
   return (

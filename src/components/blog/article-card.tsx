@@ -31,6 +31,7 @@ export function ArticleCard({ article, variant = "default", className }: Article
           isFeatured && "md:p-7",
         )}
       >
+        {article.imageUrl ? <img src={article.imageUrl} alt="" className="mb-4 h-40 w-full rounded-lg object-cover" /> : null}
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="accent">{article.category}</Badge>
           {isFeatured ? <Badge tone="primary">مقاله ویژه</Badge> : null}

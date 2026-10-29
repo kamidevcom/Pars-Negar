@@ -120,6 +120,7 @@ export interface PortfolioProject {
   outcome: string[];
   isDemonstration: boolean;
   visual: PortfolioVisual;
+  imageUrl?: string;
 }
 
 export interface PortfolioVisual {
@@ -139,6 +140,7 @@ export interface Article {
   body: ArticleSection[];
   relatedServiceSlugs: string[];
   featured?: boolean;
+  imageUrl?: string;
 }
 
 export interface ArticleSection {

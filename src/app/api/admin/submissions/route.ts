@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/server/database";
+import { writeAdminAudit } from "@/lib/server/admin-audit";
 import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
 
 const statuses = ["new", "in_progress", "completed", "cancelled"] as const;
@@ -94,6 +95,7 @@ export async function PATCH(request: NextRequest) {
       RETURNING id, status, internal_note, updated_at
     `;
     if (updated.length === 0) return json({ error: "درخواست پیدا نشد." }, 404);
+    await writeAdminAudit("submission.updated", "submission", String(id), { status });
     return json({ submission: updated[0] });
   } catch {
     return json({ error: "ذخیره تغییرات با خطا روبه‌رو شد." }, 503);

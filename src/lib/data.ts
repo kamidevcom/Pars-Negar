@@ -3,8 +3,10 @@ import { categories } from "@/data/categories";
 import { faqs } from "@/data/faqs";
 import { industries } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
-import { processSteps } from "@/data/site-config";
+import { processSteps, siteConfig } from "@/data/site-config";
 import { readPackagesFromDatabase, readServicesFromDatabase } from "@/lib/server/catalog";
+import { readManagedContent, readPublishedSiteText, type ManagedContentKind } from "@/lib/server/content";
+import { readSiteSettings } from "@/lib/server/site-settings";
 import type {
   Article,
   FAQItem,
@@ -85,57 +87,59 @@ export async function getIndustryBySlug(
 }
 
 export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
-  return portfolioProjects;
+  return mergeManagedContent("portfolio", portfolioProjects);
 }
 
 export async function getPortfolioProjectBySlug(
   slug: string,
 ): Promise<PortfolioProject | undefined> {
-  return portfolioProjects.find((project) => project.slug === slug);
+  return (await getPortfolioProjects()).find((project) => project.slug === slug);
 }
 
 export async function getFeaturedPortfolioProjects(): Promise<
   PortfolioProject[]
 > {
-  return portfolioProjects.slice(0, 3);
+  return (await getPortfolioProjects()).slice(0, 3);
 }
 
 export async function getArticles(): Promise<Article[]> {
-  return [...articles].sort(
+  return mergeManagedContent("article", [...articles].sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
+  ));
 }
 
 export async function getFeaturedArticle(): Promise<Article | undefined> {
-  return articles.find((article) => article.featured) ?? articles[0];
+  const entries = await getArticles();
+  return entries.find((article) => article.featured) ?? entries[0];
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
-  return articles.find((article) => article.slug === slug);
+  return (await getArticles()).find((article) => article.slug === slug);
 }
 
 export async function getRelatedArticles(
   article: Article,
   limit = 3,
 ): Promise<Article[]> {
-  const others = articles.filter((item) => item.slug !== article.slug);
+  const others = (await getArticles()).filter((item) => item.slug !== article.slug);
   const sameCategory = others.filter((item) => item.category === article.category);
   const rest = others.filter((item) => item.category !== article.category);
   return [...sameCategory, ...rest].slice(0, limit);
 }
 
 export async function getArticleCategoryNames(): Promise<string[]> {
-  return Array.from(new Set(articles.map((article) => article.category)));
+  return Array.from(new Set((await getArticles()).map((article) => article.category)));
 }
 
 export async function getFaqs(): Promise<FAQItem[]> {
-  return faqs;
+  return mergeManagedContent("faq", faqs);
 }
 
 export async function getFaqsForService(
   service: Service,
   limit = 5,
 ): Promise<FAQItem[]> {
+  const faqs = await getFaqs();
   const specific = faqs.filter((faq) => faq.serviceSlug === service.slug);
   const general = faqs.filter((faq) => faq.category === "general");
   const pricing = faqs.filter((faq) => faq.category === "services-pricing");
@@ -146,6 +150,7 @@ export async function getFaqsForPackage(
   pkg: Package,
   limit = 5,
 ): Promise<FAQItem[]> {
+  const faqs = await getFaqs();
   const specific = faqs.filter((faq) => faq.packageSlug === pkg.slug);
   const process = faqs.filter((faq) => faq.category === "process-timeline");
   const pricing = faqs.filter((faq) => faq.category === "services-pricing");
@@ -154,6 +159,45 @@ export async function getFaqsForPackage(
 
 export async function getProcessSteps(): Promise<ProcessStep[]> {
   return processSteps;
+}
+
+export async function getManagedSiteText(): Promise<{ tagline: string; supportingTagline: string; description: string }> {
+  const managed = await readPublishedSiteText();
+  return {
+    tagline: managed.tagline ?? siteConfig.tagline,
+    supportingTagline: managed.supportingTagline ?? siteConfig.supportingTagline,
+    description: managed.description ?? siteConfig.description,
+  };
+}
+
+export async function getContactConfiguration() {
+  return (await readSiteSettings()).contact;
+}
+
+async function mergeManagedContent<T extends { id: string }>(
+  kind: ManagedContentKind,
+  defaults: T[],
+): Promise<T[]> {
+  const rows = await readManagedContent(kind);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const merged: { item: T; order: number }[] = [];
+  for (const [index, item] of defaults.entries()) {
+    const row = byId.get(item.id);
+    if (!row) {
+      merged.push({ item, order: index });
+      continue;
+    }
+    byId.delete(item.id);
+    if (row.is_published && !row.is_deleted) {
+      merged.push({ item: { ...item, ...row.content, id: row.id, slug: row.slug } as T, order: row.sort_order });
+    }
+  }
+  for (const row of byId.values()) {
+    if (row.is_published && !row.is_deleted) {
+      merged.push({ item: { ...row.content, id: row.id, slug: row.slug } as T, order: row.sort_order });
+    }
+  }
+  return merged.sort((a, b) => a.order - b.order).map(({ item }) => item);
 }
 
 export async function getRelatedServices(
@@ -228,6 +272,9 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
   if (!normalized) return [];
 
   const results: SearchResult[] = [];
+  const [managedProjects, managedArticles, managedFaqs] = await Promise.all([
+    getPortfolioProjects(), getArticles(), getFaqs(),
+  ]);
 
   for (const service of await getServices()) {
     if (matchesQuery([service.title, service.summary, ...service.deliverables], normalized)) {
@@ -268,7 +315,7 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
     }
   }
 
-  for (const project of portfolioProjects) {
+  for (const project of managedProjects) {
     if (matchesQuery([project.title, project.summary, project.projectType], normalized)) {
       results.push({
         id: project.id,
@@ -281,7 +328,7 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
     }
   }
 
-  for (const article of articles) {
+  for (const article of managedArticles) {
     if (matchesQuery([article.title, article.excerpt, article.category], normalized)) {
       results.push({
         id: article.id,
@@ -294,7 +341,7 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
     }
   }
 
-  for (const faq of faqs) {
+  for (const faq of managedFaqs) {
     if (matchesQuery([faq.question, faq.answer], normalized)) {
       results.push({
         id: faq.id,
