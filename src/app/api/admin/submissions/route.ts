@@ -18,32 +18,45 @@ export async function GET(request: NextRequest) {
   const search = request.nextUrl.searchParams;
   const rawOffset = Number(search.get("offset") ?? 0);
   const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? Math.min(rawOffset, 100_000) : 0;
-  const status = search.get("status");
+  const requestedStatus = search.get("status");
+  const status = requestedStatus && isSubmissionStatus(requestedStatus) ? requestedStatus : null;
+  const requestedKind = search.get("kind");
+  const kind = requestedKind === "inquiry" || requestedKind === "consultation" ? requestedKind : null;
+  const query = search.get("q")?.trim().slice(0, 120) || null;
 
   try {
     const sql = getDatabase();
-    const rows = status && isSubmissionStatus(status)
-      ? await sql`
-          SELECT id, kind, reference_id, requester_name, contact_value,
-                 preferred_contact, payload, status, internal_note, created_at, updated_at
-          FROM form_submissions
-          WHERE status = ${status}
-          ORDER BY created_at DESC
-          LIMIT 50 OFFSET ${offset}
-        `
-      : await sql`
-          SELECT id, kind, reference_id, requester_name, contact_value,
-                 preferred_contact, payload, status, internal_note, created_at, updated_at
-          FROM form_submissions
-          ORDER BY created_at DESC
-          LIMIT 50 OFFSET ${offset}
-        `;
-    const counts = await sql`
-      SELECT status, COUNT(*)::integer AS count
-      FROM form_submissions
-      GROUP BY status
-    `;
-    return json({ submissions: rows, counts, offset, pageSize: 50 });
+    const [rows, totals, counts] = await Promise.all([
+      sql`
+        SELECT id, kind, reference_id, requester_name, contact_value,
+               preferred_contact, payload, status, internal_note, created_at, updated_at
+        FROM form_submissions
+        WHERE (${status}::text IS NULL OR status = ${status})
+          AND (${kind}::text IS NULL OR kind = ${kind})
+          AND (${query}::text IS NULL
+            OR POSITION(LOWER(${query}) IN LOWER(requester_name)) > 0
+            OR POSITION(LOWER(${query}) IN LOWER(contact_value)) > 0
+            OR POSITION(LOWER(${query}) IN LOWER(reference_id)) > 0)
+        ORDER BY created_at DESC
+        LIMIT 50 OFFSET ${offset}
+      `,
+      sql`
+        SELECT COUNT(*)::integer AS count
+        FROM form_submissions
+        WHERE (${status}::text IS NULL OR status = ${status})
+          AND (${kind}::text IS NULL OR kind = ${kind})
+          AND (${query}::text IS NULL
+            OR POSITION(LOWER(${query}) IN LOWER(requester_name)) > 0
+            OR POSITION(LOWER(${query}) IN LOWER(contact_value)) > 0
+            OR POSITION(LOWER(${query}) IN LOWER(reference_id)) > 0)
+      `,
+      sql`
+        SELECT status, COUNT(*)::integer AS count
+        FROM form_submissions
+        GROUP BY status
+      `,
+    ]);
+    return json({ submissions: rows, counts, total: Number(totals[0]?.count ?? 0), offset, pageSize: 50 });
   } catch {
     return json({ error: "دریافت درخواست‌ها با خطا روبه‌رو شد." }, 503);
   }

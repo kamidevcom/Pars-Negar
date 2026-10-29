@@ -35,11 +35,23 @@ const fieldLabels: Record<string, string> = {
   service: "خدمت موردنظر",
   package: "پکیج انتخابی",
   budget: "بودجه تقریبی",
+  budgetRange: "بودجه تقریبی",
   timeline: "زمان‌بندی",
   description: "توضیحات",
+  needDescription: "شرح نیاز",
+  problemDescription: "شرح مسئله",
+  serviceCategorySlug: "حوزه خدمت",
+  serviceSlug: "خدمت",
+  packageSlug: "بستهٔ انتخابی",
   message: "پیام",
   preferredContact: "روش ارتباط ترجیحی",
   contactMethod: "روش ارتباط",
+};
+
+const contactMethodLabels: Record<string, string> = {
+  phone: "تماس تلفنی",
+  message: "پیام‌رسان",
+  email: "ایمیل",
 };
 
 function formatDate(value: string) {
@@ -67,9 +79,14 @@ export default function AdminDashboard() {
   const [password, setPassword] = useState("");
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [filteredCount, setFilteredCount] = useState(0);
   const [statusFilter, setStatusFilter] = useState("");
+  const [kindFilter, setKindFilter] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -80,6 +97,8 @@ export default function AdminDashboard() {
     setError("");
     const query = new URLSearchParams({ offset: String(offset) });
     if (statusFilter) query.set("status", statusFilter);
+    if (kindFilter) query.set("kind", kindFilter);
+    if (searchQuery) query.set("q", searchQuery);
     try {
       const response = await fetch(`/api/admin/submissions?${query}`, { cache: "no-store" });
       const result = await response.json();
@@ -90,6 +109,7 @@ export default function AdminDashboard() {
       if (!response.ok) throw new Error(result.error ?? "دریافت درخواست‌ها انجام نشد.");
       const rows = result.submissions as Submission[];
       setSubmissions(rows);
+      setFilteredCount(Number(result.total ?? rows.length));
       setCounts(Object.fromEntries((result.counts as { status: string; count: number }[]).map((item) => [item.status, Number(item.count)])));
       setDrafts(Object.fromEntries(rows.map((item) => [String(item.id), { status: item.status, note: item.internal_note ?? "" }])));
     } catch (loadError) {
@@ -97,7 +117,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [offset, statusFilter]);
+  }, [offset, statusFilter, kindFilter, searchQuery]);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +141,18 @@ export default function AdminDashboard() {
   }, [authenticated, loadSubmissions]);
 
   const totalCount = useMemo(() => Object.values(counts).reduce((sum, count) => sum + count, 0), [counts]);
+  const hasFilters = Boolean(statusFilter || kindFilter || searchQuery || searchInput);
+  const hasAppliedFilters = Boolean(statusFilter || kindFilter || searchQuery);
+  const currentPage = Math.floor(offset / 50) + 1;
+  const pageCount = Math.max(1, Math.ceil(filteredCount / 50));
+
+  function clearFilters() {
+    setStatusFilter("");
+    setKindFilter("");
+    setSearchInput("");
+    setSearchQuery("");
+    setOffset(0);
+  }
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -154,6 +186,7 @@ export default function AdminDashboard() {
     if (!draft) return;
     setSavingId(String(submission.id));
     setError("");
+    setNotice("");
     try {
       const response = await fetch("/api/admin/submissions", {
         method: "PATCH",
@@ -167,6 +200,7 @@ export default function AdminDashboard() {
       }
       if (!response.ok) throw new Error(result.error ?? "ذخیره تغییرات انجام نشد.");
       await loadSubmissions();
+      setNotice(`تغییرات درخواست ${submission.reference_id} ذخیره شد.`);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "ذخیره تغییرات انجام نشد.");
     } finally {
@@ -235,20 +269,34 @@ export default function AdminDashboard() {
               <p className="mt-1 text-sm text-slate-500">جزئیات تماس، وضعیت پیگیری و یادداشت داخلی هر درخواست را مدیریت کنید.</p>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor="status-filter" className="text-sm text-slate-600">وضعیت</label>
+              <label htmlFor="status-filter" className="sr-only">فیلتر وضعیت</label>
               <select id="status-filter" value={statusFilter} onChange={(event) => { setOffset(0); setStatusFilter(event.target.value); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
                 <option value="">همه</option>
                 {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-              <button onClick={() => void loadSubmissions()} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">تازه‌سازی</button>
+              <label htmlFor="kind-filter" className="sr-only">فیلتر نوع درخواست</label>
+              <select id="kind-filter" value={kindFilter} onChange={(event) => { setOffset(0); setKindFilter(event.target.value); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">همهٔ انواع</option>
+                <option value="inquiry">درخواست پروژه</option>
+                <option value="consultation">مشاوره</option>
+              </select>
+              <button onClick={() => void loadSubmissions()} disabled={loading} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50">تازه‌سازی</button>
             </div>
           </div>
 
+          <form onSubmit={(event) => { event.preventDefault(); setOffset(0); setSearchQuery(searchInput.trim()); }} className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <label htmlFor="submission-search" className="sr-only">جست‌وجو در نام، راه تماس یا کد پیگیری</label>
+            <input id="submission-search" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="جست‌وجو در نام، راه تماس یا کد پیگیری" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+            <button type="submit" className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">جست‌وجو</button>
+            {hasFilters && <button type="button" onClick={clearFilters} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">پاک‌کردن فیلترها</button>}
+          </form>
+
           {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
           {loading ? <p className="py-12 text-center text-sm text-slate-500">در حال دریافت درخواست‌ها…</p> : submissions.length === 0 ? (
             <div className="my-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
-              <p className="font-bold">درخواستی در این فهرست نیست</p>
-              <p className="mt-2 text-sm text-slate-500">درخواست‌های جدید مشتریان پس از ثبت، در این بخش نمایش داده می‌شوند.</p>
+              <p className="font-bold">{hasAppliedFilters ? "درخواستی با این فیلترها پیدا نشد" : "درخواستی در این فهرست نیست"}</p>
+              <p className="mt-2 text-sm text-slate-500">{hasAppliedFilters ? "عبارت جست‌وجو یا فیلترها را تغییر دهید." : "درخواست‌های جدید مشتریان پس از ثبت، در این بخش نمایش داده می‌شوند."}</p>
             </div>
           ) : (
             <div className="mt-5 space-y-4">
@@ -265,7 +313,7 @@ export default function AdminDashboard() {
                           <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{submission.kind === "inquiry" ? "درخواست پروژه" : "مشاوره"}</span>
                           <span className="text-xs text-slate-400">{submission.reference_id}</span>
                         </div>
-                        <p className="mt-2 text-sm text-slate-600">{submission.contact_value} <span className="mx-1 text-slate-300">•</span> روش ترجیحی: {displayValue(submission.preferred_contact)}</p>
+                        <p className="mt-2 text-sm text-slate-600">{submission.contact_value} <span className="mx-1 text-slate-300">•</span> روش ترجیحی: {contactMethodLabels[submission.preferred_contact] ?? displayValue(submission.preferred_contact)}</p>
                       </div>
                       <time className="text-xs text-slate-500">{formatDate(submission.created_at)}</time>
                     </div>
@@ -300,10 +348,13 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <button disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - 50))} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">قبلی</button>
-            <span className="text-xs text-slate-500">نمایش {submissions.length.toLocaleString("fa-IR")} مورد در این صفحه</span>
-            <button disabled={submissions.length < 50 || loading} onClick={() => setOffset(offset + 50)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">بعدی</button>
+            <span className="text-center text-xs text-slate-500">
+              {filteredCount === 0 ? "۰ درخواست" : `نمایش ${(offset + 1).toLocaleString("fa-IR")} تا ${(offset + submissions.length).toLocaleString("fa-IR")} از ${filteredCount.toLocaleString("fa-IR")} درخواست`}
+              {filteredCount > 0 && <span className="block">صفحهٔ {currentPage.toLocaleString("fa-IR")} از {pageCount.toLocaleString("fa-IR")}</span>}
+            </span>
+            <button disabled={offset + submissions.length >= filteredCount || loading} onClick={() => setOffset(offset + 50)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-40">بعدی</button>
           </div>
         </section>
       </div>
