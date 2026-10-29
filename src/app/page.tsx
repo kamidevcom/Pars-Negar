@@ -49,6 +49,16 @@ export default async function HomePage() {
   }));
 
   const highlightedServices = services.filter((service) => service.featured).slice(0, 3);
+  const heroServices = services
+    .filter((service) => [
+      "logo-design",
+      "visual-identity",
+      "business-card-print",
+      "flyer-brochure-print",
+      "service-business-website",
+      "customer-management",
+    ].includes(service.slug))
+    .map(({ slug, title, summary }) => ({ slug, title, summary }));
   const latestArticles = articles.slice(0, 3);
   const categoryTitles = Object.fromEntries(
     categories.map((category) => [category.slug, category.title]),
@@ -56,7 +66,7 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
-      <HomeHero serviceCount={services.length} categoryCount={categories.length} />
+      <HomeHero serviceCount={services.length} categoryCount={categories.length} services={heroServices} />
 
       <section className={styles.section}>
         <Container>

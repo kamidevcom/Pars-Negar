@@ -1,8 +1,7 @@
 import "server-only";
 
 import { categories } from "@/data/categories";
-import { packages } from "@/data/packages";
-import { services } from "@/data/services";
+import { getPackages, getServices } from "@/lib/data";
 
 const fieldLabels: Record<string, string> = {
   name: "👤 نام و نام خانوادگی",
@@ -48,7 +47,7 @@ function catalogLabel(items: readonly unknown[], slug: string) {
   return typeof label === "string" ? label : slug.replaceAll("-", " ");
 }
 
-function formatFieldValue(key: string, value: unknown) {
+function formatFieldValue(key: string, value: unknown, services: Awaited<ReturnType<typeof getServices>>, packages: Awaited<ReturnType<typeof getPackages>>) {
   if (key === "preferredContact" && typeof value === "string") {
     return preferredContactLabels[value] ?? value;
   }
@@ -98,6 +97,7 @@ export async function sendSubmissionTelegramNotification(
   if (!submission || typeof submission !== "object" || Array.isArray(submission)) return "failed";
 
   const record = submission as Record<string, unknown>;
+  const [services, packages] = await Promise.all([getServices(), getPackages()]);
   const data = record.data && typeof record.data === "object" && !Array.isArray(record.data)
     ? record.data as Record<string, unknown>
     : record;
@@ -109,7 +109,7 @@ export async function sendSubmissionTelegramNotification(
       return (leftOrder < 0 ? Number.MAX_SAFE_INTEGER : leftOrder)
         - (rightOrder < 0 ? Number.MAX_SAFE_INTEGER : rightOrder);
     })
-    .map(([key, value]) => `${fieldLabels[key] ?? `• ${key}`}: ${formatFieldValue(key, value)}`);
+    .map(([key, value]) => `${fieldLabels[key] ?? `• ${key}`}: ${formatFieldValue(key, value, services, packages)}`);
   const kindLabel = record.kind === "inquiry"
     ? "درخواست پروژه"
     : record.kind === "consultation"

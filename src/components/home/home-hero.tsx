@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ClipboardList, Handshake, Lightbulb, Wrench } from "lucide-react";
-import { BrandMark } from "@/components/ui/brand-logo";
+import { HomeHeroCarousel } from "@/components/home/home-hero-carousel";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/data/site-config";
@@ -15,7 +14,7 @@ const journeySteps = [
   { icon: Wrench, title: "اجرا و تحویل هماهنگ", description: "همه بخش‌ها با یک نقطه ارتباط پیش می‌روند و تحویل می‌شوند." },
 ];
 
-export function HomeHero({ serviceCount, categoryCount }: { serviceCount: number; categoryCount: number }) {
+export function HomeHero({ serviceCount, categoryCount, services }: { serviceCount: number; categoryCount: number; services: { slug: string; title: string; summary: string }[] }) {
   const [firstLine, ...rest] = siteConfig.tagline.split("،");
   return (
     <section className={styles.hero}>
@@ -38,21 +37,7 @@ export function HomeHero({ serviceCount, categoryCount }: { serviceCount: number
               <div><dt>نقطه ارتباط</dt><dd>یک نفر</dd></div>
             </dl>
           </div>
-          <div className={styles.heroVisual}>
-            <span className={styles.visualFold} aria-hidden="true" />
-            <div className={styles.heroImage}>
-              <Image
-                src="/images/home/brand-studio.webp"
-                width={1448}
-                height={1086}
-                alt="ترکیب اقلام هویت بصری و چاپی آبی‌وسفید در کنار لپ‌تاپ و موبایل؛ تصویر مفهومی خدمات پارس نگار"
-                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 85vw, (max-width: 1152px) 50vw, 540px"
-                preload
-              />
-            </div>
-            <div className={styles.visualLabel} aria-hidden="true"><span className={styles.labelMark}><BrandMark className="h-8 w-7" /></span><span>طراحی، چاپ و فناوری<span>در یک مسیر هماهنگ</span></span></div>
-            <div className={styles.visualDots} aria-hidden="true"><i /><i /><i /><i /></div>
-          </div>
+          <HomeHeroCarousel services={services} />
         </div>
         <div className={styles.journey}>
           <div className={styles.journeyHeading}>

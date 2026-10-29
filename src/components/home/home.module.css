@@ -22,6 +22,24 @@
 .heroVisual { position: relative; min-width: 0; padding: 20px 0 24px; }
 .heroImage { position: relative; overflow: hidden; border-radius: 32px 9px 32px 32px; border: 1px solid #dce7f7; transform: rotate(-2deg); background: #edf3fb; box-shadow: 0 24px 60px -35px #163d7d60; }
 .heroImage img { display: block; width: 100%; height: auto; }
+.carousel { position: relative; min-height: 390px; }
+.serviceSlide { position: relative; display: flex; min-height: 390px; flex-direction: column; align-items: flex-start; justify-content: center; overflow: hidden; padding: 34px 36px 64px; border: 1px solid #dce7f7; border-radius: 32px 9px 32px 32px; background: radial-gradient(circle at 78% 18%, #dceaff 0 0, transparent 38%), linear-gradient(145deg, #f5f9ff, #eaf2ff); box-shadow: 0 24px 60px -35px #163d7d60; }
+.slideArtwork { position: absolute; top: 34px; left: 38px; display: grid; place-items: center; width: 112px; height: 112px; border: 1px solid #d5e4fa; border-radius: 30px 30px 7px 30px; background: #fff; color: #2863cf; transform: rotate(-8deg); box-shadow: 12px 14px 0 #cdddf555, 0 15px 28px -20px #17345c70; }
+.slideArtworkMark { position: absolute; right: -15px; bottom: -18px; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #dce7f7; border-radius: 14px 14px 4px 14px; background: #fff; color: #1e3a8a; }
+.slideEyebrow { color: #2863cf; font-size: 12px; font-weight: 700; }
+.serviceSlide h2 { max-width: 340px; margin-top: 12px; color: #102b5c; font-size: clamp(25px, 2.7vw, 36px); font-weight: 900; line-height: 1.6; }
+.slideDescription { max-width: 390px; margin-top: 8px; color: #5c6e88; font-size: 14px; line-height: 2; }
+.slideServices { display: grid; width: 100%; max-width: 410px; gap: 8px; margin-top: 20px; }
+.slideServices a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 13px; border: 1px solid #dce7f7; border-radius: 10px; background: #ffffffd9; color: #173969; font-size: 13px; font-weight: 700; transition: border-color .2s, color .2s; }
+.slideServices a:hover { border-color: #8bb1ed; color: #2863cf; }
+.slideAction { margin-top: 17px; }
+.carouselControls { position: absolute; z-index: 2; bottom: 12px; left: 14px; display: flex; align-items: center; gap: 9px; padding: 5px; border: 1px solid #e4eaf4; border-radius: 999px; background: #ffffffed; box-shadow: 0 5px 18px -12px #17345c80; }
+.carouselArrow { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #edf4ff; color: #1e3a8a; cursor: pointer; }
+.carouselArrow:hover { background: #dbeafe; }
+.carouselArrow:focus-visible, .carouselDots button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.carouselDots { display: flex; align-items: center; gap: 5px; }
+.dot, .activeDot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #b8ccec; cursor: pointer; transition: width .2s, background .2s; }
+.activeDot { width: 22px; background: #1e3a8a; }
 .visualFold { position: absolute; top: -7px; left: -18px; width: 110px; height: 110px; border-radius: 24px 24px 7px 24px; background: #bed8fc; transform: rotate(-12deg); }
 .visualLabel { position: absolute; bottom: 0; right: 20px; display: flex; align-items: center; gap: 12px; padding: 16px 22px; border: 1px solid #e4eaf4; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px -18px #17345c50; font-size: 13px; color: #15396e; font-weight: 700; }
 .visualLabel > span > span { display: block; font-size: 11px; color: #70819a; font-weight: 400; margin-top: 2px; }
@@ -127,6 +145,15 @@
   .heroActions { gap: 8px; }
   .heroActions > a { padding-inline: 16px; font-size: 12px; }
   .heroImage { border-radius: 22px 6px 22px 22px; }
+  .carousel { min-height: 340px; }
+  .serviceSlide { min-height: 340px; padding: 30px 22px 62px; border-radius: 22px 6px 22px 22px; }
+  .slideArtwork { top: 25px; left: 26px; width: 78px; height: 78px; border-radius: 22px 22px 5px 22px; }
+  .slideArtwork > svg { width: 42px; height: 42px; }
+  .serviceSlide h2 { max-width: 250px; font-size: 25px; }
+  .slideDescription { max-width: 310px; font-size: 12px; }
+  .slideServices { margin-top: 14px; }
+  .slideServices a { font-size: 12px; }
+  .slideAction { height: 42px; margin-top: 12px; font-size: 12px; }
   .visualLabel { right: 8px; padding: 10px 14px; font-size: 11px; }
   .journey { padding: 22px 20px; }
   .journeyHeading { align-items: start; flex-direction: column; gap: 12px; }
@@ -152,4 +179,4 @@
   .featuredServices { padding: 20px; }
   .featuredServices h3 { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .serviceCard:hover, .needCard:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .serviceCard:hover, .needCard:hover { transform: none; } .carouselArrow, .dot, .activeDot, .slideServices a { transition: none; } }

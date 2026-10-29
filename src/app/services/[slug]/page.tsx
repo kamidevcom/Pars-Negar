@@ -24,6 +24,7 @@ import {
   getServicesByCategory,
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
+import { formatServicePrice } from "@/lib/format";
 
 export async function generateStaticParams() {
   const services = await getServices();
@@ -243,6 +244,15 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
                     </dd>
                   </div>
                 </div>
+                <div className="flex items-start gap-3">
+                  <Layers className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+                  <div>
+                    <dt className="text-xs text-secondary-foreground">قیمت</dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-foreground">
+                      {formatServicePrice(service)}
+                    </dd>
+                  </div>
+                </div>
               </dl>
               <div className="mt-5 rounded-lg bg-muted/70 p-4">
                 <p className="text-xs leading-6 text-secondary-foreground">
@@ -253,7 +263,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
               href={`/request?service=${service.slug}`}
               className="mt-5 w-full"
             >
-              ثبت درخواست و دریافت برآورد
+              {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
             </ButtonLink>
             </div>
 

@@ -1,8 +1,7 @@
 import "server-only";
 import { createHmac, randomUUID } from "node:crypto";
 import { categories } from "@/data/categories";
-import { packages } from "@/data/packages";
-import { services } from "@/data/services";
+import { getPackages, getServices } from "@/lib/data";
 import { getDatabase } from "@/lib/server/database";
 import { normalizePhoneInput, validateConsultation, validateInquiry } from "@/lib/validation";
 import type {
@@ -71,7 +70,7 @@ function readConsent(value: unknown) {
   return true;
 }
 
-export function parseSubmission(value: unknown): ValidSubmission {
+export async function parseSubmission(value: unknown): Promise<ValidSubmission> {
   if (!isRecord(value) || !isRecord(value.data)) {
     throw new SubmissionInputError("ساختار درخواست معتبر نیست.");
   }
@@ -116,6 +115,7 @@ export function parseSubmission(value: unknown): ValidSubmission {
     categories.map((category) => category.slug),
     "حوزه خدمت",
   ) as ServiceCategorySlug | undefined;
+  const [services, packages] = await Promise.all([getServices(), getPackages()]);
   const serviceSlug = readOptionalSlug(
     input.serviceSlug,
     services.map((service) => service.slug),

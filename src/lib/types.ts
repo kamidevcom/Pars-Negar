@@ -48,6 +48,8 @@ export interface Service {
   useCases: string[];
   deliverables: string[];
   timeline?: string;
+  priceType?: "fixed" | "from" | "quote";
+  priceAmount?: number;
   pricingNote: string;
   relatedServiceSlugs: string[];
   featured?: boolean;

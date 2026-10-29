@@ -2,10 +2,9 @@ import { articles } from "@/data/articles";
 import { categories } from "@/data/categories";
 import { faqs } from "@/data/faqs";
 import { industries } from "@/data/industries";
-import { packages } from "@/data/packages";
 import { portfolioProjects } from "@/data/portfolio";
 import { processSteps } from "@/data/site-config";
-import { services } from "@/data/services";
+import { readPackagesFromDatabase, readServicesFromDatabase } from "@/lib/server/catalog";
 import type {
   Article,
   FAQItem,
@@ -20,28 +19,28 @@ import type {
 } from "@/lib/types";
 
 export async function getServices(): Promise<Service[]> {
-  return services;
+  return readServicesFromDatabase();
 }
 
 export async function getFeaturedServices(): Promise<Service[]> {
-  return services.filter((service) => service.featured);
+  return (await getServices()).filter((service) => service.featured);
 }
 
 export async function getServiceBySlug(
   slug: string,
 ): Promise<Service | undefined> {
-  return services.find((service) => service.slug === slug);
+  return (await getServices()).find((service) => service.slug === slug);
 }
 
 export async function getServicesByCategory(
   categorySlug: ServiceCategorySlug,
 ): Promise<Service[]> {
-  return services.filter((service) => service.categorySlug === categorySlug);
+  return (await getServices()).filter((service) => service.categorySlug === categorySlug);
 }
 
 export async function getServicesBySlugs(slugs: string[]): Promise<Service[]> {
-  return slugs
-    .map((slug) => services.find((service) => service.slug === slug))
+  const services = await getServices();
+  return slugs.map((slug) => services.find((service) => service.slug === slug))
     .filter((service): service is Service => Boolean(service));
 }
 
@@ -56,22 +55,22 @@ export async function getCategoryBySlug(
 }
 
 export async function getPackages(): Promise<Package[]> {
-  return packages;
+  return readPackagesFromDatabase();
 }
 
 export async function getFeaturedPackages(): Promise<Package[]> {
-  return packages.filter((item) => item.featured);
+  return (await getPackages()).filter((item) => item.featured);
 }
 
 export async function getPackageBySlug(
   slug: string,
 ): Promise<Package | undefined> {
-  return packages.find((item) => item.slug === slug);
+  return (await getPackages()).find((item) => item.slug === slug);
 }
 
 export async function getPackagesBySlugs(slugs: string[]): Promise<Package[]> {
-  return slugs
-    .map((slug) => packages.find((item) => item.slug === slug))
+  const packages = await getPackages();
+  return slugs.map((slug) => packages.find((item) => item.slug === slug))
     .filter((item): item is Package => Boolean(item));
 }
 
@@ -165,7 +164,7 @@ export async function getRelatedServices(
   if (related.length >= limit) {
     return related.slice(0, limit);
   }
-  const fallback = services.filter(
+  const fallback = (await getServices()).filter(
     (item) =>
       item.categorySlug === service.categorySlug &&
       item.slug !== service.slug &&
@@ -175,7 +174,7 @@ export async function getRelatedServices(
 }
 
 export async function getPackagesForService(service: Service): Promise<Package[]> {
-  return packages
+  return (await getPackages())
     .filter((pkg) =>
       pkg.includes.some((item) => item.serviceSlug === service.slug),
     )
@@ -230,7 +229,7 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
 
   const results: SearchResult[] = [];
 
-  for (const service of services) {
+  for (const service of await getServices()) {
     if (matchesQuery([service.title, service.summary, ...service.deliverables], normalized)) {
       results.push({
         id: service.id,
@@ -243,7 +242,7 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
     }
   }
 
-  for (const pkg of packages) {
+  for (const pkg of await getPackages()) {
     if (matchesQuery([pkg.title, pkg.tagline, pkg.summary, ...pkg.idealFor], normalized)) {
       results.push({
         id: pkg.id,

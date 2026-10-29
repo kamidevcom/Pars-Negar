@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       }, 201);
     }
 
-    const submission = parseSubmission(body);
+    const submission = await parseSubmission(body);
     const forwardedIps = request.headers.get("x-forwarded-for");
     const ip = request.headers.get("x-real-ip") || forwardedIps?.split(",").at(-1)?.trim() || null;
     const saved = await saveSubmission(submission, getClientIpHash(ip));

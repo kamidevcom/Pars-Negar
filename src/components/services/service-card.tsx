@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { interactiveCardClasses } from "@/components/ui/card";
 import type { Service } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { formatServicePrice } from "@/lib/format";
 
 interface ServiceCardProps {
   service: Service;
@@ -38,7 +39,7 @@ export function ServiceCard({ service, categoryTitle, className }: ServiceCardPr
             </span>
           ) : null}
           <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-            برآورد اختصاصی قیمت
+            {formatServicePrice(service)}
           </span>
         </div>
         <div className="mt-4 flex items-center justify-between gap-3">
@@ -53,7 +54,7 @@ export function ServiceCard({ service, categoryTitle, className }: ServiceCardPr
             href={`/request?service=${service.slug}`}
             className="text-sm font-medium text-secondary-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
-            ثبت درخواست
+            {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
           </Link>
         </div>
       </div>

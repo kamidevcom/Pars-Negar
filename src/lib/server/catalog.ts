@@ -1,0 +1,82 @@
+import "server-only";
+import { getDatabase } from "@/lib/server/database";
+import type { Package, PackageInclude, Service } from "@/lib/types";
+
+interface ServiceRow {
+  slug: string;
+  category_slug: Service["categorySlug"];
+  content: Omit<Service, "relatedServiceSlugs" | "timeline" | "priceType" | "priceAmount">;
+  timeline: string | null;
+  price_type: "fixed" | "from" | "quote";
+  price_amount: number | string | null;
+  is_featured: boolean;
+}
+
+interface PackageRow {
+  slug: string;
+  content: Omit<Package, "includes" | "relatedPackageSlugs">;
+  is_featured: boolean;
+}
+
+interface PackageItemRow {
+  package_slug: string;
+  service_slug: string | null;
+  title: string;
+  description: string;
+  sort_order: number;
+}
+
+export async function readServicesFromDatabase(): Promise<Service[]> {
+  const sql = getDatabase();
+  const [serviceRows, relationRows] = await Promise.all([
+    sql`SELECT slug, category_slug, content, timeline, price_type, price_amount, is_featured
+        FROM service_catalog WHERE is_active = TRUE ORDER BY category_slug, sort_order`,
+    sql`SELECT service_slug, related_service_slug FROM service_relations ORDER BY sort_order`,
+  ]);
+  const related = new Map<string, string[]>();
+  for (const row of relationRows as unknown as { service_slug: string; related_service_slug: string }[]) {
+    const list = related.get(row.service_slug) ?? [];
+    list.push(row.related_service_slug);
+    related.set(row.service_slug, list);
+  }
+  return (serviceRows as unknown as ServiceRow[]).map((row) => ({
+    ...row.content,
+    slug: row.slug,
+    categorySlug: row.category_slug,
+    timeline: row.timeline ?? undefined,
+    priceType: row.price_type,
+    priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
+    featured: row.is_featured,
+    relatedServiceSlugs: related.get(row.slug) ?? [],
+  }));
+}
+
+export async function readPackagesFromDatabase(): Promise<Package[]> {
+  const sql = getDatabase();
+  const [packageRows, itemRows, relationRows] = await Promise.all([
+    sql`SELECT slug, content, is_featured FROM package_catalog
+        WHERE is_active = TRUE ORDER BY sort_order`,
+    sql`SELECT package_slug, service_slug, title, description, sort_order
+        FROM package_items ORDER BY package_slug, sort_order`,
+    sql`SELECT package_slug, related_package_slug FROM package_relations ORDER BY sort_order`,
+  ]);
+  const itemsByPackage = new Map<string, PackageInclude[]>();
+  for (const row of itemRows as unknown as PackageItemRow[]) {
+    const list = itemsByPackage.get(row.package_slug) ?? [];
+    list.push({ title: row.title, description: row.description, serviceSlug: row.service_slug ?? undefined });
+    itemsByPackage.set(row.package_slug, list);
+  }
+  const related = new Map<string, string[]>();
+  for (const row of relationRows as unknown as { package_slug: string; related_package_slug: string }[]) {
+    const list = related.get(row.package_slug) ?? [];
+    list.push(row.related_package_slug);
+    related.set(row.package_slug, list);
+  }
+  return (packageRows as unknown as PackageRow[]).map((row) => ({
+    ...row.content,
+    slug: row.slug,
+    featured: row.is_featured,
+    includes: itemsByPackage.get(row.slug) ?? [],
+    relatedPackageSlugs: related.get(row.slug) ?? [],
+  }));
+}
