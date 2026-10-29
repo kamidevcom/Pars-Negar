@@ -189,12 +189,12 @@ async function mergeManagedContent<T extends { id: string }>(
     }
     byId.delete(item.id);
     if (row.is_published && !row.is_deleted) {
-      merged.push({ item: { ...item, ...row.content, id: row.id, slug: row.slug } as T, order: row.sort_order });
+      merged.push({ item: { ...item, ...row.content, id: row.id, slug: row.slug } as unknown as T, order: row.sort_order });
     }
   }
   for (const row of byId.values()) {
     if (row.is_published && !row.is_deleted) {
-      merged.push({ item: { ...row.content, id: row.id, slug: row.slug } as T, order: row.sort_order });
+      merged.push({ item: { ...row.content, id: row.id, slug: row.slug } as unknown as T, order: row.sort_order });
     }
   }
   return merged.sort((a, b) => a.order - b.order).map(({ item }) => item);

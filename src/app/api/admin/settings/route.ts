@@ -44,7 +44,7 @@ function parseSettings(body: unknown): { contact: ContactConfiguration; telegram
     if (!isRecord(item) || !text(item.label, 60) || !validHref || typeof item.configured !== "boolean") {
       throw new Error("یکی از شبکه‌های اجتماعی را بررسی کنید.");
     }
-    return { label: item.label.trim(), href: item.href.trim(), configured: item.configured };
+    return { label: item.label.trim(), href: String(item.href).trim(), configured: item.configured };
   });
   if (!text(raw.hours, 250) || !text(raw.addressNote, 250) || typeof raw.mapConfigured !== "boolean"
     || (raw.mapNote !== undefined && raw.mapNote !== "" && !text(raw.mapNote, 250))) throw new Error("ساعات پاسخ‌گویی یا اطلاعات نشانی را بررسی کنید.");
