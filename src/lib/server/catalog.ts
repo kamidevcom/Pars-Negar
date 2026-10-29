@@ -1,5 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { packages as localPackages } from "@/data/packages";
+import { services as localServices } from "@/data/services";
 import { getDatabase } from "@/lib/server/database";
 import type { Package, PackageInclude, Service } from "@/lib/types";
 
@@ -31,6 +33,10 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("service-catalog");
+  if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development") {
+    console.warn("[catalog] DATABASE_URL is not configured; using local service data for development.");
+    return localServices;
+  }
   const sql = getDatabase();
   const [serviceRows, relationRows] = await Promise.all([
     sql`SELECT slug, category_slug, content, timeline, price_type, price_amount, is_featured
@@ -59,6 +65,10 @@ export async function readPackagesFromDatabase(): Promise<Package[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("package-catalog");
+  if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development") {
+    console.warn("[catalog] DATABASE_URL is not configured; using local package data for development.");
+    return localPackages;
+  }
   const sql = getDatabase();
   const [packageRows, itemRows, relationRows] = await Promise.all([
     sql`SELECT slug, content, is_featured FROM package_catalog
