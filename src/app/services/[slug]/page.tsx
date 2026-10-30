@@ -8,6 +8,7 @@ import { PackageCard } from "@/components/packages/package-card";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ServiceCard } from "@/components/services/service-card";
+import { ConsultationChoice } from "@/components/services/consultation-choice";
 import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
@@ -97,12 +98,13 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         description={service.summary}
         actions={
           <>
-            <ButtonLink href={`/request?service=${service.slug}`}>
+            <ButtonLink
+              href={`/request?service=${service.slug}`}
+              className=""
+            >
               ثبت درخواست این خدمت
             </ButtonLink>
-            <ButtonLink href="/consultation" variant="secondary">
-              مشاوره پیش از سفارش
-            </ButtonLink>
+            <ConsultationChoice label="مشاوره پیش از سفارش" />
           </>
         }
       />

@@ -65,11 +65,6 @@ function readOptionalSlug(value: unknown, allowed: string[], label: string) {
   return slug;
 }
 
-function readConsent(value: unknown) {
-  if (value !== true) throw new SubmissionInputError("تأیید رضایت برای ثبت درخواست الزامی است.");
-  return true;
-}
-
 export async function parseSubmission(value: unknown): Promise<ValidSubmission> {
   if (!isRecord(value) || !isRecord(value.data)) {
     throw new SubmissionInputError("ساختار درخواست معتبر نیست.");
@@ -89,7 +84,7 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
   const contactValue = preferredContact === "email"
     ? rawContact.toLowerCase()
     : normalizePhoneInput(rawContact);
-  const consent = readConsent(input.consent);
+  const consent = input.consent === true;
 
   if (kind === "consultation") {
     const data: ConsultationRequest = {

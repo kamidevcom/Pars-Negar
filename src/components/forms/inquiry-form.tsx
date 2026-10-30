@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { ChevronDown, Loader2, Send } from "lucide-react";
 import {
-  CheckboxField,
   RadioGroupField,
   SelectField,
   TextAreaField,
@@ -52,7 +51,6 @@ interface InquiryFormState {
   needDescription: string;
   budgetRange: string;
   timeline: string;
-  consent: boolean;
 }
 
 const contactMethodOptions = [
@@ -83,7 +81,6 @@ export function InquiryForm({
     needDescription: "",
     budgetRange: "",
     timeline: "",
-    consent: false,
   });
 
   const [form, setForm] = useState<InquiryFormState>(buildInitialState);
@@ -157,7 +154,7 @@ export function InquiryForm({
       budgetRange: form.budgetRange || undefined,
       timeline: form.timeline || undefined,
       preferredContact: form.preferredContact,
-      consent: form.consent,
+      consent: false,
     };
 
     const nextErrors = validateInquiry(payload);
@@ -246,25 +243,15 @@ export function InquiryForm({
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          id="request-name"
-          label="نام و نام خانوادگی"
-          required
-          autoComplete="name"
-          value={form.name}
-          error={errors.name}
-          onChange={(event) => update("name", event.target.value)}
-        />
-        <TextField
-          id="request-business-name"
-          label="نام کسب‌وکار"
-          hint="اختیاری"
-          autoComplete="organization"
-          value={form.businessName}
-          onChange={(event) => update("businessName", event.target.value)}
-        />
-      </div>
+      <TextField
+        id="request-name"
+        label="نام و نام خانوادگی"
+        required
+        autoComplete="name"
+        value={form.name}
+        error={errors.name}
+        onChange={(event) => update("name", event.target.value)}
+      />
 
       <RadioGroupField
         legend="روش تماس ترجیحی"
@@ -280,66 +267,37 @@ export function InquiryForm({
         }}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          id="request-contactValue"
-          label={
-            form.preferredContact === "email" ? "ایمیل" : "شماره تماس"
-          }
-          required
-          dir={form.preferredContact === "email" ? "ltr" : "rtl"}
-          inputMode={form.preferredContact === "email" ? "email" : "tel"}
-          autoComplete={form.preferredContact === "email" ? "email" : "tel"}
-          placeholder={
-            form.preferredContact === "email" ? "name@example.com" : "۰۹۱۲۳۴۵۶۷۸۹"
-          }
-          value={form.contactValue}
-          error={errors.contactValue}
-          onChange={(event) => update("contactValue", event.target.value)}
-        />
-        <SelectField
-          id="request-business-type"
-          label="نوع کسب‌وکار"
-          hint="اختیاری"
-          placeholderOption="انتخاب کنید"
-          options={businessTypes.map((type) => ({ value: type, label: type }))}
-          value={form.businessType}
-          onChange={(event) => update("businessType", event.target.value)}
-        />
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <SelectField
-          id="request-category"
-          label="حوزه خدمت"
-          hint="اختیاری؛ اگر مطمئن نیستید خالی بگذارید"
-          placeholderOption="انتخاب نشده"
-          options={categoryOptions}
-          value={form.serviceCategory}
-          onChange={(event) => handleCategoryChange(event.target.value)}
-        />
-        <SelectField
-          id="request-service"
-          label="خدمت مشخص"
-          hint="اختیاری"
-          placeholderOption="انتخاب نشده"
-          options={serviceOptions}
-          value={form.serviceSlug}
-          onChange={(event) => handleServiceChange(event.target.value)}
-        />
-      </div>
+      <TextField
+        id="request-contactValue"
+        label={form.preferredContact === "email" ? "ایمیل" : "شماره تماس"}
+        required
+        dir={form.preferredContact === "email" ? "ltr" : "rtl"}
+        inputMode={form.preferredContact === "email" ? "email" : "tel"}
+        autoComplete={form.preferredContact === "email" ? "email" : "tel"}
+        placeholder={form.preferredContact === "email" ? "name@example.com" : "۰۹۱۲۳۴۵۶۷۸۹"}
+        value={form.contactValue}
+        error={errors.contactValue}
+        onChange={(event) => update("contactValue", event.target.value)}
+      />
 
       {initialPackage ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent/30 bg-accent-soft/50 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft/50 px-4 py-3.5">
           <p className="text-sm text-foreground">
-            <span className="font-semibold">بسته انتخابی: </span>
+            <span className="font-semibold">بسته انتخاب‌شده:</span>{" "}
             {initialPackage.title}
           </p>
-          <Link
-            href={`/packages/${initialPackage.slug}`}
-            className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            مشاهده جزئیات بسته
+          <Link href={`/packages/${initialPackage.slug}`} className="text-xs font-semibold text-primary underline-offset-4 hover:underline">
+            مشاهده جزئیات
+          </Link>
+        </div>
+      ) : initialService ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft/60 px-4 py-3.5">
+          <p className="text-sm text-foreground">
+            <span className="font-semibold">خدمت انتخاب‌شده:</span>{" "}
+            {initialService.title}
+          </p>
+          <Link href={`/services/${initialService.slug}`} className="text-xs font-semibold text-primary underline-offset-4 hover:underline">
+            مشاهده جزئیات
           </Link>
         </div>
       ) : null}
@@ -355,43 +313,79 @@ export function InquiryForm({
         onChange={(event) => update("needDescription", event.target.value)}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <SelectField
-          id="request-budget"
-          label="بودجه تقریبی"
-          hint="اختیاری؛ به ارائه پیشنهاد واقع‌بینانه کمک می‌کند"
-          placeholderOption="انتخاب نشده"
-          options={budgetRanges.map((range) => ({ value: range, label: range }))}
-          value={form.budgetRange}
-          onChange={(event) => update("budgetRange", event.target.value)}
-        />
-        <SelectField
-          id="request-timeline"
-          label="زمان‌بندی مورد انتظار"
-          hint="اختیاری"
-          placeholderOption="انتخاب نشده"
-          options={timelineOptions.map((option) => ({ value: option, label: option }))}
-          value={form.timeline}
-          onChange={(event) => update("timeline", event.target.value)}
-        />
-      </div>
-
-      <CheckboxField
-        id="request-consent"
-        required
-        checked={form.consent}
-        error={errors.consent}
-        onChange={(checked) => update("consent", checked)}
-        label={
-          <>
-            با تماس کارشناسان پارس نگار برای بررسی این درخواست موافقم و می‌دانم
-            این نسخه نمایشی است.{" "}
-            <Link href="/privacy" className="font-semibold text-primary hover:underline">
-              حریم خصوصی
-            </Link>
-          </>
-        }
-      />
+      <details className="group rounded-xl border border-border bg-muted/30 p-4 open:bg-white sm:p-5">
+        <summary className="cursor-pointer list-none rounded-lg text-sm font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+          <span className="mb-3 block text-sm font-normal leading-7 text-secondary-foreground">
+            اگر این چند مورد را هم بگویید، کمکمان می‌کنید پیشنهاد دقیق‌تر و مناسب‌تری برایتان آماده کنیم.
+          </span>
+          <span className="flex items-center justify-between gap-4">
+            <span>اطلاعات تکمیلی (اختیاری)</span>
+            <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-secondary-foreground">
+              نمایش فیلدها
+              <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </span>
+          </span>
+        </summary>
+        <div className="mt-5 flex flex-col gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              id="request-business-name"
+              label="نام کسب‌وکار"
+              autoComplete="organization"
+              value={form.businessName}
+              onChange={(event) => update("businessName", event.target.value)}
+            />
+            <SelectField
+              id="request-business-type"
+              label="نوع کسب‌وکار"
+              placeholderOption="انتخاب کنید"
+              options={businessTypes.map((type) => ({ value: type, label: type }))}
+              value={form.businessType}
+              onChange={(event) => update("businessType", event.target.value)}
+            />
+          </div>
+          {!initialService && !initialPackage ? (
+            <div className="grid gap-5 sm:grid-cols-2">
+              <SelectField
+                id="request-category"
+                label="حوزه خدمت"
+                hint="اگر مطمئن نیستید، خالی بگذارید"
+                placeholderOption="انتخاب نشده"
+                options={categoryOptions}
+                value={form.serviceCategory}
+                onChange={(event) => handleCategoryChange(event.target.value)}
+              />
+              <SelectField
+                id="request-service"
+                label="خدمت مشخص"
+                hint="اختیاری"
+                placeholderOption="انتخاب نشده"
+                options={serviceOptions}
+                value={form.serviceSlug}
+                onChange={(event) => handleServiceChange(event.target.value)}
+              />
+            </div>
+          ) : null}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <SelectField
+              id="request-budget"
+              label="بودجه تقریبی"
+              placeholderOption="انتخاب نشده"
+              options={budgetRanges.map((range) => ({ value: range, label: range }))}
+              value={form.budgetRange}
+              onChange={(event) => update("budgetRange", event.target.value)}
+            />
+            <SelectField
+              id="request-timeline"
+              label="زمان‌بندی مورد انتظار"
+              placeholderOption="انتخاب نشده"
+              options={timelineOptions.map((option) => ({ value: option, label: option }))}
+              value={form.timeline}
+              onChange={(event) => update("timeline", event.target.value)}
+            />
+          </div>
+        </div>
+      </details>
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" size="lg" disabled={status === "submitting"}>

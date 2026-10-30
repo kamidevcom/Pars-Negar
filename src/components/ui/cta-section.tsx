@@ -53,7 +53,7 @@ export function CTASection({
                 <ButtonLink
                   href={secondaryAction.href}
                   variant="ghost"
-                  className="text-white hover:bg-white/10"
+                  className="!text-white hover:bg-white/10"
                 >
                   {secondaryAction.label}
                 </ButtonLink>

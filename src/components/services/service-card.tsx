@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { interactiveCardClasses } from "@/components/ui/card";
+import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Service } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { formatServicePrice } from "@/lib/format";
@@ -50,12 +52,16 @@ export function ServiceCard({ service, categoryTitle, className }: ServiceCardPr
             جزئیات خدمت
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
-          <Link
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <ButtonLink
             href={`/request?service=${service.slug}`}
-            className="text-sm font-medium text-secondary-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+            size="sm"
+            className=" px-2 text-[11px] sm:text-xs"
           >
-            {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
-          </Link>
+            {service.priceType === "quote" ? "استعلام و درخواست" : "ثبت درخواست خدمت"}
+          </ButtonLink>
+          <ConsultationChoice label="مشاوره پیش از انتخاب" size="sm" className="px-2 text-[11px] sm:text-xs" />
         </div>
       </div>
     </article>

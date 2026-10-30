@@ -5,6 +5,7 @@ import { InquiryForm } from "@/components/forms/inquiry-form";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
 import { Container } from "@/components/ui/container";
+import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getCategories, getIndustries, getPackages, getServices } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
@@ -58,7 +59,7 @@ export default function RequestPage(props: PageProps<"/request">) {
             <SectionHeading
               eyebrow="فرم ثبت درخواست"
               title="نیاز خود را در چند خط توضیح دهید"
-              description="فیلدهای ستاره‌دار الزامی هستند. اگر خدمت یا بسته مشخصی را از قبل انتخاب کرده باشید، همان انتخاب در فرم ثبت شده است."
+              description="فقط فیلدهای ضروری را همین‌جا ببینید. خدمت یا بسته‌ای که انتخاب کرده‌اید مشخص است؛ اطلاعات تکمیلی را هم هر وقت خواستید باز کنید."
             />
             <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card sm:p-8">
               <Suspense fallback={<DetailSkeleton />}>
@@ -115,12 +116,14 @@ export default function RequestPage(props: PageProps<"/request">) {
                 اگر هنوز مطمئن نیستید چه چیزی لازم دارید، فرم مشاوره ساده‌تر
                 است؛ فقط وضعیت فعلی را توضیح دهید.
               </p>
-              <Link
+              <ButtonLink
                 href="/consultation"
-                className="mt-4 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
+                variant="inverse"
+                size="sm"
+                className="mt-4"
               >
                 رفتن به فرم مشاوره
-              </Link>
+              </ButtonLink>
             </div>
 
             <div className="rounded-xl border border-border bg-white p-6 shadow-card">

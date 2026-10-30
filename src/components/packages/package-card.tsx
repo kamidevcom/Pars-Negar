@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, Package as PackageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { interactiveCardClasses } from "@/components/ui/card";
+import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Package } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -56,17 +58,27 @@ export function PackageCard({ pkg, className }: PackageCardProps) {
           ) : null}
         </ul>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/60 px-5 py-4 rounded-b-xl">
-        <span className="text-xs leading-6 text-secondary-foreground">
-          {formatPrice(pkg.pricingNote)}
-        </span>
-        <Link
-          href={`/packages/${pkg.slug}`}
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-accent-hover"
-        >
-          جزئیات
-          <ArrowLeft className="size-4" aria-hidden="true" />
-        </Link>
+      <div className="rounded-b-xl border-t border-border bg-muted/50 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 text-xs leading-6 text-secondary-foreground">
+          <span>{formatPrice(pkg.pricingNote)}</span>
+          <Link
+            href={`/packages/${pkg.slug}`}
+            className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition-colors hover:text-accent-hover"
+          >
+            جزئیات بسته
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <ButtonLink
+            href={`/request?package=${pkg.slug}`}
+            size="sm"
+            className=" px-2 text-[11px] sm:text-xs"
+          >
+            ثبت درخواست بسته
+          </ButtonLink>
+          <ConsultationChoice label="مشورت پیش از انتخاب" size="sm" className="px-2 text-[11px] sm:text-xs" />
+        </div>
       </div>
     </article>
   );

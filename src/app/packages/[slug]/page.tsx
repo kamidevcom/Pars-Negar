@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft, CheckCircle2, PlusCircle } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { PackageCard } from "@/components/packages/package-card";
+import { ConsultationChoice } from "@/components/services/consultation-choice";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ButtonLink } from "@/components/ui/button";
@@ -93,12 +94,13 @@ async function PackageDetail({
         description={`${pkg.tagline} — ${pkg.summary}`}
         actions={
           <>
-            <ButtonLink href={`/request?package=${pkg.slug}`}>
+            <ButtonLink
+              href={`/request?package=${pkg.slug}`}
+              className=""
+            >
               ثبت درخواست این بسته
             </ButtonLink>
-            <ButtonLink href="/consultation" variant="secondary">
-              مشورت پیش از انتخاب
-            </ButtonLink>
+            <ConsultationChoice label="مشورت پیش از انتخاب" />
           </>
         }
         meta={
@@ -307,7 +309,7 @@ async function PackageDetail({
       ) : null}
 
       <CTASection
-        title={`آماده شروع ${pkg.title} هستید؟`}
+        title={`برای «${pkg.title}» آماده‌اید؟`}
         description="درخواست خود را ثبت کنید تا دامنه کار، هزینه و زمان‌بندی مشخص شود."
         primaryAction={{ label: "ثبت درخواست", href: `/request?package=${pkg.slug}` }}
         secondaryAction={{ label: "درخواست مشاوره", href: "/consultation" }}

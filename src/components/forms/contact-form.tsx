@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import {
-  CheckboxField,
   RadioGroupField,
   SelectField,
   TextAreaField,
@@ -36,7 +35,6 @@ interface ContactFormState {
   contactValue: string;
   serviceCategory: string;
   message: string;
-  consent: boolean;
 }
 
 const contactMethodOptions = [
@@ -51,7 +49,6 @@ const emptyState: ContactFormState = {
   contactValue: "",
   serviceCategory: "",
   message: "",
-  consent: false,
 };
 
 export function ContactForm({ categories }: ContactFormProps) {
@@ -83,7 +80,7 @@ export function ContactForm({ categories }: ContactFormProps) {
         : "تماس سایت",
       problemDescription: form.message,
       preferredContact: form.preferredContact,
-      consent: form.consent,
+      consent: false,
     };
 
     const nextErrors = validateConsultation(payload);
@@ -217,23 +214,6 @@ export function ContactForm({ categories }: ContactFormProps) {
         value={form.message}
         error={errors.problemDescription}
         onChange={(event) => update("message", event.target.value)}
-      />
-
-      <CheckboxField
-        id="contact-consent"
-        required
-        checked={form.consent}
-        error={errors.consent}
-        onChange={(checked) => update("consent", checked)}
-        label={
-          <>
-            با تماس پارس نگار در پاسخ به این پیام موافقم و می‌دانم این نسخه
-            نمایشی است.{" "}
-            <Link href="/privacy" className="font-semibold text-primary hover:underline">
-              حریم خصوصی
-            </Link>
-          </>
-        }
       />
 
       <div className="flex flex-wrap items-center gap-4">

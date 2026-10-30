@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { Loader2, MessageSquare } from "lucide-react";
 import {
-  CheckboxField,
   RadioGroupField,
   SelectField,
   TextAreaField,
@@ -35,7 +33,6 @@ interface ConsultationFormState {
   contactValue: string;
   businessType: string;
   problemDescription: string;
-  consent: boolean;
 }
 
 const contactMethodOptions = [
@@ -50,7 +47,6 @@ const emptyState: ConsultationFormState = {
   contactValue: "",
   businessType: "",
   problemDescription: "",
-  consent: false,
 };
 
 export function ConsultationForm({ businessTypes }: ConsultationFormProps) {
@@ -79,7 +75,7 @@ export function ConsultationForm({ businessTypes }: ConsultationFormProps) {
       businessType: form.businessType || undefined,
       problemDescription: form.problemDescription,
       preferredContact: form.preferredContact,
-      consent: form.consent,
+      consent: false,
     };
 
     const nextErrors = validateConsultation(payload);
@@ -210,23 +206,6 @@ export function ConsultationForm({ businessTypes }: ConsultationFormProps) {
         value={form.problemDescription}
         error={errors.problemDescription}
         onChange={(event) => update("problemDescription", event.target.value)}
-      />
-
-      <CheckboxField
-        id="consultation-consent"
-        required
-        checked={form.consent}
-        error={errors.consent}
-        onChange={(checked) => update("consent", checked)}
-        label={
-          <>
-            با تماس کارشناسان پارس نگار برای بررسی این درخواست موافقم و می‌دانم
-            این نسخه نمایشی است.{" "}
-            <Link href="/privacy" className="font-semibold text-primary hover:underline">
-              حریم خصوصی
-            </Link>
-          </>
-        }
       />
 
       <div className="flex flex-wrap items-center gap-4">

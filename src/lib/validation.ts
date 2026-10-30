@@ -24,8 +24,7 @@ export const MIN_DESCRIPTION_LENGTH = 20;
 export type InquiryFieldName =
   | "name"
   | "contactValue"
-  | "needDescription"
-  | "consent";
+  | "needDescription";
 
 export function validateInquiry(
   data: ProjectInquiry,
@@ -58,18 +57,13 @@ export function validateInquiry(
     errors.needDescription = `توضیح باید حداقل ${MIN_DESCRIPTION_LENGTH} نویسه باشد تا بتوانیم درست بررسی کنیم.`;
   }
 
-  if (!data.consent) {
-    errors.consent = "برای ثبت درخواست، تأیید تماس ضروری است.";
-  }
-
   return errors;
 }
 
 export type ConsultationFieldName =
   | "name"
   | "contactValue"
-  | "problemDescription"
-  | "consent";
+  | "problemDescription";
 
 export function validateConsultation(
   data: ConsultationRequest,
@@ -101,10 +95,6 @@ export function validateConsultation(
       "شرح مشکل یا نیاز فعلی کسب‌وکار را بنویسید.";
   } else if (data.problemDescription.trim().length < MIN_DESCRIPTION_LENGTH) {
     errors.problemDescription = `توضیح باید حداقل ${MIN_DESCRIPTION_LENGTH} نویسه باشد.`;
-  }
-
-  if (!data.consent) {
-    errors.consent = "برای ثبت درخواست، تأیید تماس ضروری است.";
   }
 
   return errors;

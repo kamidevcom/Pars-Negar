@@ -1,0 +1,51 @@
+/* Rounded primary actions with independently shaded blue surfaces. */
+.site-primary-button {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding-inline: 30px 22px;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 5px 12px #06347b24;
+  filter: none;
+  transition: box-shadow .18s, transform .18s, filter .18s;
+}
+.site-primary-button::before,
+.site-primary-button::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+}
+.site-primary-button::before {
+  z-index: -2;
+  mask: none;
+  clip-path: none;
+  border: 0;
+  background: linear-gradient(125deg, #104c9b 0%, #073578 55%, #0b408b 100%);
+  box-shadow: inset 0 1px 0 #70acff30;
+}
+.site-primary-button::after {
+  z-index: -1;
+  background: linear-gradient(145deg, #64b5ff 0%, #318bff 50%, #1760e5 100%);
+  background-size: 40px 100%;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  clip-path: polygon(calc(100% - 36px) 100%, 100% 24%, 100% 100%);
+}
+.site-primary-button:hover:not(:disabled) {
+  background: transparent;
+  filter: brightness(1.07);
+  box-shadow: 0 7px 16px #06347b30;
+  transform: translateY(-1px);
+}
+.site-primary-button:active:not(:disabled) { transform: translateY(1px); }
+.site-primary-button:disabled { filter: grayscale(.3); }
+@media (prefers-reduced-motion: reduce) {
+  .site-primary-button { transition: none; }
+  .site-primary-button:hover:not(:disabled), .site-primary-button:active:not(:disabled) { transform: none; }
+}

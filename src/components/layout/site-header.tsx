@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { ChevronDown, Menu, Search } from "lucide-react";
+import { ChevronDown, Menu, Phone, Search } from "lucide-react";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
+import { aboutNav, contactConfig, mainNav, servicesNav, siteConfig } from "@/data/site-config";
 import { cn } from "@/lib/utils";
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -22,7 +22,7 @@ function isGroupActive(pathname: string, hrefs: string[]): boolean {
 
 function navLinkClasses(active: boolean) {
   return cn(
-    "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+    "rounded-md whitespace-nowrap px-2.5 py-2 text-sm font-medium transition-colors",
     active ? "text-primary" : "text-foreground hover:text-primary",
   );
 }
@@ -114,11 +114,12 @@ export function SiteHeader() {
   const topLevelNav = mainNav.filter(
     (item) => !["/", "/services", "/about"].includes(item.href),
   );
+  const primaryPhone = contactConfig.channels.find((channel) => channel.href?.startsWith("tel:"));
 
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-3">
+      <Container size="wide" className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
           className="flex flex-col leading-tight"
@@ -181,6 +182,16 @@ export function SiteHeader() {
           >
             <Search className="size-5" aria-hidden="true" />
           </Link>
+          {primaryPhone?.href ? (
+            <a
+              href={primaryPhone.href}
+              aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
+              className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft sm:inline-flex sm:px-3"
+            >
+              <Phone className="size-4" aria-hidden="true" />
+              <bdi>{primaryPhone.value}</bdi>
+            </a>
+          ) : null}
           <div className="hidden sm:block">
             <ButtonLink href="/request" size="sm">
               ثبت درخواست

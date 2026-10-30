@@ -6,12 +6,12 @@ export type ButtonVariant = "primary" | "secondary" | "subtle" | "ghost" | "inve
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-primary !text-white hover:bg-primary-hover border border-transparent",
+  primary: "site-primary-button !text-white",
   secondary:
     "bg-white !text-primary border border-border-strong hover:bg-primary-soft hover:border-primary",
   subtle: "bg-muted text-foreground border border-transparent hover:bg-muted-strong",
   ghost: "bg-transparent text-primary border border-transparent hover:bg-primary-soft",
-  inverse: "bg-white text-primary border border-transparent hover:bg-primary-soft",
+  inverse: "bg-white !text-primary border border-transparent hover:bg-primary-soft",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
