@@ -7,7 +7,7 @@ interface StaffMember { id: string; fullName: string; position: string | null; m
 interface StaffDraft { fullName: string; position: string; mobile: string; email: string; notes: string }
 const blankDraft: StaffDraft = { fullName: "", position: "", mobile: "", email: "", notes: "" };
 
-export default function AdminPrintStaff() {
+export default function AdminStaff() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [total, setTotal] = useState(0);
@@ -82,7 +82,7 @@ export default function AdminPrintStaff() {
   if (!authenticated) return <main className="grid min-h-screen place-items-center bg-slate-50 px-4" dir="rtl"><p className="rounded-2xl border bg-white p-6 text-sm text-slate-600">برای مدیریت کارکنان وارد پنل شوید.</p></main>;
 
   return <main className="min-h-screen bg-slate-50 text-slate-900">
-    <AdminHeader section="print-staff"><a href="/admin/print/orders" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">سفارش‌ها</a></AdminHeader>
+    <AdminHeader section="staff"><a href="/admin/orders" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">سفارش‌ها</a></AdminHeader>
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}

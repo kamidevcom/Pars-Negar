@@ -1,7 +1,5 @@
-import AdminPrintOrders from "@/components/admin/admin-print-orders";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "سفارش‌های چاپ | پارس نگار" };
-
-export default function AdminPrintOrdersPage() {
-  return <AdminPrintOrders />;
+export default function LegacyAdminOrdersPage() {
+  redirect("/admin/orders");
 }

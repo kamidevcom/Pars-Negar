@@ -37,11 +37,31 @@ body:has(.admin-workspace) > footer { display: none; }
 .admin-workspace h2 { color: #18365c; font-size: 16px; letter-spacing: -.02em; }
 .admin-workspace h3 { color: #18365c; }
 .admin-workspace :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { border: 1px solid #cbd6e5; background-color: #fff; color: #1c304d; border-radius: 8px; min-height: 42px; font-size: 13px; padding: 10px 12px; max-width: 100%; transition: border-color .15s, box-shadow .15s; }
+.admin-workspace select { appearance: none; color-scheme: light; cursor: pointer; padding-inline-end: 38px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23536b89' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 12px center; }
+.admin-workspace select option { padding: 10px 12px; color: #1c304d; background: #fff; }
+.admin-workspace select option:checked { color: #173f7a; background: #eaf1fd; }
+.admin-workspace select option:hover { background: #f1f5fb; }
 .admin-workspace textarea { min-height: 106px; line-height: 1.9; resize: vertical; }
 .admin-workspace input::placeholder, .admin-workspace textarea::placeholder { color: #73839a; }
 .admin-workspace :is(input, select, textarea):focus { border-color: #487ccc; outline: 2px solid #bed2f2; outline-offset: 2px; box-shadow: none; }
 .admin-workspace input[type="checkbox"] { accent-color: #24569d; width: 17px; height: 17px; flex-shrink: 0; }
 .admin-workspace input:is([type="date"], [type="email"], [type="url"], [type="tel"]) { direction: ltr; }
+.admin-jalali-picker { position: relative; z-index: 1; min-width: 170px; }
+.admin-date-picker-trigger { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cbd6e5; border-radius: 8px; background: #fff; color: #1c304d; text-align: right; font-size: 13px; }
+.admin-date-picker-trigger svg { color: #52729b; flex: 0 0 auto; }
+.admin-date-picker-trigger:hover { border-color: #8faaca; background: #f8faff; }
+.admin-jalali-calendar { position: absolute; z-index: 50; inset-block-start: calc(100% + 8px); inset-inline-start: 0; width: 280px; padding: 12px; border: 1px solid #dce4ee; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px #16345c1c; color: #1c304d; }
+.admin-jalali-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.admin-jalali-calendar-heading strong { font-size: 13px; }
+.admin-jalali-calendar-heading button { display: grid; place-items: center; width: 34px; min-height: 34px; border: 1px solid #e3e9f1; background: #f8fafd; color: #365577; }
+.admin-jalali-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+.admin-jalali-weekday { display: grid; place-items: center; min-height: 30px; color: #718198; font-size: 11px; font-weight: 700; }
+.admin-jalali-day { display: grid; place-items: center; min-height: 33px !important; padding: 0 !important; border: 1px solid transparent !important; border-radius: 8px !important; background: #fff !important; color: #273e5c !important; font-size: 12px !important; }
+.admin-jalali-day:hover { border-color: #d6e2f2 !important; background: #f1f6fd !important; }
+.admin-jalali-day.is-outside { color: #a6b0bf !important; }
+.admin-jalali-day.is-today { border-color: #9cb8dc !important; color: #214f89 !important; font-weight: 800; }
+.admin-jalali-day.is-selected { border-color: #24569d !important; background: #24569d !important; color: #fff !important; }
+.admin-jalali-today { width: 100%; min-height: 34px !important; margin-top: 10px; border: 1px solid #dce4ee !important; background: #f8fafd !important; color: #24569d !important; font-size: 12px; }
 .admin-workspace button { min-height: 40px; border-radius: 8px; font-weight: 600; transition: background-color .15s; }
 .admin-workspace button:disabled { cursor: not-allowed; opacity: .5; }
 .admin-workspace :is(button, a, summary):focus-visible { outline: 2px solid #6799e4; outline-offset: 3px; }

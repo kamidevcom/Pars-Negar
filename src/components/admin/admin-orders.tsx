@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Fragment } from "react";
 import { AdminAccessLoading, AdminHeader } from "./admin-header";
+import JalaliDatePicker from "./jalali-date-picker";
 import { MAX_PRINT_FILE_SIZE, PRINT_FILE_EXTENSIONS, printFileExtension, sanitizePrintFileName } from "@/lib/print-files";
 
 type Status = "new" | "reviewing" | "in_progress" | "ready" | "delivered" | "on_hold" | "needs_revision" | "cancelled";
@@ -37,7 +38,7 @@ const fileSize = (value: number | string) => {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} مگابایت` : `${Math.max(1, Math.round(bytes / 1024))} کیلوبایت`;
 };
 
-export default function AdminPrintOrders() {
+export default function AdminOrders() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [orders, setOrders] = useState<PrintOrder[]>([]);
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
@@ -171,14 +172,14 @@ export default function AdminPrintOrders() {
   if (!authenticated) return <main className="grid min-h-screen place-items-center bg-slate-50 px-4" dir="rtl"><p className="rounded-2xl border bg-white p-6 text-sm text-slate-600">برای مدیریت سفارش‌ها وارد پنل شوید.</p></main>;
 
   return <main className="min-h-screen bg-slate-50 text-slate-900">
-    <AdminHeader section="print-orders"><a href="/admin/print/customers" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">مشتریان</a></AdminHeader>
+    <AdminHeader section="orders"><a href="/admin/customers" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">مشتریان</a></AdminHeader>
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
       {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border bg-white p-4"><p className="text-xs text-slate-500">همه سفارش‌ها</p><strong className="mt-2 block text-2xl">{Object.values(counts).reduce((sum, count) => sum + (count ?? 0), 0).toLocaleString("fa-IR")}</strong></div>
         {(["new", "in_progress", "ready"] as Status[]).map((status) => <button key={status} type="button" onClick={() => setStatusFilter(statusFilter === status ? "" : status)} className={`rounded-2xl border bg-white p-4 text-right ${statusFilter === status ? "border-blue-500 ring-2 ring-blue-100" : ""}`}><span className="block text-xs text-slate-500">{statusLabels[status]}</span><strong className="mt-2 block text-2xl">{(counts[status] ?? 0).toLocaleString("fa-IR")}</strong></button>)}
       </section>
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-white p-4"><div><h2 className="font-bold">مدیریت سفارش‌ها</h2><p className="mt-1 text-sm text-slate-500">خدمت و قیمت لحظهٔ ثبت در سفارش ذخیره می‌شوند.</p></div><div className="flex gap-2"><a href="/admin/print/staff" className="rounded-xl border px-4 py-2.5 text-sm font-semibold">مدیریت کارکنان</a><button type="button" onClick={() => { const nextOpen = !formOpen; setFormOpen(nextOpen); setEditingId(null); setDraft(emptyDraft); setError(""); }} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">{formOpen ? "بستن فرم" : "ثبت سفارش"}</button></div></section>
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-white p-4"><div><h2 className="font-bold">مدیریت سفارش‌ها</h2><p className="mt-1 text-sm text-slate-500">خدمت و قیمت لحظهٔ ثبت در سفارش ذخیره می‌شوند.</p></div><div className="flex gap-2"><a href="/admin/staff" className="rounded-xl border px-4 py-2.5 text-sm font-semibold">مدیریت کارکنان</a><a href="/admin/orders/reports" className="rounded-xl border px-4 py-2.5 text-sm font-semibold">گزارش سفارش‌ها</a><button type="button" onClick={() => { const nextOpen = !formOpen; setFormOpen(nextOpen); setEditingId(null); setDraft(emptyDraft); setError(""); }} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">{formOpen ? "بستن فرم" : "ثبت سفارش"}</button></div></section>
       {formOpen && <form onSubmit={saveOrder} className="space-y-4 rounded-2xl border bg-white p-5">
         <h2 className="font-bold">{editingId ? "ویرایش سفارش" : "سفارش جدید"}</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="text-sm font-semibold">مشتری<select disabled={Boolean(editingId)} required value={draft.customerId} onChange={(event) => setDraft({ ...draft, customerId: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal disabled:bg-slate-100"><option value="">انتخاب مشتری</option>{customers.map((item) => <option key={item.id} value={item.id}>{item.fullName} · {item.mobile}</option>)}</select></label>
@@ -187,7 +188,7 @@ export default function AdminPrintOrders() {
           <label className="text-sm font-semibold">مبلغ (تومان)<input required type="number" min="0" step="1" value={draft.unitPrice} onChange={(event) => setDraft({ ...draft, unitPrice: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
           <label className="text-sm font-semibold">تخفیف (تومان)<input required type="number" min="0" step="1" value={draft.discount} onChange={(event) => setDraft({ ...draft, discount: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
           <label className="text-sm font-semibold">اولویت<select value={draft.priority} onChange={(event) => setDraft({ ...draft, priority: event.target.value as Priority })} className="mt-2 block w-full rounded-lg border p-3 font-normal"><option value="normal">عادی</option><option value="urgent">فوری</option><option value="very_urgent">بسیار فوری</option></select></label>
-          <label className="text-sm font-semibold">موعد تحویل<input type="date" value={draft.expectedAt} onChange={(event) => setDraft({ ...draft, expectedAt: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
+          <label className="text-sm font-semibold">موعد تحویل<JalaliDatePicker label="موعد تحویل" value={draft.expectedAt} onChange={(expectedAt) => setDraft({ ...draft, expectedAt })} className="mt-2" /></label>
           <label className="text-sm font-semibold sm:col-span-2 lg:col-span-3">شرح سفارش<textarea maxLength={2000} rows={3} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
           <label className="text-sm font-semibold sm:col-span-2 lg:col-span-3">یادداشت داخلی<textarea maxLength={2000} rows={2} value={draft.internalNote} onChange={(event) => setDraft({ ...draft, internalNote: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /><small className="mt-1 block font-normal text-slate-500">این یادداشت فقط در پنل مدیریت نمایش داده می‌شود.</small></label>
         </div><button disabled={saving} className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving ? "در حال ذخیره…" : editingId ? "ذخیرهٔ تغییرات" : "ثبت سفارش"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setDraft(emptyDraft); setFormOpen(false); }} className="mr-2 rounded-xl border px-5 py-2.5 text-sm">انصراف</button>}

@@ -6,20 +6,20 @@ const sections = [
   { id: "dashboard", href: "/admin", label: "داشبورد و درخواست‌ها", title: "مدیریت درخواست‌ها", description: "درخواست‌های تازه و روند پیگیری مشتریان را مدیریت کنید.", icon: Inbox },
   { id: "catalog", href: "/admin/catalog", label: "خدمات و بسته‌ها", title: "مدیریت کاتالوگ", description: "خدمات، بسته‌ها و اطلاعات قابل نمایش در سایت را سامان دهید.", icon: Layers },
   { id: "content", href: "/admin/content", label: "محتوای سایت", title: "مدیریت محتوا", description: "مقالات، نمونه‌کارها و متن‌های سایت را ویرایش و منتشر کنید.", icon: FileText },
-  { id: "reports", href: "/admin/reports", label: "گزارش‌ها", title: "گزارش درخواست‌ها", description: "آمار درخواست‌ها را در بازهٔ زمانی دلخواه بررسی کنید.", icon: ChartNoAxesCombined },
+  { id: "reports", href: "/admin/reports", label: "گزارش درخواست‌های سایت", title: "گزارش درخواست‌های سایت", description: "آمار درخواست‌هایی را که از طریق سایت ثبت شده‌اند در بازهٔ زمانی دلخواه بررسی کنید.", icon: ChartNoAxesCombined },
   { id: "settings", href: "/admin/settings", label: "تنظیمات سایت", title: "تنظیمات سایت", description: "اطلاعات تماس، شبکه‌های اجتماعی و تنظیمات ارتباطی را به‌روز کنید.", icon: Settings },
   { id: "audit", href: "/admin/audit", label: "گزارش فعالیت‌ها", title: "گزارش فعالیت‌ها", description: "تاریخچهٔ تغییرات و فعالیت‌های مدیریتی را دنبال کنید.", icon: History },
-  { id: "print-customers", href: "/admin/print/customers", label: "مشتریان چاپخانه", title: "مشتریان چاپخانه", description: "مشتریان و اطلاعات تماس را برای سفارش‌های چاپ مدیریت کنید.", icon: Users },
-  { id: "print-orders", href: "/admin/print/orders", label: "سفارش‌های چاپ", title: "سفارش‌های چاپ", description: "سفارش‌ها را ثبت کنید و وضعیت اجرا و موعد تحویل را پیگیری کنید.", icon: ClipboardList },
-  { id: "print-reports", href: "/admin/print/reports", label: "گزارش چاپخانه", title: "گزارش چاپخانه", description: "وضعیت تولید، سفارش‌های موعدگذشته و عملکرد مالی چاپخانه را بررسی کنید.", icon: ChartNoAxesCombined },
-  { id: "print-staff", href: "/admin/print/staff", label: "کارکنان چاپخانه", title: "کارکنان چاپخانه", description: "فهرست کارکنان و مسئول اجرای سفارش‌های چاپ را مدیریت کنید.", icon: UserRoundCog },
+  { id: "customers", href: "/admin/customers", label: "مشتریان", title: "مشتریان", description: "اطلاعات تماس و سوابق مشتریان پارس نگار را مدیریت کنید.", icon: Users },
+  { id: "orders", href: "/admin/orders", label: "سفارش‌ها", title: "سفارش‌ها", description: "سفارش‌های خدمات پارس نگار را ثبت و وضعیت اجرا و موعد تحویل را پیگیری کنید.", icon: ClipboardList },
+  { id: "order-reports", href: "/admin/orders/reports", label: "گزارش سفارش‌ها", title: "گزارش سفارش‌ها", description: "وضعیت سفارش‌ها، موعدها و عملکرد مالی خدمات پارس نگار را بررسی کنید.", icon: ChartNoAxesCombined },
+  { id: "staff", href: "/admin/staff", label: "کارکنان", title: "کارکنان", description: "فهرست کارکنان پارس نگار و مسئول اجرای سفارش‌ها را مدیریت کنید.", icon: UserRoundCog },
 ] as const;
 
 export function AdminAccessLoading() {
   return <div className="admin-access-loading" role="status"><span className="admin-loading-mark" aria-hidden="true" /><strong>پارس نگار</strong><p>در حال بررسی دسترسی…</p></div>;
 }
 
-export function AdminHeader({ section, children }: { section: typeof sections[number]["id"] | "print-orders"; children?: ReactNode }) {
+export function AdminHeader({ section, children }: { section: typeof sections[number]["id"]; children?: ReactNode }) {
   const current = sections.find((item) => item.id === section)!;
   return (
     <>

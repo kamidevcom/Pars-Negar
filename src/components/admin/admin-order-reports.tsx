@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminAccessLoading, AdminHeader } from "./admin-header";
+import JalaliDatePicker from "./jalali-date-picker";
 
 interface Report {
   from: string;
@@ -21,7 +22,7 @@ const amount = (value: number) => `${Number(value).toLocaleString("fa-IR")} تو
 function localDate(date: Date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
 function formatDay(day: string) { return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`)); }
 
-export default function AdminPrintReports() {
+export default function AdminOrderReports() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -66,14 +67,14 @@ export default function AdminPrintReports() {
   const maxDailyOrders = Math.max(1, ...((report?.dailyOrders ?? []).map((row) => row.count)));
 
   if (authenticated === null) return <AdminAccessLoading />;
-  if (!authenticated) return <main className="grid min-h-screen place-items-center bg-slate-50 px-4" dir="rtl"><p className="rounded-2xl border bg-white p-6 text-sm text-slate-600">برای مشاهدهٔ گزارش چاپخانه وارد پنل شوید.</p></main>;
+  if (!authenticated) return <main className="grid min-h-screen place-items-center bg-slate-50 px-4" dir="rtl"><p className="rounded-2xl border bg-white p-6 text-sm text-slate-600">برای مشاهدهٔ گزارش سفارش‌ها وارد پنل شوید.</p></main>;
 
   return <main className="min-h-screen bg-slate-50 text-slate-900">
-    <AdminHeader section="print-reports"><a href="/admin/print/orders" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">سفارش‌ها</a><a href="/admin/print/staff" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">کارکنان</a></AdminHeader>
+    <AdminHeader section="order-reports"><a href="/admin/orders" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">سفارش‌ها</a><a href="/admin/staff" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">کارکنان</a></AdminHeader>
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
       <form onSubmit={(event) => { event.preventDefault(); void load(params); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-white p-4">
-        <label className="text-xs font-semibold">از تاریخ<input required type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="mt-1 block rounded-lg border p-2 text-sm" /></label>
-        <label className="text-xs font-semibold">تا تاریخ<input required type="date" value={to} onChange={(event) => setTo(event.target.value)} className="mt-1 block rounded-lg border p-2 text-sm" /></label>
+        <label className="text-xs font-semibold">از تاریخ<JalaliDatePicker required label="از تاریخ" value={from} onChange={setFrom} className="mt-1" /></label>
+        <label className="text-xs font-semibold">تا تاریخ<JalaliDatePicker required label="تا تاریخ" value={to} onChange={setTo} className="mt-1" /></label>
         <button disabled={loading} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{loading ? "در حال دریافت…" : "به‌روزرسانی گزارش"}</button>
         <a href={`/api/admin/print-reports?${csvParams}`} className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">خروجی سفارش‌ها CSV</a>
         <p className="w-full text-xs text-slate-500">سفارش‌ها بر اساس تاریخ ثبت فیلتر می‌شوند؛ دریافتی بر اساس روز وصول و مانده تا امروز محاسبه می‌شود.</p>
@@ -91,7 +92,7 @@ export default function AdminPrintReports() {
         </section>
         <div className="grid gap-5 xl:grid-cols-2">
           <section className="overflow-hidden rounded-2xl border bg-white">
-            <div className="border-b p-4"><h2 className="font-bold">وضعیت تولید</h2><p className="mt-1 text-xs text-slate-500">تعداد و ارزش سفارش‌ها بر اساس وضعیت</p></div>
+            <div className="border-b p-4"><h2 className="font-bold">وضعیت اجرا</h2><p className="mt-1 text-xs text-slate-500">تعداد و ارزش سفارش‌ها بر اساس وضعیت</p></div>
             {report.byStatus.length ? <div className="overflow-x-auto"><table className="w-full min-w-[440px] text-right text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">وضعیت</th><th className="p-3">تعداد</th><th className="p-3">ارزش سفارش‌ها</th></tr></thead><tbody>{report.byStatus.map((row) => <tr key={row.status} className="border-t"><td className="p-3 font-semibold">{statusLabels[row.status] ?? row.status}</td><td className="p-3">{row.count.toLocaleString("fa-IR")}</td><td className="p-3">{amount(row.orderValue)}</td></tr>)}</tbody></table></div> : <p className="p-8 text-center text-sm text-slate-500">در این بازه سفارشی ثبت نشده است.</p>}
           </section>
           <section className="overflow-hidden rounded-2xl border bg-white">

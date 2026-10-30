@@ -1,7 +1,5 @@
-import AdminPrintCustomers from "@/components/admin/admin-print-customers";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "مشتریان چاپخانه | پارس نگار" };
-
-export default function AdminPrintCustomersPage() {
-  return <AdminPrintCustomers />;
+export default function LegacyAdminCustomersPage() {
+  redirect("/admin/customers");
 }

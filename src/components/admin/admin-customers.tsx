@@ -28,7 +28,7 @@ interface CustomerDraft {
 const blankDraft: CustomerDraft = { fullName: "", mobile: "", email: "", customerType: "normal", companyName: "", address: "", notes: "" };
 const typeLabels: Record<CustomerType, string> = { normal: "عادی", student: "دانشجو", business: "سازمانی" };
 
-export default function AdminPrintCustomers() {
+export default function AdminCustomers() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [customers, setCustomers] = useState<PrintCustomer[]>([]);
   const [activeCount, setActiveCount] = useState(0);
@@ -142,13 +142,13 @@ export default function AdminPrintCustomers() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <AdminHeader section="print-customers"><a href="/admin" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">بازگشت</a></AdminHeader>
+      <AdminHeader section="customers"><a href="/admin/orders" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">سفارش‌ها</a></AdminHeader>
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         <section className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">مشتریان فعال</p><p className="mt-2 text-3xl font-black text-blue-900">{activeCount.toLocaleString("fa-IR")}</p></div>
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5"><div><p className="font-bold">دفتر مشتریان چاپخانه</p><p className="mt-1 text-sm text-slate-500">اطلاعات مشتری‌ها برای سفارش‌های چاپ در این بخش نگهداری می‌شود.</p></div><button type="button" onClick={startCreate} className="shrink-0 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">ثبت مشتری</button></div>
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5"><div><p className="font-bold">مشتریان پارس نگار</p><p className="mt-1 text-sm text-slate-500">اطلاعات تماس و سوابق مشتری‌ها در این بخش نگهداری می‌شود.</p></div><button type="button" onClick={startCreate} className="shrink-0 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">ثبت مشتری</button></div>
         </section>
 
         {formOpen && <form onSubmit={saveCustomer} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

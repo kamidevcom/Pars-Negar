@@ -1,7 +1,5 @@
-import AdminPrintReports from "@/components/admin/admin-print-reports";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "گزارش چاپخانه | پارس نگار", robots: { index: false, follow: false } };
-
-export default function AdminPrintReportsPage() {
-  return <AdminPrintReports />;
+export default function LegacyAdminReportsPage() {
+  redirect("/admin/orders/reports");
 }
