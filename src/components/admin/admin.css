@@ -28,8 +28,30 @@ body:has(.admin-workspace) > footer { display: none; }
 .admin-brand > span > span > span:first-child { font-size: 18px; letter-spacing: -.04em; }
 .admin-brand > span > span > span:last-child { color: #b8c7dd; font-size: 10px; }
 .admin-sidebar { background: #101c2f; color: #d8e0eb; border-inline-end: 1px solid #ffffff0a; }
+.admin-sidebar { scrollbar-width: none; -ms-overflow-style: none; }
+.admin-sidebar::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .admin-navigation a { min-height: 45px; border-radius: 10px; color: #bac7d8; }
 .admin-navigation a[aria-current="page"] { background: #1d314d; border-color: #314b6c; color: #fff; box-shadow: inset -2px 0 #c9a96e; }
+.admin-workspace main:has(.admin-dashboard-body) .admin-page-heading { display: none; }
+.admin-dashboard-body > .admin-shortcuts-wide { width: 100%; margin-bottom: 14px; padding: 16px 20px 10px; }
+.admin-shortcuts-wide .admin-section-title { padding-bottom: 10px; }
+.admin-shortcuts-wide .admin-shortcuts-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.admin-shortcuts-wide .admin-shortcuts-list > a { min-width: 0; border: 0; border-inline-start: 1px solid var(--admin-line); padding: 12px 8px; }
+.admin-shortcuts-wide .admin-shortcuts-list > a:last-child { border-inline-start: 0; }
+.admin-overview-grid { gap: 10px; }
+.admin-overview-card { min-height: 128px; padding: 12px 14px 30px; }
+.admin-overview-icon { width: 31px; height: 31px; margin-bottom: 7px; }
+.admin-overview-label { font-size: 13px; }
+.admin-overview-card strong { font-size: 22px; }
+.admin-card-link { inset-block-end: 10px; font-size: 10px; }
+@media (max-width: 767px) {
+  .admin-dashboard-body > .admin-shortcuts-wide { padding: 14px 14px 8px; }
+  .admin-shortcuts-wide .admin-shortcuts-list { grid-template-columns: 1fr; gap: 0; }
+  .admin-shortcuts-wide .admin-shortcuts-list > a { border-inline-start: 0; border-bottom: 1px solid var(--admin-line); padding-inline: 0; }
+  .admin-shortcuts-wide .admin-shortcuts-list > a:last-child { border-bottom: 0; }
+  .admin-overview-card { min-height: 126px; padding: 11px 12px 28px; }
+  .admin-overview-label { font-size: 12px; }
+}
 .admin-topbar { background: #fff; }
 .admin-header-actions { display: flex; align-items: center; gap: 10px; }
 .admin-theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid #dce4ee; background: #fff; color: #435875; font-size: 12px; }

@@ -80,10 +80,17 @@ export default function AdminDashboard() {
   </form></main>;
 
   return <main className="min-h-screen bg-slate-50 text-slate-900">
-    <AdminHeader section="dashboard"><button type="button" onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100">خروج</button></AdminHeader>
+    <AdminHeader section="dashboard" hidePageHeading><button type="button" onClick={logout} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100">خروج</button></AdminHeader>
     <div className="admin-dashboard-body">
       <div className="admin-dashboard-intro"><div><p className="admin-eyebrow">نمای کلی کسب‌وکار</p><h2>وضعیت امروز پارس نگار</h2><p>شاخص‌های اصلی، کارهای نیازمند پیگیری و سلامت سرویس‌ها را یک‌جا ببینید.</p></div><button type="button" onClick={() => void loadDashboard()} disabled={loading} className="admin-refresh-button"><RefreshCw size={16} className={loading ? "animate-spin" : ""} aria-hidden="true" />به‌روزرسانی</button></div>
       {error && <p role="alert" className="mb-5">{error}</p>}
+      <section className="admin-shortcuts-card admin-shortcuts-wide"><div className="admin-section-title"><div><p className="admin-eyebrow">دسترسی سریع</p><h2>کارهای روزمره</h2></div></div>
+        <div className="admin-shortcuts-list">
+          <Link href="/admin/submissions"><span><FileText size={18} aria-hidden="true" /><b>درخواست‌های تازه</b><small>{number(data?.stats.newSubmissions ?? 0)} مورد برای بررسی</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
+          <Link href="/admin/orders"><span><ClipboardList size={18} aria-hidden="true" /><b>سفارش‌های نیازمند پیگیری</b><small>{number(data?.stats.overdueOrders ?? 0)} سفارش از موعد گذشته</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
+          <Link href="/admin/customers"><span><Users size={18} aria-hidden="true" /><b>مدیریت مشتریان</b><small>{number(data?.stats.activeCustomers ?? 0)} مشتری فعال</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
+        </div>
+      </section>
       <section className="admin-overview-grid" aria-label="شاخص‌های سیستم">
         {cards.map(({ key, label, icon: Icon, href, tone }) => <Link key={key} href={href} className={`admin-overview-card tone-${tone}`}><span className="admin-overview-icon"><Icon size={19} aria-hidden="true" /></span><span className="admin-overview-label">{label}</span><strong>{loading && !data ? "—" : number(data?.stats[key] ?? 0)}</strong><span className="admin-card-link">مشاهده بخش <ArrowLeft size={14} aria-hidden="true" /></span></Link>)}
       </section>
@@ -94,11 +101,6 @@ export default function AdminDashboard() {
             <li><span><i className={data?.system.adminPassword ? "is-good" : "is-warning"} />دسترسی مدیر</span><strong>{data?.system.adminPassword ? "پیکربندی شده" : "پیکربندی لازم"}</strong></li>
             <li><span><i className={data?.system.fileStorage ? "is-good" : "is-warning"} />ذخیره‌سازی فایل</span><strong>{data?.system.fileStorage ? "فعال" : "تنظیم نشده"}</strong></li>
           </ul><p className="admin-system-note">آخرین بررسی: {data?.checkedAt ? new Date(data.checkedAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }) : "—"}</p>
-        </section>
-        <section className="admin-shortcuts-card"><div className="admin-section-title"><div><p className="admin-eyebrow">دسترسی سریع</p><h2>کارهای روزمره</h2></div></div>
-          <Link href="/admin/submissions"><span><FileText size={18} aria-hidden="true" /><b>درخواست‌های تازه</b><small>{number(data?.stats.newSubmissions ?? 0)} مورد برای بررسی</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
-          <Link href="/admin/orders"><span><ClipboardList size={18} aria-hidden="true" /><b>سفارش‌های نیازمند پیگیری</b><small>{number(data?.stats.overdueOrders ?? 0)} سفارش از موعد گذشته</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
-          <Link href="/admin/customers"><span><Users size={18} aria-hidden="true" /><b>مدیریت مشتریان</b><small>{number(data?.stats.activeCustomers ?? 0)} مشتری فعال</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
         </section>
       </div>
     </div>

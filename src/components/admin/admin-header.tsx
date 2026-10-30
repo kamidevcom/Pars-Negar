@@ -33,7 +33,7 @@ export function AdminAccessLoading() {
   return <div className="admin-access-loading" role="status"><span className="admin-loading-mark" aria-hidden="true" /><strong>پارس نگار</strong><p>در حال بررسی دسترسی…</p></div>;
 }
 
-export function AdminHeader({ section, children }: { section: typeof sections[number]["id"]; children?: ReactNode }) {
+export function AdminHeader({ section, children, hidePageHeading = false }: { section: typeof sections[number]["id"]; children?: ReactNode; hidePageHeading?: boolean }) {
   const current = sections.find((item) => item.id === section)!;
   return (
     <>
@@ -56,7 +56,7 @@ export function AdminHeader({ section, children }: { section: typeof sections[nu
         <nav aria-label="مسیر صفحه" className="admin-breadcrumb"><Link prefetch={false} href="/admin">مدیریت</Link><ChevronLeft size={14} aria-hidden="true" /><span aria-current="page">{current.title}</span></nav>
         <div className="admin-header-actions"><AdminThemeToggle />{children}</div>
       </header>
-      <div className="admin-page-heading"><span>پیشخوان پارس نگار</span><h1>{current.title}</h1><p>{current.description}</p></div>
+      {!hidePageHeading && <div className="admin-page-heading"><span>پیشخوان پارس نگار</span><h1>{current.title}</h1><p>{current.description}</p></div>}
     </>
   );
 }
