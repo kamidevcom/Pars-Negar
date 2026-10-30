@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminAccessLoading, AdminHeader } from "./admin-header";
+import AdminSelect from "./admin-select";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
@@ -264,16 +265,16 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-2">
               <label htmlFor="status-filter" className="sr-only">فیلتر وضعیت</label>
-              <select id="status-filter" value={statusFilter} onChange={(event) => { setOffset(0); setStatusFilter(event.target.value); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+              <AdminSelect id="status-filter" ariaLabel="فیلتر وضعیت" value={statusFilter} onValueChange={(value) => { setOffset(0); setStatusFilter(value); }} className="w-40">
                 <option value="">همه</option>
                 {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
+              </AdminSelect>
               <label htmlFor="kind-filter" className="sr-only">فیلتر نوع درخواست</label>
-              <select id="kind-filter" value={kindFilter} onChange={(event) => { setOffset(0); setKindFilter(event.target.value); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+              <AdminSelect id="kind-filter" ariaLabel="فیلتر نوع درخواست" value={kindFilter} onValueChange={(value) => { setOffset(0); setKindFilter(value); }} className="w-40">
                 <option value="">همهٔ انواع</option>
                 <option value="inquiry">درخواست پروژه</option>
                 <option value="consultation">مشاوره</option>
-              </select>
+              </AdminSelect>
               <button onClick={() => void loadSubmissions()} disabled={loading} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50">تازه‌سازی</button>
             </div>
           </div>
@@ -325,9 +326,9 @@ export default function AdminDashboard() {
 
                     <div className="mt-5 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-[220px_1fr_auto] md:items-end">
                       <label className="text-sm font-semibold">وضعیت پیگیری
-                        <select value={draft.status} onChange={(event) => setDrafts((current) => ({ ...current, [key]: { ...draft, status: event.target.value as Status } }))} className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal">
+                        <AdminSelect value={draft.status} onValueChange={(status) => setDrafts((current) => ({ ...current, [key]: { ...draft, status: status as Status } }))} className="mt-2">
                           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                        </select>
+                        </AdminSelect>
                       </label>
                       <label className="text-sm font-semibold">یادداشت داخلی
                         <textarea rows={2} maxLength={2000} value={draft.note} onChange={(event) => setDrafts((current) => ({ ...current, [key]: { ...draft, note: event.target.value } }))} placeholder="این یادداشت فقط در پنل مدیریت نمایش داده می‌شود." className="mt-2 block w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />

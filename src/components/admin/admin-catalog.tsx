@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminHeader } from "./admin-header";
+import AdminSelect from "./admin-select";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
@@ -302,7 +303,7 @@ export default function AdminCatalog() {
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="عنوان خدمت"><TextInput required maxLength={160} value={serviceDraft.title} onChange={(event) => setServiceDraft({ ...serviceDraft, title: event.target.value, ...(!selectedServiceSlug ? { slug: slugify(event.target.value) } : {}) })} /></Field>
                         <Field label="شناسهٔ صفحه" hint="انگلیسی"><TextInput required dir="ltr" placeholder="logo-design" value={serviceDraft.slug} disabled={Boolean(selectedServiceSlug)} onChange={(event) => setServiceDraft({ ...serviceDraft, slug: slugify(event.target.value) })} /></Field>
-                        <Field label="دسته‌بندی"><select required value={serviceDraft.categorySlug} onChange={(event) => setServiceDraft({ ...serviceDraft, categorySlug: event.target.value as ServiceCategorySlug })} className={inputClass}><option value="">انتخاب دسته‌بندی</option>{data.categories.map((category) => <option key={category.slug} value={category.slug}>{category.title}</option>)}</select></Field>
+                        <Field label="دسته‌بندی"><AdminSelect required value={serviceDraft.categorySlug} onValueChange={(categorySlug) => setServiceDraft({ ...serviceDraft, categorySlug: categorySlug as ServiceCategorySlug })}><option value="">انتخاب دسته‌بندی</option>{data.categories.map((category) => <option key={category.slug} value={category.slug}>{category.title}</option>)}</AdminSelect></Field>
                         <Field label="ترتیب نمایش"><TextInput required type="number" min="0" step="1" value={serviceDraft.sortOrder} onChange={(event) => setServiceDraft({ ...serviceDraft, sortOrder: event.target.value })} /></Field>
                       </div>
                       <Field label="خلاصه"><TextArea required rows={3} maxLength={1000} value={serviceDraft.summary} onChange={(event) => setServiceDraft({ ...serviceDraft, summary: event.target.value })} /></Field>
@@ -314,7 +315,7 @@ export default function AdminCatalog() {
                         <Field label="زمان اجرا"><TextInput maxLength={240} value={serviceDraft.timeline} onChange={(event) => setServiceDraft({ ...serviceDraft, timeline: event.target.value })} /></Field>
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="مدل قیمت"><select value={serviceDraft.priceType} onChange={(event) => setServiceDraft({ ...serviceDraft, priceType: event.target.value as PriceType })} className={inputClass}><option value="quote">استعلامی</option><option value="from">شروع از</option><option value="fixed">ثابت</option></select></Field>
+                        <Field label="مدل قیمت"><AdminSelect value={serviceDraft.priceType} onValueChange={(priceType) => setServiceDraft({ ...serviceDraft, priceType: priceType as PriceType })}><option value="quote">استعلامی</option><option value="from">شروع از</option><option value="fixed">ثابت</option></AdminSelect></Field>
                         <Field label="مبلغ به تومان" hint={serviceDraft.priceType === "quote" ? "برای استعلامی خالی بگذارید" : "عدد صحیح"}><TextInput type="number" min="0" step="1" required={serviceDraft.priceType !== "quote"} disabled={serviceDraft.priceType === "quote"} value={serviceDraft.priceAmount} onChange={(event) => setServiceDraft({ ...serviceDraft, priceAmount: event.target.value })} /></Field>
                       </div>
                       <Field label="توضیح قیمت"><TextArea required rows={3} maxLength={1000} value={serviceDraft.pricingNote} onChange={(event) => setServiceDraft({ ...serviceDraft, pricingNote: event.target.value })} /></Field>
@@ -373,7 +374,7 @@ export default function AdminCatalog() {
                         {packageDraft.includes.map((item, index) => <div key={index} className="grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1.5fr_1fr_auto] sm:items-end">
                           <Field label="عنوان قلم"><TextInput required value={item.title} onChange={(event) => setPackageDraft({ ...packageDraft, includes: packageDraft.includes.map((current, itemIndex) => itemIndex === index ? { ...current, title: event.target.value } : current) })} /></Field>
                           <Field label="توضیح"><TextInput required value={item.description} onChange={(event) => setPackageDraft({ ...packageDraft, includes: packageDraft.includes.map((current, itemIndex) => itemIndex === index ? { ...current, description: event.target.value } : current) })} /></Field>
-                          <Field label="خدمت مرتبط"><select value={item.serviceSlug ?? ""} onChange={(event) => setPackageDraft({ ...packageDraft, includes: packageDraft.includes.map((current, itemIndex) => itemIndex === index ? { ...current, serviceSlug: event.target.value || undefined } : current) })} className={inputClass}><option value="">بدون اتصال به خدمت</option>{services.map((service) => <option key={service.slug} value={service.slug}>{service.title}{service.isActive ? "" : " (پیش‌نویس)"}</option>)}</select></Field>
+                          <Field label="خدمت مرتبط"><AdminSelect searchable value={item.serviceSlug ?? ""} onValueChange={(serviceSlug) => setPackageDraft({ ...packageDraft, includes: packageDraft.includes.map((current, itemIndex) => itemIndex === index ? { ...current, serviceSlug: serviceSlug || undefined } : current) })}><option value="">بدون اتصال به خدمت</option>{services.map((service) => <option key={service.slug} value={service.slug}>{service.title}{service.isActive ? "" : " (پیش‌نویس)"}</option>)}</AdminSelect></Field>
                           <button type="button" onClick={() => setPackageDraft({ ...packageDraft, includes: packageDraft.includes.filter((_, itemIndex) => itemIndex !== index) })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">حذف قلم</button>
                         </div>)}
                         <button type="button" onClick={() => setPackageDraft({ ...packageDraft, includes: [...packageDraft.includes, { title: "", description: "" }] })} className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">افزودن قلم</button>

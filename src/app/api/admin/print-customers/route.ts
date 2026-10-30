@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/lib/server/database";
 import { writeAdminAudit } from "@/lib/server/admin-audit";
 import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
+import { customerTypeOptions, type CustomerType } from "@/lib/customer-types";
 
-type CustomerType = "normal" | "student" | "business";
-const customerTypes: CustomerType[] = ["normal", "student", "business"];
+const customerTypes = customerTypeOptions.map(({ value }) => value);
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -16,7 +16,7 @@ function parseCustomer(body: unknown) {
   const fullName = typeof value.fullName === "string" ? value.fullName.trim() : "";
   const mobile = typeof value.mobile === "string" ? value.mobile.trim() : "";
   const email = typeof value.email === "string" ? value.email.trim() : "";
-  const customerType = typeof value.customerType === "string" ? value.customerType : "normal";
+  const customerType = typeof value.customerType === "string" ? value.customerType : "";
   const companyName = typeof value.companyName === "string" ? value.companyName.trim() : "";
   const address = typeof value.address === "string" ? value.address.trim() : "";
   const notes = typeof value.notes === "string" ? value.notes.trim() : "";
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: "درخواست معتبر نیست." }, 400); }
   const customer = parseCustomer(body);
-  if (!customer) return json({ error: "نام، موبایل یا اطلاعات مشتری معتبر نیست." }, 422);
+  if (!customer) return json({ error: "نام و نام خانوادگی، شماره موبایل و نوع مشتری الزامی هستند و سایر اطلاعات باید معتبر باشند." }, 422);
 
   try {
     const sql = getDatabase();
@@ -86,7 +86,7 @@ export async function PATCH(request: NextRequest) {
   const value = body as Record<string, unknown>;
   if (typeof value.id !== "string" || !value.id) return json({ error: "شناسه مشتری معتبر نیست." }, 422);
   const customer = parseCustomer(value);
-  if (!customer || typeof value.isActive !== "boolean") return json({ error: "اطلاعات مشتری معتبر نیست." }, 422);
+  if (!customer || typeof value.isActive !== "boolean") return json({ error: "نام و نام خانوادگی، شماره موبایل و نوع مشتری الزامی هستند و سایر اطلاعات باید معتبر باشند." }, 422);
 
   try {
     const sql = getDatabase();
