@@ -1,0 +1,34 @@
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: 220px;
+}
+
+.hero > div[aria-hidden="true"] {
+  display: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 72px 24px rgb(255 255 255 / 85%);
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    min-height: clamp(240px, 22vw, 320px);
+  }
+
+  .hero > div:last-child > div > div {
+    max-width: 48%;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero > img {
+    object-position: left center;
+  }
+}

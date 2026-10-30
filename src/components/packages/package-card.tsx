@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Package as PackageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import { interactiveCardClasses } from "@/components/ui/card";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Package } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { packageCoverSrc } from "@/lib/covers";
 
 interface PackageCardProps {
   pkg: Package;
@@ -19,6 +21,15 @@ function formatPrice(pricingNote: string): string {
 export function PackageCard({ pkg, className }: PackageCardProps) {
   return (
     <article className={cn(interactiveCardClasses, "flex h-full flex-col", className)}>
+      <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-slate-100">
+        <Image
+          src={packageCoverSrc(pkg.slug)}
+          alt=""
+          fill
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 50vw"
+          className="object-cover"
+        />
+      </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-primary">

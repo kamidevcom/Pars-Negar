@@ -30,8 +30,6 @@ export function ConsultationChoice({
     <div
       ref={wrapperRef}
       className={cn("relative", open ? "z-30" : "z-10")}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setOpen(false);
@@ -61,7 +59,7 @@ export function ConsultationChoice({
           aria-hidden="true"
         />
       </button>
-      <div className="absolute start-0 top-full z-50 w-64 max-w-[calc(100vw-2rem)] pt-2" hidden={!open}>
+      <div className="absolute start-0 bottom-full z-50 w-64 max-w-[calc(100vw-2rem)] pb-2" hidden={!open}>
         <div
           id={optionsId}
           role="group"

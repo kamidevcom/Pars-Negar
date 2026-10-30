@@ -5,6 +5,8 @@ export const services: Service[] = [
   {
     id: "srv-logo-design",
     slug: "logo-design",
+    priceType: "fixed",
+    priceAmount: 500000,
     categorySlug: "design-brand",
     title: "طراحی لوگو",
     summary:
@@ -38,6 +40,8 @@ export const services: Service[] = [
   {
     id: "srv-visual-identity",
     slug: "visual-identity",
+    priceType: "fixed",
+    priceAmount: 2000000,
     categorySlug: "design-brand",
     title: "طراحی هویت بصری",
     summary:
@@ -72,6 +76,8 @@ export const services: Service[] = [
   {
     id: "srv-business-card-design",
     slug: "business-card-design",
+    priceType: "fixed",
+    priceAmount: 500000,
     categorySlug: "design-brand",
     title: "طراحی کارت ویزیت",
     summary:
@@ -103,6 +109,8 @@ export const services: Service[] = [
   {
     id: "srv-letterhead-invoice-design",
     slug: "letterhead-invoice-design",
+    priceType: "fixed",
+    priceAmount: 2000000,
     categorySlug: "design-brand",
     title: "طراحی سربرگ، فاکتور و اوراق اداری",
     summary:
@@ -135,6 +143,8 @@ export const services: Service[] = [
   {
     id: "srv-brochure-catalog-design",
     slug: "brochure-catalog-design",
+    priceType: "fixed",
+    priceAmount: 1000000,
     categorySlug: "design-brand",
     title: "طراحی بروشور و کاتالوگ",
     summary:
@@ -167,6 +177,8 @@ export const services: Service[] = [
   {
     id: "srv-flyer-poster-design",
     slug: "flyer-poster-design",
+    priceType: "fixed",
+    priceAmount: 500000,
     categorySlug: "design-brand",
     title: "طراحی تراکت و پوستر",
     summary:
@@ -197,6 +209,8 @@ export const services: Service[] = [
   {
     id: "srv-banner-design",
     slug: "banner-design",
+    priceType: "fixed",
+    priceAmount: 500000,
     categorySlug: "design-brand",
     title: "طراحی بنر و سازه‌های تبلیغاتی",
     summary:
@@ -228,6 +242,8 @@ export const services: Service[] = [
   {
     id: "srv-brand-redesign",
     slug: "brand-redesign",
+    priceType: "fixed",
+    priceAmount: 3000000,
     categorySlug: "design-brand",
     title: "بازطراحی هویت برند",
     summary:
@@ -262,6 +278,8 @@ export const services: Service[] = [
   {
     id: "srv-business-card-print",
     slug: "business-card-print",
+    priceType: "from",
+    priceAmount: 4000000,
     categorySlug: "print",
     title: "چاپ کارت ویزیت",
     summary:
@@ -294,6 +312,8 @@ export const services: Service[] = [
   {
     id: "srv-flyer-brochure-print",
     slug: "flyer-brochure-print",
+    priceType: "from",
+    priceAmount: 1000000,
     categorySlug: "print",
     title: "چاپ تراکت و بروشور",
     summary:
@@ -325,6 +345,8 @@ export const services: Service[] = [
   {
     id: "srv-poster-banner-print",
     slug: "poster-banner-print",
+    priceType: "from",
+    priceAmount: 600000,
     categorySlug: "print",
     title: "چاپ پوستر و بنر",
     summary:
@@ -356,6 +378,8 @@ export const services: Service[] = [
   {
     id: "srv-label-print",
     slug: "label-print",
+    priceType: "from",
+    priceAmount: 200000,
     categorySlug: "print",
     title: "چاپ لیبل و برچسب",
     summary:
@@ -387,6 +411,8 @@ export const services: Service[] = [
   {
     id: "srv-packaging-promotional-print",
     slug: "packaging-promotional-print",
+    priceType: "from",
+    priceAmount: 2000000,
     categorySlug: "print",
     title: "چاپ بسته‌بندی و اقلام تبلیغاتی",
     summary:
@@ -418,6 +444,8 @@ export const services: Service[] = [
   {
     id: "srv-custom-print",
     slug: "custom-print",
+    priceType: "from",
+    priceAmount: 1000000,
     categorySlug: "print",
     title: "سفارش چاپ اختصاصی",
     summary:
@@ -451,6 +479,8 @@ export const services: Service[] = [
   {
     id: "srv-corporate-website",
     slug: "corporate-website",
+    priceType: "from",
+    priceAmount: 5000000,
     categorySlug: "web-digital",
     title: "طراحی سایت شرکتی",
     summary:
@@ -485,6 +515,8 @@ export const services: Service[] = [
   {
     id: "srv-service-business-website",
     slug: "service-business-website",
+    priceType: "from",
+    priceAmount: 6000000,
     categorySlug: "web-digital",
     title: "سایت کسب‌وکارهای خدماتی",
     summary:
@@ -517,6 +549,8 @@ export const services: Service[] = [
   {
     id: "srv-landing-page",
     slug: "landing-page",
+    priceType: "fixed",
+    priceAmount: 500000,
     categorySlug: "web-digital",
     title: "طراحی لندینگ پیج",
     summary:
@@ -549,6 +583,8 @@ export const services: Service[] = [
   {
     id: "srv-ecommerce-website",
     slug: "ecommerce-website",
+    priceType: "fixed",
+    priceAmount: 15000000,
     categorySlug: "web-digital",
     title: "طراحی فروشگاه اینترنتی",
     summary:
@@ -582,6 +618,8 @@ export const services: Service[] = [
   {
     id: "srv-custom-admin-panel",
     slug: "custom-admin-panel",
+    priceType: "from",
+    priceAmount: 10000000,
     categorySlug: "web-digital",
     title: "طراحی پنل مدیریت اختصاصی",
     summary:
@@ -614,6 +652,8 @@ export const services: Service[] = [
   {
     id: "srv-custom-web-app",
     slug: "custom-web-app",
+    priceType: "from",
+    priceAmount: 5000000,
     categorySlug: "web-digital",
     title: "طراحی وب‌اپلیکیشن اختصاصی",
     summary:
@@ -646,6 +686,8 @@ export const services: Service[] = [
   {
     id: "srv-website-maintenance",
     slug: "website-maintenance",
+    priceType: "from",
+    priceAmount: 5000000,
     categorySlug: "web-digital",
     title: "بهبود و نگهداری وب‌سایت",
     summary:
@@ -680,6 +722,8 @@ export const services: Service[] = [
   {
     id: "srv-process-analysis",
     slug: "process-analysis",
+    priceType: "from",
+    priceAmount: 5000000,
     categorySlug: "business-systems",
     title: "تحلیل فرایندهای کسب‌وکار",
     summary:
@@ -713,6 +757,8 @@ export const services: Service[] = [
   {
     id: "srv-order-management",
     slug: "order-management",
+    priceType: "from",
+    priceAmount: 4000000,
     categorySlug: "business-systems",
     title: "سامانه مدیریت سفارش",
     summary:
@@ -746,6 +792,8 @@ export const services: Service[] = [
   {
     id: "srv-customer-management",
     slug: "customer-management",
+    priceType: "from",
+    priceAmount: 7000000,
     categorySlug: "business-systems",
     title: "سامانه مدیریت مشتریان",
     summary:
@@ -778,6 +826,8 @@ export const services: Service[] = [
   {
     id: "srv-inventory-payment-workflows",
     slug: "inventory-payment-workflows",
+    priceType: "from",
+    priceAmount: 8000000,
     categorySlug: "business-systems",
     title: "گردش کار موجودی و پرداخت",
     summary:
@@ -810,6 +860,8 @@ export const services: Service[] = [
   {
     id: "srv-management-dashboards",
     slug: "management-dashboards",
+    priceType: "from",
+    priceAmount: 10000000,
     categorySlug: "business-systems",
     title: "داشبورد مدیریتی",
     summary:
@@ -842,6 +894,8 @@ export const services: Service[] = [
   {
     id: "srv-reporting-analytics",
     slug: "reporting-analytics",
+    priceType: "from",
+    priceAmount: 10000000,
     categorySlug: "business-systems",
     title: "گزارش‌گیری و تحلیل",
     summary:
@@ -874,6 +928,8 @@ export const services: Service[] = [
   {
     id: "srv-workflow-automation",
     slug: "workflow-automation",
+    priceType: "from",
+    priceAmount: 30000000,
     categorySlug: "business-systems",
     title: "اتوماسیون گردش کار",
     summary:
@@ -907,6 +963,8 @@ export const services: Service[] = [
   {
     id: "srv-system-integration",
     slug: "system-integration",
+    priceType: "from",
+    priceAmount: 10000000,
     categorySlug: "business-systems",
     title: "یکپارچه‌سازی سیستم‌ها",
     summary:
@@ -939,6 +997,8 @@ export const services: Service[] = [
   {
     id: "srv-custom-business-software",
     slug: "custom-business-software",
+    priceType: "from",
+    priceAmount: 20000000,
     categorySlug: "business-systems",
     title: "نرم‌افزار اختصاصی کسب‌وکار",
     summary:

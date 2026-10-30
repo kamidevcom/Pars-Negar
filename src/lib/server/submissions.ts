@@ -116,6 +116,15 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     services.map((service) => service.slug),
     "خدمت",
   );
+  const requestedSlugs = input.selectedServiceSlugs === undefined ? [] : input.selectedServiceSlugs;
+  if (!Array.isArray(requestedSlugs) || requestedSlugs.length > 30 || requestedSlugs.some((slug) => typeof slug !== "string")) {
+    throw new SubmissionInputError("فهرست خدمات انتخاب‌شده معتبر نیست.");
+  }
+  const selectedServiceSlugs = [...new Set(requestedSlugs.map((slug) => readOptionalSlug(slug, services.map((service) => service.slug), "خدمت انتخاب‌شده")).filter((slug): slug is string => Boolean(slug)))];
+  const selectedServices = selectedServiceSlugs.map((slug) => {
+    const service = services.find((item) => item.slug === slug)!;
+    return { slug, title: service.title, priceAmount: service.priceAmount, priceType: service.priceType };
+  });
   const packageSlug = readOptionalSlug(
     input.packageSlug,
     packages.map((pkg) => pkg.slug),
@@ -137,6 +146,7 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     businessType: readText(input.businessType, "نوع کسب‌وکار"),
     serviceCategorySlug: categorySlug,
     serviceSlug,
+    ...(selectedServices.length ? { selectedServiceSlugs, selectedServices } : {}),
     packageSlug,
     needDescription: readText(input.needDescription, "شرح نیاز", {
       required: true,

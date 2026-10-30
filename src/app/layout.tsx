@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/site-config";
 import { getMetadataBase } from "@/lib/metadata";
+import { GlobalRequestModal } from "@/components/forms/global-request-modal";
 
 const vazirmatn = localFont({
   src: "./fonts/Vazirmatn-Variable.woff2",
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main-content" className="flex-1">
           {children}
         </main>
+        <GlobalRequestModal />
         <SiteFooter />
       </body>
     </html>

@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { getCategories, getIndustries, getPackages, getServices } from "@/lib/data";
+
+export async function GET() {
+  try {
+    const [categories, services, packages, industries] = await Promise.all([
+      getCategories(), getServices(), getPackages(), getIndustries(),
+    ]);
+    return NextResponse.json({
+      categories,
+      services,
+      packages: packages.map(({ slug, title }) => ({ slug, title })),
+      businessTypes: [...industries.map(({ title }) => title), "سایر"],
+    }, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=600" } });
+  } catch {
+    return NextResponse.json({ error: "بارگذاری فرم ممکن نشد." }, { status: 503 });
+  }
+}

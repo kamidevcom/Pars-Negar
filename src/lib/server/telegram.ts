@@ -49,6 +49,9 @@ function catalogLabel(items: readonly unknown[], slug: string) {
 }
 
 function formatFieldValue(key: string, value: unknown, services: Awaited<ReturnType<typeof getServices>>, packages: Awaited<ReturnType<typeof getPackages>>) {
+  if (key === "selectedServices" && Array.isArray(value)) {
+    return value.map((item) => item && typeof item === "object" && "title" in item ? String(item.title) : "").filter(Boolean).join("، ");
+  }
   if (key === "preferredContact" && typeof value === "string") {
     return preferredContactLabels[value] ?? value;
   }

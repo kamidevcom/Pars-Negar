@@ -134,7 +134,7 @@ export function ContactForm({ categories }: ContactFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-      <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] size-px opacity-0" />
+      <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="pointer-events-none fixed left-0 top-0 size-px overflow-hidden opacity-0 [clip-path:inset(50%)]" />
       {submissionError ? <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft/60 p-4 text-sm text-danger">{submissionError}</p> : null}
       {errorList.length > 0 ? (
         <div
@@ -169,7 +169,7 @@ export function ContactForm({ categories }: ContactFormProps) {
         <SelectField
           id="contact-serviceCategory"
           label="موضوع تماس"
-          hint="اختیاری"
+          optional
           placeholderOption="انتخاب نشده"
           options={categories.map((category) => ({
             value: category.slug,

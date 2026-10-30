@@ -26,6 +26,7 @@ import {
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatServicePrice } from "@/lib/format";
+import { serviceCoverSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const services = await getServices();
@@ -96,6 +97,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         eyebrow={category?.title}
         title={service.title}
         description={service.summary}
+        imageSrc={serviceCoverSrc(service.slug)}
         actions={
           <>
             <ButtonLink

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { buildFilterHref } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
@@ -30,22 +30,31 @@ export function SearchField({
   className,
 }: SearchFieldProps) {
   const router = useRouter();
+  const live = basePath === "/services";
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    if (document.activeElement !== input.current) setValue(defaultValue);
+  }, [defaultValue]);
   const [value, setValue] = useState(defaultValue);
   const [isPending, startTransition] = useTransition();
 
   function navigate(nextValue: string) {
+    if (timer.current) clearTimeout(timer.current);
     const href = buildFilterHref(basePath, preserve, {
       [paramKey]: nextValue.trim() || undefined,
     });
     startTransition(() => {
-      router.push(href, { scroll: false });
+      if (live) router.replace(href, { scroll: false });
+      else router.push(href, { scroll: false });
     });
   }
 
   return (
     <form
       role="search"
-      className={cn("relative w-full", size === "lg" ? "max-w-2xl" : "max-w-md", className)}
+      className={cn("relative w-full", basePath === "/services" ? "services-search" : size === "lg" ? "max-w-2xl" : "max-w-md", className)}
       onSubmit={(event) => {
         event.preventDefault();
         navigate(value);
@@ -63,11 +72,26 @@ export function SearchField({
       />
       <input
         id={`${basePath}-search`}
+        ref={input}
         type="search"
         name={paramKey}
         value={value}
         autoFocus={autoFocus}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          const next = event.target.value;
+          setValue(next);
+          if (live) {
+            if (timer.current) clearTimeout(timer.current);
+            if (!(event.nativeEvent as InputEvent).isComposing) timer.current = setTimeout(() => navigate(next), 350);
+          }
+        }}
+        onCompositionEnd={(event) => {
+          if (live) {
+            const next = event.currentTarget.value;
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => navigate(next), 350);
+          }
+        }}
         placeholder={placeholder}
         className={cn(
           "w-full rounded-lg border border-border-strong bg-white pe-11 ps-11 text-foreground placeholder:text-secondary-foreground/70",
@@ -89,11 +113,12 @@ export function SearchField({
             <X className="size-4" aria-hidden="true" />
           </button>
         ) : null}
+        {live ? (isPending ? <Loader2 className="size-4 animate-spin text-blue-600" aria-label="در حال جست‌وجو" /> : null) : (
            <button
              type="submit"
              aria-label="اجرای جست‌وجو"
              className={cn(
-               "flex items-center justify-center rounded-md bg-primary text-white transition-colors hover:bg-primary-hover",
+               "service-filter-search flex items-center justify-center rounded-md bg-primary text-white transition-colors hover:bg-primary-hover",
                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer",
                size === "lg" ? "size-9" : "size-8",
              )}
@@ -104,7 +129,9 @@ export function SearchField({
           ) : (
             <Search className="size-4" aria-hidden="true" />
           )}
+          {basePath === "/services" ? <span className="hidden sm:inline">جست‌وجو</span> : null}
         </button>
+        )}
       </div>
     </form>
   );

@@ -21,6 +21,7 @@ interface FilterBarProps {
   };
   resultSummary?: string;
   className?: string;
+  inline?: boolean;
 }
 
 export function FilterBar({
@@ -29,11 +30,13 @@ export function FilterBar({
   search,
   resultSummary,
   className,
+  inline = false,
 }: FilterBarProps) {
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn(inline ? "grid items-center gap-4 xl:grid-cols-[minmax(260px,.8fr)_minmax(0,1.5fr)]" : "flex flex-col gap-4", className)}>
       {search ? (
         <SearchField
+          key={search.basePath === "/services" ? search.basePath : `${search.basePath}:${search.defaultValue ?? ""}`}
           basePath={search.basePath}
           defaultValue={search.defaultValue}
           placeholder={search.placeholder}
@@ -45,9 +48,9 @@ export function FilterBar({
 
       {chips && chips.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="me-1 text-xs font-semibold text-secondary-foreground">
+          {chipsLabel ? <span className="me-1 text-xs font-semibold text-secondary-foreground">
             {chipsLabel}:
-          </span>
+          </span> : null}
           {chips.map((chip) => (
             <Link
               key={chip.href}
@@ -56,7 +59,7 @@ export function FilterBar({
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
                 chip.active
-                  ? "border-primary bg-primary text-white"
+                  ? "service-filter-active border-primary bg-primary text-white"
                   : "border-border-strong bg-white text-secondary-foreground hover:border-primary hover:text-primary",
               )}
             >

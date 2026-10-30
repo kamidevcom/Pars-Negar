@@ -154,6 +154,7 @@ async function RequestFormLoader({
 }: Pick<PageProps<"/request">, "searchParams">) {
   const params = await searchParams;
   const serviceSlug = readStringParam(params.service);
+  const selectedServiceSlugs = (readStringParam(params.services) ?? "").split(",").filter(Boolean).slice(0, 30);
   const packageSlug = readStringParam(params.package);
 
   const [categories, services, packages, industries] = await Promise.all([
@@ -183,6 +184,7 @@ async function RequestFormLoader({
       services={services}
       businessTypes={businessTypes}
       initialServiceSlug={initialService}
+      initialSelectedServiceSlugs={selectedServiceSlugs.filter((slug) => services.some((service) => service.slug === slug))}
       initialPackage={
         packageRecord
           ? { slug: packageRecord.slug, title: packageRecord.title }

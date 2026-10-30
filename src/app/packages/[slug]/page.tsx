@@ -22,6 +22,7 @@ import {
 import { createPageMetadata } from "@/lib/metadata";
 import { toPersianDigits } from "@/lib/format";
 import type { PackageInclude } from "@/lib/types";
+import { packageCoverSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const packages = await getPackages();
@@ -92,6 +93,7 @@ async function PackageDetail({
         eyebrow="بسته خدمت"
         title={pkg.title}
         description={`${pkg.tagline} — ${pkg.summary}`}
+        imageSrc={packageCoverSrc(pkg.slug)}
         actions={
           <>
             <ButtonLink

@@ -46,6 +46,8 @@ const fieldLabels: Record<string, string> = {
   problemDescription: "شرح مسئله",
   serviceCategorySlug: "حوزه خدمت",
   serviceSlug: "خدمت",
+  selectedServiceSlugs: "کد خدمات انتخاب‌شده",
+  selectedServices: "خدمات انتخاب‌شده از سبد",
   packageSlug: "بستهٔ انتخابی",
   message: "پیام",
   preferredContact: "روش ارتباط ترجیحی",
@@ -69,6 +71,7 @@ function formatDate(value: string) {
 function displayValue(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "بله" : "خیر";
+  if (Array.isArray(value)) return value.map((item) => typeof item === "object" && item && "title" in item ? String(item.title) : String(item)).join("، ");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }

@@ -15,11 +15,12 @@ interface FieldShellProps {
   error?: string;
   hint?: string;
   required?: boolean;
+  optional?: boolean;
   htmlFor?: string;
   children: (ids: { fieldId: string; describedBy: string | undefined }) => ReactNode;
 }
 
-function FieldShell({ label, error, hint, required, htmlFor, children }: FieldShellProps) {
+function FieldShell({ label, error, hint, required, optional, htmlFor, children }: FieldShellProps) {
   const autoId = useId();
   const fieldId = htmlFor ?? autoId;
   const errorId = `${fieldId}-error`;
@@ -30,20 +31,25 @@ function FieldShell({ label, error, hint, required, htmlFor, children }: FieldSh
 
   return (
     <div className="flex flex-col">
-      <label htmlFor={fieldId} className="text-sm font-semibold text-foreground">
-        {label}
-        {required ? (
-          <span className="ms-1 text-danger" aria-hidden="true">
-            *
-          </span>
+      <label htmlFor={fieldId} className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+        <span>
+          {label}
+          {required ? (
+            <span className="ms-1 text-danger" aria-hidden="true">
+              *
+            </span>
+          ) : null}
+        </span>
+        {optional ? (
+          <span className="text-xs font-medium text-secondary-foreground">اختیاری</span>
         ) : null}
       </label>
+      <div className="mt-1.5">{children({ fieldId, describedBy })}</div>
       {hint ? (
         <p id={hintId} className="mt-1 text-xs leading-6 text-secondary-foreground">
           {hint}
         </p>
       ) : null}
-      <div className="mt-1.5">{children({ fieldId, describedBy })}</div>
       {error ? (
         <p
           id={errorId}
@@ -76,6 +82,7 @@ interface TextFieldProps
   error?: string;
   hint?: string;
   required?: boolean;
+  optional?: boolean;
   className?: string;
 }
 
@@ -84,11 +91,12 @@ export function TextField({
   error,
   hint,
   required,
+  optional,
   className,
   ...inputProps
 }: TextFieldProps) {
   return (
-    <FieldShell label={label} error={error} hint={hint} required={required} htmlFor={inputProps.id}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional} htmlFor={inputProps.id}>
       {({ fieldId, describedBy }) => (
         <input
           {...inputProps}
@@ -108,6 +116,7 @@ interface TextAreaFieldProps
   error?: string;
   hint?: string;
   required?: boolean;
+  optional?: boolean;
   className?: string;
 }
 
@@ -116,11 +125,12 @@ export function TextAreaField({
   error,
   hint,
   required,
+  optional,
   className,
   ...textareaProps
 }: TextAreaFieldProps) {
   return (
-    <FieldShell label={label} error={error} hint={hint} required={required} htmlFor={textareaProps.id}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional} htmlFor={textareaProps.id}>
       {({ fieldId, describedBy }) => (
         <textarea
           {...textareaProps}
@@ -147,6 +157,7 @@ interface SelectFieldProps
   error?: string;
   hint?: string;
   required?: boolean;
+  optional?: boolean;
   className?: string;
 }
 
@@ -157,11 +168,12 @@ export function SelectField({
   error,
   hint,
   required,
+  optional,
   className,
   ...selectProps
 }: SelectFieldProps) {
   return (
-    <FieldShell label={label} error={error} hint={hint} required={required} htmlFor={selectProps.id}>
+    <FieldShell label={label} error={error} hint={hint} required={required} optional={optional} htmlFor={selectProps.id}>
       {({ fieldId, describedBy }) => (
         <select
           {...selectProps}

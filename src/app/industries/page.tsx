@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getIndustries } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
+import heroStyles from "../services/services.module.css";
 
 export const metadata = createPageMetadata({
   title: "حوزه‌های فعالیت",
@@ -19,9 +20,11 @@ export default async function IndustriesPage() {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/industries.webp"
+        imageQuality={90}
+        className={heroStyles.hero}
         eyebrow="حوزه‌های فعالیت"
-        title="هر کسب‌وکار، چالش‌های خودش را دارد"
-        description="برای هر حوزه، چالش‌های رایج بررسی شده و ترکیب پیشنهادی خدمات مشخص است. حوزه خود را انتخاب کنید تا پیشنهادهای متناسب را ببینید."
+        title={"هر کسب‌وکار،\nچالش‌های خودش را دارد"}
       />
 
       <section className="py-10 md:py-14">
