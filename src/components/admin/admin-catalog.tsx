@@ -2,6 +2,7 @@
 
 import { AdminHeader } from "./admin-header";
 import AdminSelect from "./admin-select";
+import MoneyInput from "./money-input";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
@@ -316,7 +317,7 @@ export default function AdminCatalog() {
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="مدل قیمت"><AdminSelect value={serviceDraft.priceType} onValueChange={(priceType) => setServiceDraft({ ...serviceDraft, priceType: priceType as PriceType })}><option value="quote">استعلامی</option><option value="from">شروع از</option><option value="fixed">ثابت</option></AdminSelect></Field>
-                        <Field label="مبلغ به تومان" hint={serviceDraft.priceType === "quote" ? "برای استعلامی خالی بگذارید" : "عدد صحیح"}><TextInput type="number" min="0" step="1" required={serviceDraft.priceType !== "quote"} disabled={serviceDraft.priceType === "quote"} value={serviceDraft.priceAmount} onChange={(event) => setServiceDraft({ ...serviceDraft, priceAmount: event.target.value })} /></Field>
+                        <Field label="مبلغ به تومان" hint={serviceDraft.priceType === "quote" ? "برای استعلامی خالی بگذارید" : "عدد صحیح"}><MoneyInput min={0} required={serviceDraft.priceType !== "quote"} disabled={serviceDraft.priceType === "quote"} value={serviceDraft.priceAmount} onChange={(priceAmount) => setServiceDraft({ ...serviceDraft, priceAmount })} className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100" /></Field>
                       </div>
                       <Field label="توضیح قیمت"><TextArea required rows={3} maxLength={1000} value={serviceDraft.pricingNote} onChange={(event) => setServiceDraft({ ...serviceDraft, pricingNote: event.target.value })} /></Field>
                       <RelationPicker label="خدمات مرتبط" options={serviceOptions.filter((item) => item.slug !== serviceDraft.slug)} selected={serviceDraft.relatedServiceSlugs} onChange={(relatedServiceSlugs) => setServiceDraft({ ...serviceDraft, relatedServiceSlugs })} />
