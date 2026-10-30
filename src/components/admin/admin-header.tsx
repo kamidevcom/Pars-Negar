@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Inbox, Layers, FileText, ChartNoAxesCombined, Settings, History, ArrowUpLeft, ChevronLeft, ShieldCheck } from "lucide-react";
+import { Inbox, Layers, FileText, ChartNoAxesCombined, Settings, History, ArrowUpLeft, ChevronLeft, ShieldCheck, Users, ClipboardList, UserRoundCog } from "lucide-react";
 
 const sections = [
   { id: "dashboard", href: "/admin", label: "داشبورد و درخواست‌ها", title: "مدیریت درخواست‌ها", description: "درخواست‌های تازه و روند پیگیری مشتریان را مدیریت کنید.", icon: Inbox },
@@ -9,13 +9,17 @@ const sections = [
   { id: "reports", href: "/admin/reports", label: "گزارش‌ها", title: "گزارش درخواست‌ها", description: "آمار درخواست‌ها را در بازهٔ زمانی دلخواه بررسی کنید.", icon: ChartNoAxesCombined },
   { id: "settings", href: "/admin/settings", label: "تنظیمات سایت", title: "تنظیمات سایت", description: "اطلاعات تماس، شبکه‌های اجتماعی و تنظیمات ارتباطی را به‌روز کنید.", icon: Settings },
   { id: "audit", href: "/admin/audit", label: "گزارش فعالیت‌ها", title: "گزارش فعالیت‌ها", description: "تاریخچهٔ تغییرات و فعالیت‌های مدیریتی را دنبال کنید.", icon: History },
+  { id: "print-customers", href: "/admin/print/customers", label: "مشتریان چاپخانه", title: "مشتریان چاپخانه", description: "مشتریان و اطلاعات تماس را برای سفارش‌های چاپ مدیریت کنید.", icon: Users },
+  { id: "print-orders", href: "/admin/print/orders", label: "سفارش‌های چاپ", title: "سفارش‌های چاپ", description: "سفارش‌ها را ثبت کنید و وضعیت اجرا و موعد تحویل را پیگیری کنید.", icon: ClipboardList },
+  { id: "print-reports", href: "/admin/print/reports", label: "گزارش چاپخانه", title: "گزارش چاپخانه", description: "وضعیت تولید، سفارش‌های موعدگذشته و عملکرد مالی چاپخانه را بررسی کنید.", icon: ChartNoAxesCombined },
+  { id: "print-staff", href: "/admin/print/staff", label: "کارکنان چاپخانه", title: "کارکنان چاپخانه", description: "فهرست کارکنان و مسئول اجرای سفارش‌های چاپ را مدیریت کنید.", icon: UserRoundCog },
 ] as const;
 
 export function AdminAccessLoading() {
   return <div className="admin-access-loading" role="status"><span className="admin-loading-mark" aria-hidden="true" /><strong>پارس نگار</strong><p>در حال بررسی دسترسی…</p></div>;
 }
 
-export function AdminHeader({ section, children }: { section: typeof sections[number]["id"]; children?: ReactNode }) {
+export function AdminHeader({ section, children }: { section: typeof sections[number]["id"] | "print-orders"; children?: ReactNode }) {
   const current = sections.find((item) => item.id === section)!;
   return (
     <>
