@@ -5,6 +5,7 @@ import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
 import { customerTypeOptions, type CustomerType } from "@/lib/customer-types";
 
 const customerTypes = customerTypeOptions.map(({ value }) => value);
+const contactChannels = ["phone", "sms", "telegram", "eitaa", "bale", "instagram", "whatsapp", "email", "other"] as const;
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -20,14 +21,16 @@ function parseCustomer(body: unknown) {
   const companyName = typeof value.companyName === "string" ? value.companyName.trim() : "";
   const address = typeof value.address === "string" ? value.address.trim() : "";
   const notes = typeof value.notes === "string" ? value.notes.trim() : "";
+  const contactChannel = typeof value.contactChannel === "string" ? value.contactChannel : "";
 
   if (fullName.length < 2 || fullName.length > 160) return null;
   if (mobile.length < 7 || mobile.length > 32) return null;
   if (email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return null;
   if (!customerTypes.includes(customerType as CustomerType)) return null;
+  if (contactChannel && !contactChannels.includes(contactChannel as (typeof contactChannels)[number])) return null;
   if (companyName.length > 160 || address.length > 1000 || notes.length > 2000) return null;
 
-  return { fullName, mobile, email: email || null, customerType, companyName: companyName || null, address: address || null, notes: notes || null };
+  return { fullName, mobile, email: email || null, customerType, contactChannel: contactChannel || null, companyName: companyName || null, address: address || null, notes: notes || null };
 }
 
 export async function GET(request: NextRequest) {
@@ -39,7 +42,7 @@ export async function GET(request: NextRequest) {
     const sql = getDatabase();
     const [customers, totals] = await Promise.all([
       sql`SELECT id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
-                 company_name AS "companyName", address, notes, is_active AS "isActive",
+                 company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive",
                  created_at AS "createdAt", updated_at AS "updatedAt"
           FROM print_customers
           WHERE (${includeInactive}::boolean OR is_active = TRUE)
@@ -65,10 +68,10 @@ export async function POST(request: NextRequest) {
   try {
     const sql = getDatabase();
     const rows = await sql`INSERT INTO print_customers
-      (full_name, mobile, email, customer_type, company_name, address, notes)
-      VALUES (${customer.fullName}, ${customer.mobile}, ${customer.email}, ${customer.customerType}, ${customer.companyName}, ${customer.address}, ${customer.notes})
+      (full_name, mobile, email, customer_type, contact_channel, company_name, address, notes)
+      VALUES (${customer.fullName}, ${customer.mobile}, ${customer.email}, ${customer.customerType}, ${customer.contactChannel}, ${customer.companyName}, ${customer.address}, ${customer.notes})
       RETURNING id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
-        company_name AS "companyName", address, notes, is_active AS "isActive"`;
+        company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive"`;
     const created = rows[0];
     await writeAdminAudit("print_customer.created", "print_customer", String(created.id));
     return json({ customer: created }, 201);
@@ -92,11 +95,11 @@ export async function PATCH(request: NextRequest) {
     const sql = getDatabase();
     const rows = await sql`UPDATE print_customers SET
       full_name = ${customer.fullName}, mobile = ${customer.mobile}, email = ${customer.email},
-      customer_type = ${customer.customerType}, company_name = ${customer.companyName},
+      customer_type = ${customer.customerType}, contact_channel = ${customer.contactChannel}, company_name = ${customer.companyName},
       address = ${customer.address}, notes = ${customer.notes}, is_active = ${value.isActive}, updated_at = NOW()
       WHERE id = ${value.id}
       RETURNING id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
-        company_name AS "companyName", address, notes, is_active AS "isActive"`;
+        company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive"`;
     if (!rows.length) return json({ error: "مشتری پیدا نشد." }, 404);
     await writeAdminAudit("print_customer.updated", "print_customer", value.id, { isActive: value.isActive });
     return json({ customer: rows[0] });

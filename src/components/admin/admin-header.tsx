@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Inbox, Layers, FileText, ChartNoAxesCombined, Settings, History, ArrowUpLeft, ChevronLeft, ShieldCheck, Users, ClipboardList, UserRoundCog } from "lucide-react";
+import { Inbox, Layers, FileText, ChartNoAxesCombined, Settings, History, ArrowUpLeft, ChevronLeft, ShieldCheck, Users, ClipboardList, UserRoundCog, LayoutDashboard } from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
+import AdminThemeToggle from "./admin-theme-toggle";
 
 const sections = [
-  { id: "dashboard", href: "/admin", label: "داشبورد و درخواست‌ها", title: "مدیریت درخواست‌ها", description: "درخواست‌های تازه و روند پیگیری مشتریان را مدیریت کنید.", icon: Inbox },
+  { id: "dashboard", href: "/admin", label: "داشبورد", title: "داشبورد مدیریت", description: "نمای کلی وضعیت کسب‌وکار و عملکرد بخش‌های پارس نگار.", icon: LayoutDashboard },
+  { id: "submissions", href: "/admin/submissions", label: "درخواست‌های سایت", title: "درخواست‌های سایت", description: "درخواست‌های تازه و روند پیگیری مشتریان را مدیریت کنید.", icon: Inbox },
   { id: "catalog", href: "/admin/catalog", label: "خدمات و بسته‌ها", title: "مدیریت کاتالوگ", description: "خدمات، بسته‌ها و اطلاعات قابل نمایش در سایت را سامان دهید.", icon: Layers },
   { id: "content", href: "/admin/content", label: "محتوای سایت", title: "مدیریت محتوا", description: "مقالات، نمونه‌کارها و متن‌های سایت را ویرایش و منتشر کنید.", icon: FileText },
   { id: "reports", href: "/admin/reports", label: "گزارش درخواست‌های سایت", title: "گزارش درخواست‌های سایت", description: "آمار درخواست‌هایی را که از طریق سایت ثبت شده‌اند در بازهٔ زمانی دلخواه بررسی کنید.", icon: ChartNoAxesCombined },
@@ -24,7 +27,7 @@ export function AdminHeader({ section, children }: { section: typeof sections[nu
   return (
     <>
       <aside className="admin-sidebar" aria-label="راهبری مدیریت">
-        <Link prefetch={false} href="/admin" className="admin-brand"><span className="admin-brand-mark" aria-hidden="true">پ</span><span>پارس نگار<small>پنل مدیریت</small></span></Link>
+        <Link prefetch={false} href="/admin" className="admin-brand"><BrandLogo inverse compact /></Link>
         <p className="admin-nav-label">فضای کار</p>
         <nav aria-label="بخش‌های مدیریت" className="admin-navigation">
           {sections.map(({ id, href, label, icon: Icon }) => <Link prefetch={false} key={id} href={href} aria-current={id === section ? "page" : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span>{id === section && <ChevronLeft size={15} aria-hidden="true" />}</Link>)}
@@ -34,7 +37,7 @@ export function AdminHeader({ section, children }: { section: typeof sections[nu
       </aside>
       <header className="admin-topbar">
         <nav aria-label="مسیر صفحه" className="admin-breadcrumb"><Link prefetch={false} href="/admin">مدیریت</Link><ChevronLeft size={14} aria-hidden="true" /><span aria-current="page">{current.title}</span></nav>
-        <div className="admin-header-actions">{children}</div>
+        <div className="admin-header-actions"><AdminThemeToggle />{children}</div>
       </header>
       <div className="admin-page-heading"><span>پیشخوان پارس نگار</span><h1>{current.title}</h1><p>{current.description}</p></div>
     </>

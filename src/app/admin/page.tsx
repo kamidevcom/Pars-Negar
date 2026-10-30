@@ -1,7 +1,7 @@
 import AdminDashboard from "@/components/admin/admin-dashboard";
 
 export const metadata = {
-  title: "مدیریت درخواست‌ها | پارس نگار",
+  title: "داشبورد مدیریت | پارس نگار",
   robots: { index: false, follow: false },
 };
 

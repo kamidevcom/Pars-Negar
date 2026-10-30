@@ -10,6 +10,7 @@ interface PrintCustomer {
   fullName: string;
   mobile: string;
   email: string | null;
+  contactChannel: ContactChannel | null;
   customerType: CustomerType;
   companyName: string | null;
   address: string | null;
@@ -21,12 +22,15 @@ interface CustomerDraft {
   mobile: string;
   email: string;
   customerType: CustomerType | "";
+  contactChannel: ContactChannel | "";
   companyName: string;
   address: string;
   notes: string;
 }
 
-const blankDraft: CustomerDraft = { fullName: "", mobile: "", email: "", customerType: "", companyName: "", address: "", notes: "" };
+type ContactChannel = "phone" | "sms" | "telegram" | "eitaa" | "bale" | "instagram" | "whatsapp" | "email" | "other";
+const contactChannelLabels: Record<ContactChannel, string> = { phone: "تماس", sms: "پیامک", telegram: "تلگرام", eitaa: "ایتا", bale: "بله", instagram: "اینستاگرام", whatsapp: "واتساپ", email: "ایمیل", other: "سایر" };
+const blankDraft: CustomerDraft = { fullName: "", mobile: "", email: "", customerType: "", contactChannel: "", companyName: "", address: "", notes: "" };
 
 export default function AdminCustomers() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -79,6 +83,7 @@ export default function AdminCustomers() {
       mobile: customer.mobile,
       email: customer.email ?? "",
       customerType: customer.customerType,
+      contactChannel: customer.contactChannel ?? "",
       companyName: customer.companyName ?? "",
       address: customer.address ?? "",
       notes: customer.notes ?? "",
@@ -158,6 +163,7 @@ export default function AdminCustomers() {
             <label className="text-sm font-semibold">نام و نام خانوادگی <span className="text-red-600" aria-hidden="true">*</span><input required minLength={2} maxLength={160} value={draft.fullName} onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
             <label className="text-sm font-semibold">شماره موبایل <span className="text-red-600" aria-hidden="true">*</span><input required minLength={7} maxLength={32} dir="ltr" value={draft.mobile} onChange={(event) => setDraft({ ...draft, mobile: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 text-left font-normal" /></label>
             <label className="text-sm font-semibold">نوع مشتری <span className="text-red-600" aria-hidden="true">*</span><AdminSelect required value={draft.customerType} onValueChange={(customerType) => setDraft({ ...draft, customerType: customerType as CustomerType | "" })} ariaLabel="نوع مشتری (اجباری)" placeholder="انتخاب نوع مشتری" className="mt-2">{customerTypeOptions.filter(({ value }) => !["normal", "student", "business"].includes(value) || value === draft.customerType).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</AdminSelect></label>
+            <label className="text-sm font-semibold">راه ارتباطی ترجیحی<AdminSelect value={draft.contactChannel} onValueChange={(contactChannel) => setDraft({ ...draft, contactChannel: contactChannel as ContactChannel | "" })} ariaLabel="راه ارتباطی ترجیحی" placeholder="انتخاب راه ارتباطی" className="mt-2"><option value="">انتخاب نشده</option>{Object.entries(contactChannelLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</AdminSelect></label>
             <label className="text-sm font-semibold">ایمیل<input type="email" maxLength={254} dir="ltr" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 text-left font-normal" /></label>
             <label className="text-sm font-semibold">نام مجموعه<input maxLength={160} value={draft.companyName} onChange={(event) => setDraft({ ...draft, companyName: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
             <label className="text-sm font-semibold">نشانی<input maxLength={1000} value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} className="mt-2 block w-full rounded-lg border p-3 font-normal" /></label>
@@ -171,7 +177,7 @@ export default function AdminCustomers() {
             <div><h2 className="font-bold">فهرست مشتریان</h2><p className="mt-1 text-xs text-slate-500">جست‌وجو بر اساس نام، موبایل یا نام مجموعه</p></div>
             <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" checked={includeInactive} onChange={(event) => setIncludeInactive(event.target.checked)} />نمایش غیرفعال‌ها</label><label><span className="sr-only">جست‌وجوی مشتری</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="جست‌وجو..." className="w-full rounded-lg border p-2.5 text-sm sm:w-64" /></label><button type="button" onClick={() => void loadCustomers()} disabled={loading} className="rounded-lg border px-3 py-2 text-xs">{loading ? "در حال دریافت…" : "تازه‌سازی"}</button></div>
           </div>
-          {loading && customers.length === 0 ? <p role="status" className="p-8 text-center text-sm text-slate-500">در حال دریافت مشتریان…</p> : customers.length === 0 ? <p className="p-10 text-center text-sm text-slate-500">مشتری‌ای پیدا نشد. برای شروع، مشتری جدید ثبت کنید.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-right text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-4 py-3">نام مشتری</th><th className="px-4 py-3">نوع</th><th className="px-4 py-3">موبایل</th><th className="px-4 py-3">ایمیل / مجموعه</th><th className="px-4 py-3">وضعیت</th><th className="px-4 py-3">عملیات</th></tr></thead><tbody>{customers.map((customer) => <tr key={customer.id} className="border-t border-slate-100 hover:bg-slate-50"><td className="px-4 py-3 font-semibold">{customer.fullName}</td><td className="px-4 py-3">{customerTypeLabels[customer.customerType]}</td><td className="px-4 py-3" dir="ltr">{customer.mobile}</td><td className="px-4 py-3">{customer.email || customer.companyName || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${customer.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{customer.isActive ? "فعال" : "غیرفعال"}</span></td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => startEdit(customer)} className="rounded-lg border px-3 py-2 text-xs">ویرایش</button><button type="button" onClick={() => void toggleActive(customer)} className="rounded-lg border px-3 py-2 text-xs">{customer.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}</button></div></td></tr>)}</tbody></table></div>}
+          {loading && customers.length === 0 ? <p role="status" className="p-8 text-center text-sm text-slate-500">در حال دریافت مشتریان…</p> : customers.length === 0 ? <p className="p-10 text-center text-sm text-slate-500">مشتری‌ای پیدا نشد. برای شروع، مشتری جدید ثبت کنید.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[820px] text-right text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-4 py-3">نام مشتری</th><th className="px-4 py-3">نوع</th><th className="px-4 py-3">موبایل</th><th className="px-4 py-3">راه ارتباطی</th><th className="px-4 py-3">ایمیل / مجموعه</th><th className="px-4 py-3">وضعیت</th><th className="px-4 py-3">عملیات</th></tr></thead><tbody>{customers.map((customer) => <tr key={customer.id} className="border-t border-slate-100 hover:bg-slate-50"><td className="px-4 py-3 font-semibold">{customer.fullName}</td><td className="px-4 py-3">{customerTypeLabels[customer.customerType]}</td><td className="px-4 py-3" dir="ltr">{customer.mobile}</td><td className="px-4 py-3">{customer.contactChannel ? contactChannelLabels[customer.contactChannel] : "—"}</td><td className="px-4 py-3">{customer.email || customer.companyName || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${customer.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{customer.isActive ? "فعال" : "غیرفعال"}</span></td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => startEdit(customer)} className="rounded-lg border px-3 py-2 text-xs">ویرایش</button><button type="button" onClick={() => void toggleActive(customer)} className="rounded-lg border px-3 py-2 text-xs">{customer.isActive ? "غیرفعال‌کردن" : "فعال‌کردن"}</button></div></td></tr>)}</tbody></table></div>}
         </section>
       </div>
     </main>
