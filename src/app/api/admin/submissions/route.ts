@@ -101,3 +101,30 @@ export async function PATCH(request: NextRequest) {
     return json({ error: "ذخیره تغییرات با خطا روبه‌رو شد." }, 503);
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  if (!isAdminRequest(request)) return json({ error: "برای حذف درخواست وارد پنل شوید." }, 401);
+  if (!isSameOriginRequest(request)) return json({ error: "درخواست معتبر نیست." }, 403);
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "درخواست معتبر نیست." }, 400);
+  }
+
+  if (!body || typeof body !== "object" || !("id" in body)) return json({ error: "شناسهٔ درخواست معتبر نیست." }, 422);
+  const id = (body as { id?: unknown }).id;
+  if (typeof id !== "string" || !/^\d+$/.test(id)) return json({ error: "شناسهٔ درخواست معتبر نیست." }, 422);
+
+  try {
+    const sql = getDatabase();
+    const deleted = await sql`DELETE FROM form_submissions WHERE id = ${id} RETURNING id, reference_id AS "referenceId"`;
+    if (!deleted.length) return json({ error: "درخواست پیدا نشد." }, 404);
+    const submission = deleted[0];
+    await writeAdminAudit("submission.deleted", "submission", String(submission.id), { referenceId: submission.referenceId });
+    return json({ deleted: true, referenceId: submission.referenceId });
+  } catch {
+    return json({ error: "حذف درخواست انجام نشد." }, 503);
+  }
+}

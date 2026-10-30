@@ -2,6 +2,7 @@
 
 import { AdminAccessLoading, AdminHeader } from "./admin-header";
 import AdminSelect from "./admin-select";
+import { Trash2 } from "lucide-react";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
@@ -93,6 +94,7 @@ export default function AdminSubmissions() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { status: Status; note: string }>>({});
 
   const loadSubmissions = useCallback(async () => {
@@ -211,6 +213,31 @@ export default function AdminSubmissions() {
     }
   }
 
+  async function deleteSubmission(submission: Submission) {
+    if (!window.confirm(`درخواست ${submission.reference_id} از ${submission.requester_name} به‌طور دائم حذف شود؟`)) return;
+    const key = String(submission.id);
+    setDeletingId(key);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/submissions", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: key }),
+      });
+      const result = await response.json();
+      if (response.status === 401) { setAuthenticated(false); return; }
+      if (!response.ok) throw new Error(result.error ?? "حذف درخواست انجام نشد.");
+      if (submissions.length === 1 && offset > 0) setOffset(Math.max(0, offset - 50));
+      else await loadSubmissions();
+      setNotice(`درخواست ${submission.reference_id} حذف شد.`);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "حذف درخواست انجام نشد.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (authenticated === null) {
     return <AdminAccessLoading />;
   }
@@ -310,7 +337,12 @@ export default function AdminSubmissions() {
                         </div>
                         <p className="mt-1.5 text-xs text-slate-600">{submission.contact_value} <span className="mx-1 text-slate-300">•</span>{contactMethodLabels[submission.preferred_contact] ?? displayValue(submission.preferred_contact)}</p>
                       </div>
-                      <time className="text-xs text-slate-500">{formatDate(submission.created_at)}</time>
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <time className="text-xs text-slate-500">{formatDate(submission.created_at)}</time>
+                        <button type="button" onClick={() => void deleteSubmission(submission)} disabled={deletingId === key || savingId === key} aria-label={`حذف درخواست ${submission.reference_id}`} title="حذف درخواست" className="admin-delete-submission inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">
+                          <Trash2 size={14} aria-hidden="true" />{deletingId === key ? "در حال حذف" : "حذف"}
+                        </button>
+                      </div>
                     </div>
 
                     {entries.length > 0 && (
