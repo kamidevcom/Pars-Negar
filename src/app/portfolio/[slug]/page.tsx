@@ -21,6 +21,7 @@ import {
   getServicesBySlugs,
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
+import { categoryCoverSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const projects = await getPortfolioProjects();
@@ -81,6 +82,7 @@ async function PortfolioDetail({
   return (
     <>
       <PageHero
+        breadcrumbPath={`/portfolio/${project.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "نمونه‌کارها", href: "/portfolio" },
@@ -89,6 +91,7 @@ async function PortfolioDetail({
         eyebrow={category?.title ?? "نمونه‌کار"}
         title={project.title}
         description={project.summary}
+        imageSrc={project.imageUrl?.startsWith("/") ? project.imageUrl : categoryCoverSrc(project.categorySlug)}
         actions={
           <>
             <ButtonLink href="/request">پروژه‌ای مشابه می‌خواهم</ButtonLink>

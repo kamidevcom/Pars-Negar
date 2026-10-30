@@ -7,6 +7,9 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/site-config";
 import { getMetadataBase } from "@/lib/metadata";
 import { GlobalRequestModal } from "@/components/forms/global-request-modal";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getSiteStructuredData } from "@/lib/structured-data";
+import { ServiceOrderCart } from "@/components/services/service-order-cart";
 
 const vazirmatn = localFont({
   src: "./fonts/Vazirmatn-Variable.woff2",
@@ -17,8 +20,11 @@ const vazirmatn = localFont({
 
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
+  alternates: {
+    canonical: "/",
+  },
   title: {
-    default: `${siteConfig.name} | ${siteConfig.tagline}`,
+    default: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -27,8 +33,20 @@ export const metadata: Metadata = {
     type: "website",
     locale: siteConfig.defaultOgLocale,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
+    images: [{
+      url: "/images/covers/services-header-hq.webp",
+      width: 2172,
+      height: 724,
+      alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
+    description: siteConfig.description,
+    images: ["/images/covers/services-header-hq.webp"],
   },
   formatDetection: {
     telephone: false,
@@ -49,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <JsonLd data={getSiteStructuredData()} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
@@ -56,9 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           پرش به محتوای اصلی
         </a>
         <SiteHeader />
-        <main id="main-content" className="flex-1">
+        <ServiceOrderCart><main id="main-content" className="flex-1">
           {children}
-        </main>
+        </main></ServiceOrderCart>
         <GlobalRequestModal />
         <SiteFooter />
       </body>

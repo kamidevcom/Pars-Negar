@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
+import { FAQCoverMotion } from "@/components/faq/faq-cover-motion";
 import { PageHero } from "@/components/pages/page-hero";
 import { FilterBarSkeleton } from "@/components/pages/skeletons";
 import { ButtonLink } from "@/components/ui/button";
@@ -40,6 +41,8 @@ export default function FAQPage(props: PageProps<"/faq">) {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/faq.webp"
+        visualOverlay={<FAQCoverMotion />}
         eyebrow="پرسش‌های متداول"
         title="پاسخ پرسش‌های رایج"
         description="اگر پرسش شما در این فهرست نبود، از طریق فرم مشاوره یا صفحه تماس مطرح کنید؛ پاسخ در همین صفحه یا به‌صورت مستقیم ارائه می‌شود."

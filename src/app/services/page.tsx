@@ -1,22 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CardGridSkeleton, FilterBarSkeleton } from "@/components/pages/skeletons";
+import { CardGridSkeleton } from "@/components/pages/skeletons";
 import { PageHero } from "@/components/pages/page-hero";
 import { ServiceGrid } from "@/components/services/service-grid";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FilterBar, type FilterChip } from "@/components/ui/filter-bar";
 import {
   getCategories,
   getServices,
   serviceMatchesQuery,
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
-import { buildFilterHref, readStringParam } from "@/lib/search-params";
-import styles from "./services.module.css";
-import { ServiceOrderCart } from "@/components/services/service-order-cart";
+import { readStringParam } from "@/lib/search-params";
+import { ServicesHeroArtwork } from "@/components/services/services-hero-artwork";
 
 const quickServices = [
   { id: "business-card", title: "کارت ویزیت", image: "/images/service-icons/business-card.webp", slugs: ["business-card-design", "business-card-print"] },
@@ -38,18 +36,17 @@ export default function ServicesPage(props: PageProps<"/services">) {
   return (
     <>
       <PageHero
-        imageSrc="/images/covers/services-header-hq.webp"
+        imageSrc="/images/covers/pages/services-final.webp"
         imageQuality={90}
-        className={styles.hero}
+        visualContent={<ServicesHeroArtwork />}
         eyebrow="خدمات پارس نگار"
         title="از نیاز شما تا خدمت مناسب"
       />
-      <ServiceOrderCart><section className="py-10 md:py-14">
+      <section className="py-10 md:py-14">
         <Container>
           <Suspense
             fallback={
               <div className="flex flex-col gap-8">
-                <FilterBarSkeleton />
                 <CardGridSkeleton count={6} />
               </div>
             }
@@ -57,7 +54,7 @@ export default function ServicesPage(props: PageProps<"/services">) {
             <ServicesExplorer searchParams={props.searchParams} />
           </Suspense>
         </Container>
-      </section></ServiceOrderCart>
+      </section>
       <CTASection
         title="مطمئن نیستید کدام خدمت مناسب کسب‌وکار شماست؟"
         description="وضعیت فعلی خود را توضیح دهید؛ راهکار متناسب با هدف و بودجه شما پیشنهاد می‌شود."
@@ -90,25 +87,6 @@ async function ServicesExplorer({
     return matchesCategory && matchesText && (!activeFocus || activeFocus.slugs.includes(service.slug));
   });
 
-  const current = {
-    q: query || undefined,
-    category: activeCategoryRecord?.slug,
-    focus: activeFocus?.id,
-  };
-
-  const chips: FilterChip[] = [
-    {
-      label: "همه دسته‌ها",
-      href: buildFilterHref("/services", current, { category: undefined, focus: undefined }),
-      active: !activeCategoryRecord && !activeFocus,
-    },
-    ...categories.map((category) => ({
-      label: category.shortTitle,
-      href: buildFilterHref("/services", current, { category: category.slug, focus: undefined }),
-      active: activeCategoryRecord?.slug === category.slug,
-    })),
-  ];
-
   const categoryTitles = Object.fromEntries(
     categories.map((category) => [category.slug, category.title]),
   );
@@ -131,18 +109,6 @@ async function ServicesExplorer({
             );
           })}
         </nav>
-      <FilterBar
-        inline
-        chipsLabel=""
-        className="mt-6 border-t border-border pt-5"
-        search={{
-          basePath: "/services",
-          defaultValue: query,
-          placeholder: "نام خدمت را بنویسید؛ مثلاً کارت ویزیت یا طراحی سایت",
-          preserve: { category: activeCategoryRecord?.slug, focus: activeFocus?.id },
-        }}
-        chips={chips}
-      />
       </div>
 
       {filtered.length > 0 ? (

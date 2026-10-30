@@ -1,18 +1,24 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { ArrowUpLeft, Sparkles } from "lucide-react";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { absoluteSiteUrl } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 
 interface PageHeroProps {
   eyebrow?: string;
   title: string;
   description?: string;
   breadcrumbs?: BreadcrumbItem[];
+  breadcrumbPath?: string;
   actions?: ReactNode;
   meta?: ReactNode;
   imageSrc?: string;
   imageQuality?: number;
+  visualOverlay?: ReactNode;
+  visualContent?: ReactNode;
   align?: "start" | "center";
   className?: string;
 }
@@ -22,58 +28,87 @@ export function PageHero({
   title,
   description,
   breadcrumbs,
+  breadcrumbPath,
   actions,
   meta,
   imageSrc,
-  imageQuality = 75,
+  imageQuality = 80,
+  visualOverlay,
+  visualContent,
   align = "start",
   className,
 }: PageHeroProps) {
   return (
-    <section className={cn("relative border-b border-border bg-white", imageSrc && "isolate overflow-hidden", className)}>
-      {imageSrc ? (
-        <>
-          <Image
-            src={imageSrc}
-            quality={imageQuality}
-            alt=""
-            fill
-            sizes="100vw"
-            className="absolute inset-0 -z-20 object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-l from-white via-white/90 to-white/20"
-          />
-        </>
+    <>
+      {breadcrumbs?.length ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: breadcrumbs.map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: item.label,
+              item: absoluteSiteUrl(
+                index === breadcrumbs.length - 1
+                  ? breadcrumbPath ?? item.href ?? "/"
+                  : item.href ?? "/",
+              ),
+            })),
+          }}
+        />
       ) : null}
-      <Container className="relative z-10 py-10 md:py-14">
-        {breadcrumbs ? <Breadcrumbs items={breadcrumbs} className="mb-6" /> : null}
-        <div
-          className={cn(
-            "flex flex-col gap-6",
-            align === "center" && "mx-auto max-w-3xl text-center",
-          )}
-        >
-          <div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
-            {eyebrow ? (
-              <p className="mb-2 text-sm font-semibold text-accent">{eyebrow}</p>
-            ) : null}
-            <h1 className="whitespace-pre-line text-2xl font-extrabold leading-snug text-foreground md:text-4xl">
-              {title}
-            </h1>
-            {description ? (
-              <p className="mt-4 text-base leading-8 text-secondary-foreground md:text-lg md:leading-9">
-                {description}
-              </p>
-            ) : null}
-            {meta ? <div className="mt-5">{meta}</div> : null}
+      <section className={cn("page-hero", className)}>
+        <Container className="relative py-5 md:py-7">
+          {breadcrumbs ? <Breadcrumbs items={breadcrumbs} className="mb-4" /> : null}
+          <div
+            className={cn(
+              "page-hero__panel",
+              imageSrc && "page-hero__panel--covered",
+              align === "center" && "page-hero__panel--center",
+            )}
+          >
+            <div className="page-hero__copy">
+              {eyebrow ? (
+                <p className="page-hero__eyebrow">
+                  <Sparkles className="size-4" aria-hidden="true" />
+                  {eyebrow}
+                </p>
+              ) : null}
+              <h1 className="page-hero__title">{title}</h1>
+              {description ? <p className="page-hero__description">{description}</p> : null}
+              {meta ? <div className="page-hero__meta">{meta}</div> : null}
+              {actions ? <div className="page-hero__actions">{actions}</div> : null}
+            </div>
+            {imageSrc ? (
+              <div className="page-hero__visual" aria-hidden="true">
+                {visualContent ?? <Image
+                  src={imageSrc}
+                  quality={imageQuality}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 48vw"
+                  className="page-hero__image"
+                  priority
+                />}
+                <div className="page-hero__image-glow" />
+                {visualOverlay}
+                <div className="page-hero__visual-label">
+                  <span className="page-hero__visual-mark" />
+                  پارس نگار
+                </div>
+              </div>
+            ) : (
+              <div className="page-hero__ornament" aria-hidden="true">
+                <span className="page-hero__ornament-ring page-hero__ornament-ring--one" />
+                <span className="page-hero__ornament-ring page-hero__ornament-ring--two" />
+                <span className="page-hero__ornament-dot" />
+                <ArrowUpLeft className="page-hero__ornament-arrow" />
+              </div>
+            )}
           </div>
-          {actions ? (
-            <div className="flex flex-wrap items-center gap-3">{actions}</div>
-          ) : null}
-        </div>
-      </Container>
-    </section>
+        </Container>
+      </section>
+    </>
   );
 }

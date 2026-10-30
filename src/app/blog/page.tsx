@@ -12,7 +12,7 @@ import { buildFilterHref, readStringParam } from "@/lib/search-params";
 import { toPersianDigits } from "@/lib/format";
 
 export const metadata = createPageMetadata({
-  title: "مجله پارس نگار",
+  title: "مجله کسب‌وکار",
   description:
     "مقالات راهنمای پارس نگار درباره برند و هویت بصری، چاپ، وب‌سایت و سیستم‌های کسب‌وکار — با زبان ساده برای کسب‌وکارهای در حال رشد.",
   path: "/blog",
@@ -22,6 +22,7 @@ export default function BlogPage(props: PageProps<"/blog">) {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/photos/website.webp"
         eyebrow="مجله پارس نگار"
         title="راهنمای عملی برای برند و کسب‌وکار شما"
         description="مقالات این بخش نمونه و آموزشی هستند و برای نشان دادن ساختار محتوا تهیه شده‌اند. موضوعات حول چهار حوزه خدمت ما دسته‌بندی شده‌اند."

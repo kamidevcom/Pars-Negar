@@ -29,7 +29,8 @@ export function CTASection({
   return (
     <section className={cn("py-10 md:py-14", className)}>
       <Container>
-        <div className="overflow-hidden rounded-2xl bg-primary px-6 py-10 text-white sm:px-10 md:py-12">
+        <div className="relative isolate overflow-hidden rounded-[2rem] border border-blue-800 bg-gradient-to-br from-[#102d67] via-primary to-[#2453a2] px-6 py-10 text-white shadow-[0_24px_60px_-32px_rgba(30,58,138,.65)] sm:px-10 md:py-12">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-28 -z-10 size-80 rounded-full border border-white/10 shadow-[0_0_0_28px_rgba(255,255,255,.04),0_0_0_58px_rgba(255,255,255,.025)]" />
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
             <div className="max-w-2xl">
               <h2 className="text-xl font-bold leading-snug md:text-2xl">{title}</h2>

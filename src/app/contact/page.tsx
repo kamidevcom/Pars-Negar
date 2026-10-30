@@ -1,5 +1,7 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
+import { ContactCoverMotion } from "@/components/contact/contact-cover-motion";
+import coverStyles from "@/components/contact/contact-cover-motion.module.css";
 import { PageHero } from "@/components/pages/page-hero";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
@@ -28,9 +30,18 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/contact.webp"
+        visualContent={<ContactCoverMotion />}
+        className={coverStyles.hero}
         eyebrow="تماس با ما"
         title="در ارتباط باشیم"
-        description={`برای طرح سؤال، هماهنگی جلسه یا پیگیری، از فرم این صفحه یا اطلاعات تماس زیر استفاده کنید. ${contactConfig.hours}`}
+        description="برای طرح سؤال، هماهنگی جلسه یا پیگیری، از فرم این صفحه یا اطلاعات تماس زیر استفاده کنید."
+        meta={
+          <p className="inline-flex items-center gap-2 font-extrabold text-primary">
+            <Clock className="size-4 text-accent" aria-hidden="true" />
+            {contactConfig.hours}
+          </p>
+        }
       />
 
       <section className="py-10 md:py-14">
@@ -72,12 +83,6 @@ export default async function ContactPage() {
                   );
                 })}
               </ul>
-              <div className="mt-6 flex items-start gap-3 border-t border-border pt-5">
-                <Clock className="mt-0.5 size-4.5 shrink-0 text-accent" aria-hidden="true" />
-                <p className="text-sm leading-7 text-secondary-foreground">
-                  {contactConfig.hours}
-                </p>
-              </div>
             </div>
 
             <div className="rounded-xl border border-dashed border-border-strong bg-muted/40 p-6">

@@ -42,6 +42,7 @@ export default async function PackagesPage() {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/packages.webp"
         eyebrow="بسته‌های خدمت"
         title="بسته‌هایی بر اساس نیاز، نه فهرست خدمات"
         description="هر بسته ترکیبی از خدمات مرتبط است که با هم یک هدف مشخص را پوشش می‌دهند. اگر نیاز شما با هیچ بسته‌ای کامل جور نمی‌شود، پروژه اختصاصی پیشنهاد می‌شود."

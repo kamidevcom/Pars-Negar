@@ -1,0 +1,13 @@
+.motion { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bubble { position: absolute; top: 5%; right: 4%; width: clamp(84px, 11vw, 150px); filter: drop-shadow(0 8px 9px #1c67a71c); animation: float 6s ease-in-out infinite; }
+.dot { animation: typing 1.8s ease-in-out infinite; }
+.sheen { position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 44%, #ffffff35 49%, transparent 54%); transform: translateX(-65%); animation: light 12s ease-in-out infinite; }
+.signal { position: absolute; top: 45%; right: 12%; width: 12px; height: 12px; border: 2px solid #5ab5f5; border-radius: 50%; opacity: 0; animation: signal 6s ease-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(-1deg); } }
+@keyframes typing { 0%, 65%, 100% { opacity: .55; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@keyframes light { 0%, 65% { transform: translateX(-65%); opacity: 0; } 70% { opacity: 1; } 95%, 100% { transform: translateX(65%); opacity: 0; } }
+@keyframes signal { 0%, 55% { opacity: 0; transform: scale(.7); } 65% { opacity: .45; } 100% { opacity: 0; transform: scale(3); } }
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .dot, .sheen, .signal { animation: none; }
+  .sheen, .signal { display: none; }
+}

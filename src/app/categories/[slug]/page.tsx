@@ -18,6 +18,7 @@ import {
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { toPersianDigits } from "@/lib/format";
+import { categoryCoverSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -74,6 +75,7 @@ async function CategoryDetail({
   return (
     <>
       <PageHero
+        breadcrumbPath={`/categories/${category.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "خدمات", href: "/services" },
@@ -82,6 +84,7 @@ async function CategoryDetail({
         eyebrow="دسته‌بندی خدمات"
         title={category.title}
         description={category.summary}
+        imageSrc={categoryCoverSrc(category.slug)}
         actions={
           <>
             <ButtonLink href="/consultation">مشورت درباره این دسته</ButtonLink>

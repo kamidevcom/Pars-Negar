@@ -28,6 +28,7 @@ import {
 import { submitProjectInquiry } from "@/lib/submission";
 import type {
   PreferredContactMethod,
+  Package,
   ProjectInquiry,
   Service,
   ServiceCategory,
@@ -48,6 +49,7 @@ interface InquiryFormProps {
   businessTypes: string[];
   initialServiceSlug?: string;
   initialSelectedServiceSlugs?: string[];
+  initialCartPackages?: Pick<Package, "slug" | "title" | "includes">[];
   initialPackage?: { slug: string; title: string };
 }
 
@@ -76,8 +78,11 @@ export function InquiryForm({
   businessTypes,
   initialServiceSlug,
   initialSelectedServiceSlugs = [],
+  initialCartPackages = [],
   initialPackage,
 }: InquiryFormProps) {
+  const packageServiceSlugs = new Set(initialCartPackages.flatMap((pkg) => pkg.includes.flatMap((item) => item.serviceSlug ? [item.serviceSlug] : [])));
+  const standaloneServiceSlugs = initialSelectedServiceSlugs.filter((slug) => !packageServiceSlugs.has(slug));
   const initialService = initialServiceSlug
     ? services.find((service) => service.slug === initialServiceSlug)
     : undefined;
@@ -162,7 +167,7 @@ export function InquiryForm({
       serviceSlug: form.serviceSlug || undefined,
       selectedServiceSlugs: initialSelectedServiceSlugs.length ? initialSelectedServiceSlugs : undefined,
       packageSlug:
-        !form.serviceSlug && initialPackage ? initialPackage.slug : undefined,
+        !form.serviceSlug ? initialPackage?.slug ?? (initialCartPackages.length === 1 ? initialCartPackages[0].slug : undefined) : undefined,
       needDescription: form.needDescription,
       budgetRange: form.budgetRange || undefined,
       timeline: form.timeline || undefined,
@@ -205,7 +210,11 @@ export function InquiryForm({
     }
 
     setStatus("submitting");
-    const submission = await submitProjectInquiry(payload);
+    const packageSummary = initialCartPackages.map((pkg) => `بستهٔ ${pkg.title}:\n${pkg.includes.map((item) => `• ${item.title}`).join("\n")}`).join("\n\n");
+    const submission = await submitProjectInquiry({
+      ...payload,
+      needDescription: packageSummary ? `${payload.needDescription}\n\nبسته‌های انتخاب‌شده از سبد خرید:\n${packageSummary}` : payload.needDescription,
+    });
     if (!submission.ok) {
       setSubmissionError(submission.message);
       setStatus("idle");
@@ -336,10 +345,18 @@ export function InquiryForm({
 
         {step === 1 ? (
           <div className="flex flex-col gap-5">
-            {initialSelectedServiceSlugs.length > 0 ? (
+            {initialCartPackages.map((pkg) => (
+              <section key={pkg.slug} className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                <Link href={`/packages/${pkg.slug}`} className="font-bold text-primary">بستهٔ {pkg.title}</Link>
+                <ul className="mt-3 grid gap-2 border-s-2 border-blue-200 ps-4 text-sm text-slate-600">
+                  {pkg.includes.map((item, index) => <li key={`${pkg.slug}:${index}`}>{item.title}</li>)}
+                </ul>
+              </section>
+            ))}
+            {standaloneServiceSlugs.length > 0 ? (
               <section className="rounded-xl border border-blue-200 bg-gradient-to-l from-blue-50 to-white p-4" aria-labelledby="selected-services-heading">
                 <h4 id="selected-services-heading" className="flex items-center gap-2 text-sm font-bold text-blue-950"><ClipboardList size={17} aria-hidden="true" />خدمات انتخاب‌شده از سبد خرید</h4>
-                <ul className="mt-3 flex flex-wrap gap-2">{initialSelectedServiceSlugs.map((slug) => { const service = services.find((item) => item.slug === slug); return service ? <li key={slug} className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-800">{service.title}</li> : null; })}</ul>
+                <ul className="mt-3 flex flex-wrap gap-2">{standaloneServiceSlugs.map((slug) => { const service = services.find((item) => item.slug === slug); return service ? <li key={slug} className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-800">{service.title}</li> : null; })}</ul>
                 <p className="mt-3 text-xs leading-6 text-blue-800">این خدمات همراه فرم برای بررسی و برآورد ثبت می‌شوند.</p>
               </section>
             ) : null}

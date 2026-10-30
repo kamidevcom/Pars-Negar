@@ -22,6 +22,7 @@ export default function PortfolioPage(props: PageProps<"/portfolio">) {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/portfolio.webp"
         eyebrow="نمونه‌کارها"
         title="پروژه‌ها را از نزدیک ببینید"
         description="این نمونه‌کارها نمایشی و برچسب‌گذاری‌شده هستند و برای نشان دادن ساختار کار — از مسئله تا خروجی — تهیه شده‌اند. نمونه‌کارهای واقعی پس از راه‌اندازی جایگزین می‌شوند."

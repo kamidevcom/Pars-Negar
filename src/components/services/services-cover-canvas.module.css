@@ -1,0 +1,9 @@
+.hero :global(.page-hero__visual),
+.hero :global(.page-hero__panel:hover .page-hero__visual) { overflow: visible; border: 0; background: transparent; box-shadow: none; transform: none; min-height: 280px; }
+.hero :global(.page-hero__image-glow), .hero :global(.page-hero__visual-label) { display: none; }
+.cover { position: absolute; inset: 0; }
+.cover::before { content: ""; position: absolute; inset: 13% 8% 9%; border: 1px solid #ffffffc9; border-radius: 28px; background: radial-gradient(ellipse at 20% 10%, #f0faff, transparent 65%), linear-gradient(145deg, #d9eeff, #c3ddf8 55%, #eef5ff); }
+.canvas { position: absolute; inset: -5%; width: 110%; height: 110%; touch-action: pan-y; }
+.fallback { object-fit: cover; border-radius: 24px; }
+.hidden { opacity: 0; }
+@media (max-width: 639px) { .hero :global(.page-hero__visual) { min-height: 250px; } }

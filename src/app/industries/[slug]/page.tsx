@@ -69,6 +69,7 @@ async function IndustryDetail({
   return (
     <>
       <PageHero
+        breadcrumbPath={`/industries/${industry.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "حوزه‌های فعالیت", href: "/industries" },
@@ -77,6 +78,7 @@ async function IndustryDetail({
         eyebrow="حوزه فعالیت"
         title={industry.title}
         description={industry.summary}
+        imageSrc="/images/covers/pages/industries-final.webp"
         actions={
           <>
             <ButtonLink href="/consultation">

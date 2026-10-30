@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { serviceCoverSrc } from "@/lib/covers";
-import { ArrowLeft, Clock, CreditCard, Monitor, PenTool } from "lucide-react";
+import { Clock, CreditCard, Monitor, PenTool } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
 import { interactiveCardClasses } from "@/components/ui/card";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Service } from "@/lib/types";
@@ -75,27 +74,13 @@ export function ServiceCard({ service, categoryTitle, className }: ServiceCardPr
             {formatServicePrice(service)}
           </span>
         </div>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <Link
-            href={`/services/${service.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-accent-hover"
-          >
-            جزئیات خدمت
-            <ArrowLeft className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <ButtonLink
-            href={`/request?service=${service.slug}`}
-            size="sm"
-            className="service-card-primary px-2 text-[11px] sm:text-xs"
-          >
-            {service.priceType === "quote" ? "استعلام و درخواست" : "ثبت درخواست خدمت"}
-          </ButtonLink>
-          <ConsultationChoice label="مشاوره پیش از انتخاب" size="sm" className="px-2 text-[11px] sm:text-xs" />
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="min-w-0 flex-1">
+            <ConsultationChoice label="مشاوره پیش از انتخاب" size="sm" className="px-3 text-xs" />
+          </div>
+          <AddServiceButton service={service} />
         </div>
       </div>
-      <AddServiceButton service={service} />
     </article>
   );
 }

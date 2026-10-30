@@ -25,6 +25,7 @@ export default async function ProcessPage() {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/process.webp"
         eyebrow="فرایند همکاری"
         title="مسیر روشن از اولین تماس تا پیگیری پس از تحویل"
         description={`همکاری با پارس نگار ${toPersianDigits(processSteps.length)} مرحله مشخص دارد. در هر مرحله می‌دانید چه اتفاقی می‌افتد، چه چیزی تحویل می‌گیرید و نقش شما چیست.`}

@@ -36,18 +36,21 @@ export function SectionHeading({
     >
       <div
         className={cn(
-          "max-w-2xl",
+          "max-w-3xl",
           align === "center" && "mx-auto",
         )}
       >
         {eyebrow ? (
-          <p className="mb-2 text-sm font-semibold text-accent">{eyebrow}</p>
+          <p className="mb-2 inline-flex items-center gap-2 text-sm font-bold text-accent">
+            <span className="size-2 rounded-full bg-accent ring-4 ring-accent/10" aria-hidden="true" />
+            {eyebrow}
+          </p>
         ) : null}
-        <Heading className="text-2xl font-bold leading-snug text-foreground md:text-3xl">
+        <Heading className="text-2xl font-extrabold leading-snug tracking-tight text-primary md:text-3xl">
           {title}
         </Heading>
         {description ? (
-          <p className="mt-3 text-base leading-8 text-secondary-foreground">
+          <p className="mt-3 max-w-3xl text-base leading-8 text-secondary-foreground">
             {description}
           </p>
         ) : null}

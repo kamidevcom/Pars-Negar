@@ -11,7 +11,7 @@ export const siteConfig = {
   supportingTagline: "یک مسیر منسجم برای توسعه کسب‌وکار شما",
   description:
     "پارس نگار با تحلیل نیاز کسب‌وکار، طراحی هویت بصری، چاپ، وب‌سایت و سیستم‌های مدیریتی، مسیر منسجمی از انتخاب راهکار تا اجرا و تحویل فراهم می‌کند.",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "",
+  siteUrl: "https://pars-negar-co.ir",
   defaultOgLocale: "fa_IR",
 };
 

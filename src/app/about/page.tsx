@@ -11,7 +11,7 @@ import { createPageMetadata } from "@/lib/metadata";
 import { toPersianDigits } from "@/lib/format";
 
 export const metadata = createPageMetadata({
-  title: "درباره پارس نگار",
+  title: "درباره ما",
   description:
     "پارس نگار خدمات طراحی و هویت بصری، چاپ، وب و سیستم‌های کسب‌وکار را با یک نقطه ارتباط و فرایند منظم ارائه می‌کند.",
   path: "/about",
@@ -26,6 +26,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        imageSrc="/images/covers/pages/about.webp"
         eyebrow="درباره پارس نگار"
         title="یک تیم، یک مسیر، برای همه نیازهای برند و کسب‌وکار شما"
         description="پارس نگار برای این ساخته شده که کسب‌وکارها به‌جای هماهنگی با چند تأمین‌کننده جدا، نیازهای طراحی، چاپ، وب و سیستم‌های کاری خود را در یک مسیر منظم پیش ببرند."

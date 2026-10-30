@@ -22,8 +22,8 @@ function isGroupActive(pathname: string, hrefs: string[]): boolean {
 
 function navLinkClasses(active: boolean) {
   return cn(
-    "rounded-md whitespace-nowrap px-2.5 py-2 text-sm font-medium transition-colors",
-    active ? "text-primary" : "text-foreground hover:text-primary",
+    "rounded-xl whitespace-nowrap px-3 py-2 text-sm font-semibold transition-[color,background,box-shadow]",
+    active ? "bg-primary-soft text-primary shadow-[inset_0_0_0_1px_#dbeafe]" : "text-slate-700 hover:bg-slate-50 hover:text-primary",
   );
 }
 
@@ -118,7 +118,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-blue-100/80 bg-white/90 shadow-[0_8px_28px_-24px_rgba(15,40,88,.5)] backdrop-blur-xl">
       <Container size="wide" className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"

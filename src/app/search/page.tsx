@@ -19,6 +19,7 @@ export const metadata = createPageMetadata({
   description:
     "جست‌وجو در خدمات، بسته‌ها، حوزه‌های فعالیت، نمونه‌کارها، مقالات و پرسش‌های متداول پارس نگار.",
   path: "/search",
+  robots: { index: false, follow: true },
 });
 
 const suggestedLinks = [

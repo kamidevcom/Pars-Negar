@@ -156,6 +156,7 @@ async function RequestFormLoader({
   const serviceSlug = readStringParam(params.service);
   const selectedServiceSlugs = (readStringParam(params.services) ?? "").split(",").filter(Boolean).slice(0, 30);
   const packageSlug = readStringParam(params.package);
+  const selectedPackageSlugs = (readStringParam(params.packages) ?? "").split(",").filter(Boolean).slice(0, 10);
 
   const [categories, services, packages, industries] = await Promise.all([
     getCategories(),
@@ -172,6 +173,11 @@ async function RequestFormLoader({
   const packageRecord = packageSlug
     ? packages.find((pkg) => pkg.slug === packageSlug)
     : undefined;
+  const cartPackages = packages.filter((pkg) => selectedPackageSlugs.includes(pkg.slug));
+  const allSelectedServiceSlugs = [...new Set([
+    ...selectedServiceSlugs,
+    ...cartPackages.flatMap((pkg) => pkg.includes.flatMap((item) => item.serviceSlug ? [item.serviceSlug] : [])),
+  ])].filter((slug) => services.some((service) => service.slug === slug)).slice(0, 30);
 
   const businessTypes = [
     ...industries.map((industry) => industry.title),
@@ -184,7 +190,8 @@ async function RequestFormLoader({
       services={services}
       businessTypes={businessTypes}
       initialServiceSlug={initialService}
-      initialSelectedServiceSlugs={selectedServiceSlugs.filter((slug) => services.some((service) => service.slug === slug))}
+      initialSelectedServiceSlugs={allSelectedServiceSlugs}
+      initialCartPackages={cartPackages.map(({ slug, title, includes }) => ({ slug, title, includes }))}
       initialPackage={
         packageRecord
           ? { slug: packageRecord.slug, title: packageRecord.title }

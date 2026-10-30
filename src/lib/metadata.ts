@@ -5,12 +5,18 @@ interface PageMetadataInput {
   title?: string;
   description?: string;
   path?: string;
+  robots?: Metadata["robots"];
+  image?: string;
+  openGraphType?: "website" | "article";
 }
 
 export function createPageMetadata({
   title,
   description = siteConfig.description,
   path = "/",
+  robots,
+  image = "/images/covers/services-header-hq.webp",
+  openGraphType = "website",
 }: PageMetadataInput = {}): Metadata {
   const url = siteConfig.siteUrl
     ? new URL(path, siteConfig.siteUrl).toString()
@@ -19,14 +25,22 @@ export function createPageMetadata({
   return {
     title,
     description,
+    robots,
     alternates: url ? { canonical: url } : undefined,
     openGraph: {
       title: title ? `${title} | ${siteConfig.name}` : siteConfig.name,
       description,
       siteName: siteConfig.name,
       locale: siteConfig.defaultOgLocale,
-      type: "website",
+      type: openGraphType,
       url,
+      images: [{ url: image, alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: title ? `${title} | ${siteConfig.name}` : siteConfig.name,
+      description,
+      images: [image],
     },
   };
 }

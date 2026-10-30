@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft, CheckCircle2, PlusCircle } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { PackageCard } from "@/components/packages/package-card";
+import { AddPackageButton } from "@/components/services/service-order-cart";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
@@ -85,6 +86,7 @@ async function PackageDetail({
   return (
     <>
       <PageHero
+        breadcrumbPath={`/packages/${pkg.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "بسته‌های خدمت", href: "/packages" },
@@ -96,12 +98,7 @@ async function PackageDetail({
         imageSrc={packageCoverSrc(pkg.slug)}
         actions={
           <>
-            <ButtonLink
-              href={`/request?package=${pkg.slug}`}
-              className=""
-            >
-              ثبت درخواست این بسته
-            </ButtonLink>
+            <AddPackageButton pkg={pkg} showLabel />
             <ConsultationChoice label="مشورت پیش از انتخاب" />
           </>
         }

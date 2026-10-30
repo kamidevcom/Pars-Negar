@@ -39,7 +39,7 @@ export async function SiteFooter() {
   const configuredSocials = contactConfig.socials.filter((social) => social.configured);
 
   return (
-    <footer className="mt-auto bg-primary text-white">
+    <footer className="mt-auto border-t border-blue-900 bg-gradient-to-br from-[#0d2553] via-primary to-[#123a79] text-white">
       <Container className="py-12 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">

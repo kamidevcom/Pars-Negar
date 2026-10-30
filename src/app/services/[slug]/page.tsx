@@ -8,6 +8,7 @@ import { PackageCard } from "@/components/packages/package-card";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ServiceCard } from "@/components/services/service-card";
+import { AddServiceButton } from "@/components/services/service-order-cart";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
 import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
@@ -86,6 +87,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
   return (
     <>
       <PageHero
+        breadcrumbPath={`/services/${service.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "خدمات", href: "/services" },
@@ -100,12 +102,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         imageSrc={serviceCoverSrc(service.slug)}
         actions={
           <>
-            <ButtonLink
-              href={`/request?service=${service.slug}`}
-              className=""
-            >
-              ثبت درخواست این خدمت
-            </ButtonLink>
+            <AddServiceButton service={service} showLabel />
             <ConsultationChoice label="مشاوره پیش از سفارش" />
           </>
         }

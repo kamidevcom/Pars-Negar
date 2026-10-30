@@ -20,6 +20,9 @@ import {
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatPersianDate, toPersianDigits } from "@/lib/format";
+import { getArticleStructuredData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { articleCoverSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const articles = await getArticles();
@@ -38,6 +41,8 @@ export async function generateMetadata(
     title: article.title,
     description: article.excerpt,
     path: `/blog/${article.slug}`,
+    image: article.imageUrl,
+    openGraphType: "article",
   });
 }
 
@@ -65,7 +70,18 @@ async function ArticleDetail({
 
   return (
     <>
+      <JsonLd
+        data={getArticleStructuredData({
+          slug: article.slug,
+          title: article.title,
+          description: article.excerpt,
+          publishedAt: article.publishedAt,
+          author: article.author,
+          imageUrl: article.imageUrl,
+        })}
+      />
       <PageHero
+        breadcrumbPath={`/blog/${article.slug}`}
         breadcrumbs={[
           { label: "خانه", href: "/" },
           { label: "مجله", href: "/blog" },
@@ -74,6 +90,7 @@ async function ArticleDetail({
         eyebrow={article.category}
         title={article.title}
         description={article.excerpt}
+        imageSrc={article.imageUrl?.startsWith("/") ? article.imageUrl : articleCoverSrc(article.category)}
         meta={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-foreground">
             <span className="inline-flex items-center gap-1.5">

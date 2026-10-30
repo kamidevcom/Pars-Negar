@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Package as PackageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { AddPackageButton } from "@/components/services/service-order-cart";
 import { interactiveCardClasses } from "@/components/ui/card";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Package } from "@/lib/types";
@@ -80,15 +80,9 @@ export function PackageCard({ pkg, className }: PackageCardProps) {
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <ButtonLink
-            href={`/request?package=${pkg.slug}`}
-            size="sm"
-            className=" px-2 text-[11px] sm:text-xs"
-          >
-            ثبت درخواست بسته
-          </ButtonLink>
+        <div className="mt-3 flex items-center justify-between gap-3">
           <ConsultationChoice label="مشورت پیش از انتخاب" size="sm" className="px-2 text-[11px] sm:text-xs" />
+          <AddPackageButton pkg={pkg} />
         </div>
       </div>
     </article>
