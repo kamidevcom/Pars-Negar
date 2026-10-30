@@ -248,3 +248,16 @@ body:has(.admin-workspace) > footer { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .admin-workspace *, .admin-workspace *::before, .admin-workspace *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.admin-nav-group summary { display: flex; align-items: center; gap: 12px; min-height: 45px; padding: 12px 14px; border: 1px solid transparent; border-radius: 10px; color: #bac7d8; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.admin-nav-group summary::-webkit-details-marker { display: none; }
+.admin-nav-group summary span { flex: 1; }
+.admin-nav-group summary:hover, .admin-nav-group summary.is-active { background: #1d314d; color: #fff; }
+.admin-nav-group[open] .admin-nav-group-chevron { transform: rotate(-90deg); }
+.admin-nav-submenu { display: grid; gap: 4px; margin: 6px 12px 8px 0; padding-inline-start: 9px; border-inline-start: 1px solid #355071; }
+.admin-navigation .admin-nav-submenu a { font-size: 12px; padding: 10px; min-height: 42px; }
+.admin-nav-submenu a > svg:first-child { width: 16px; height: 16px; }
+@media (max-width: 767px) {
+  .admin-nav-group { flex: 0 0 auto; min-width: 150px; }
+  .admin-nav-group summary { min-height: 44px; padding: 10px 12px; font-size: 12px; }
+  .admin-navigation { align-items: flex-start; }
+}

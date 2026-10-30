@@ -18,6 +18,17 @@ const sections = [
   { id: "staff", href: "/admin/staff", label: "کارکنان", title: "کارکنان", description: "فهرست کارکنان پارس نگار و مسئول اجرای سفارش‌ها را مدیریت کنید.", icon: UserRoundCog },
 ] as const;
 
+type SectionId = typeof sections[number]["id"];
+const primarySections: SectionId[] = ["dashboard", "submissions", "orders", "customers", "catalog", "content"];
+const reportSections: SectionId[] = ["reports", "audit", "order-reports"];
+const navLabels: Partial<Record<SectionId, string>> = { submissions: "درخواست‌ها", content: "محتوا", reports: "گزارش درخواست‌ها", settings: "تنظیمات" };
+
+function NavigationLink({ id, active }: { id: SectionId; active: SectionId }) {
+  const item = sections.find((entry) => entry.id === id)!;
+  const Icon = item.icon;
+  return <Link prefetch={false} href={item.href} aria-current={id === active ? "page" : undefined}><Icon size={19} aria-hidden="true" /><span>{navLabels[id] ?? item.label}</span>{id === active && <ChevronLeft size={15} aria-hidden="true" />}</Link>;
+}
+
 export function AdminAccessLoading() {
   return <div className="admin-access-loading" role="status"><span className="admin-loading-mark" aria-hidden="true" /><strong>پارس نگار</strong><p>در حال بررسی دسترسی…</p></div>;
 }
@@ -30,7 +41,13 @@ export function AdminHeader({ section, children }: { section: typeof sections[nu
         <Link prefetch={false} href="/admin" className="admin-brand"><BrandLogo inverse compact /></Link>
         <p className="admin-nav-label">فضای کار</p>
         <nav aria-label="بخش‌های مدیریت" className="admin-navigation">
-          {sections.map(({ id, href, label, icon: Icon }) => <Link prefetch={false} key={id} href={href} aria-current={id === section ? "page" : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span>{id === section && <ChevronLeft size={15} aria-hidden="true" />}</Link>)}
+          {primarySections.map((id) => <NavigationLink key={id} id={id} active={section} />)}
+          <details key={section} className="admin-nav-group" open={reportSections.includes(section)}>
+            <summary className={reportSections.includes(section) ? "is-active" : undefined}><ChartNoAxesCombined size={19} aria-hidden="true" /><span>گزارشات</span><ChevronLeft className="admin-nav-group-chevron" size={15} aria-hidden="true" /></summary>
+            <div className="admin-nav-submenu">{reportSections.map((id) => <NavigationLink key={id} id={id} active={section} />)}</div>
+          </details>
+          <NavigationLink id="staff" active={section} />
+          <NavigationLink id="settings" active={section} />
         </nav>
         <Link prefetch={false} className="admin-site-link" href="/">مشاهده وب‌سایت<ArrowUpLeft size={17} aria-hidden="true" /></Link>
         <div className="admin-account"><ShieldCheck size={20} aria-hidden="true" /><div>مدیر سایت<small>مدیریت پارس نگار</small></div></div>
