@@ -44,12 +44,12 @@ export async function GET(request: NextRequest) {
       sql`SELECT id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
                  company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive",
                  created_at AS "createdAt", updated_at AS "updatedAt"
-          FROM print_customers
+          FROM customers
           WHERE (${includeInactive}::boolean OR is_active = TRUE)
             AND (${query}::text IS NULL OR full_name ILIKE '%' || ${query} || '%'
               OR mobile ILIKE '%' || ${query} || '%' OR COALESCE(company_name, '') ILIKE '%' || ${query} || '%')
           ORDER BY is_active DESC, full_name ASC LIMIT 100`,
-      sql`SELECT COUNT(*)::integer AS count FROM print_customers WHERE is_active = TRUE`,
+      sql`SELECT COUNT(*)::integer AS count FROM customers WHERE is_active = TRUE`,
     ]);
     return json({ customers, activeCount: Number(totals[0]?.count ?? 0) });
   } catch {
@@ -67,13 +67,13 @@ export async function POST(request: NextRequest) {
 
   try {
     const sql = getDatabase();
-    const rows = await sql`INSERT INTO print_customers
+    const rows = await sql`INSERT INTO customers
       (full_name, mobile, email, customer_type, contact_channel, company_name, address, notes)
       VALUES (${customer.fullName}, ${customer.mobile}, ${customer.email}, ${customer.customerType}, ${customer.contactChannel}, ${customer.companyName}, ${customer.address}, ${customer.notes})
       RETURNING id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
         company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive"`;
     const created = rows[0];
-    await writeAdminAudit("print_customer.created", "print_customer", String(created.id));
+    await writeAdminAudit("customer.created", "customer", String(created.id));
     return json({ customer: created }, 201);
   } catch {
     return json({ error: "ثبت مشتری انجام نشد." }, 503);
@@ -93,7 +93,7 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const sql = getDatabase();
-    const rows = await sql`UPDATE print_customers SET
+    const rows = await sql`UPDATE customers SET
       full_name = ${customer.fullName}, mobile = ${customer.mobile}, email = ${customer.email},
       customer_type = ${customer.customerType}, contact_channel = ${customer.contactChannel}, company_name = ${customer.companyName},
       address = ${customer.address}, notes = ${customer.notes}, is_active = ${value.isActive}, updated_at = NOW()
@@ -101,7 +101,7 @@ export async function PATCH(request: NextRequest) {
       RETURNING id, full_name AS "fullName", mobile, email, customer_type AS "customerType",
         company_name AS "companyName", contact_channel AS "contactChannel", address, notes, is_active AS "isActive"`;
     if (!rows.length) return json({ error: "مشتری پیدا نشد." }, 404);
-    await writeAdminAudit("print_customer.updated", "print_customer", value.id, { isActive: value.isActive });
+    await writeAdminAudit("customer.updated", "customer", value.id, { isActive: value.isActive });
     return json({ customer: rows[0] });
   } catch {
     return json({ error: "ذخیره تغییرات مشتری انجام نشد." }, 503);

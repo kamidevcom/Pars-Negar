@@ -258,6 +258,7 @@ body:has(.admin-workspace) > footer { display: none; }
 .admin-workspace[data-theme="dark"] .admin-jalali-day.is-selected { background: #315f9c !important; color: #fff !important; border-color: #93bfff !important; }
 .admin-workspace[data-theme="dark"] .admin-jalali-day.is-today { border-color: #93bfff !important; }
 .admin-workspace[data-theme="dark"] .admin-access-loading { background: var(--admin-canvas); color: var(--admin-text); border: 0; }
+.admin-workspace[data-theme="dark"] section[aria-label="آمار درخواست‌ها"] .text-2xl { color: #f3f7ff; }
 @media (max-width: 1100px) { .admin-overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
   .admin-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -282,4 +283,32 @@ body:has(.admin-workspace) > footer { display: none; }
   .admin-nav-group { flex: 0 0 auto; min-width: 150px; }
   .admin-nav-group summary { min-height: 44px; padding: 10px 12px; font-size: 12px; }
   .admin-navigation { align-items: flex-start; }
+}
+.admin-shortcuts-wide { padding: 19px 20px 20px !important; }
+.admin-shortcuts-wide .admin-section-title { padding-bottom: 13px; }
+.admin-shortcuts-wide .admin-section-title h2 { font-size: 16px; }
+.admin-shortcuts-wide .admin-shortcuts-list { gap: 11px; }
+.admin-shortcuts-wide .admin-shortcuts-list > a {
+  min-height: 82px;
+  padding: 13px 14px !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 12px;
+  background: var(--admin-surface);
+  transition: border-color .16s, background-color .16s, transform .16s;
+}
+.admin-shortcuts-wide .admin-shortcuts-list > a:hover { border-color: #aabdd5 !important; background: var(--admin-raised); transform: translateY(-1px); }
+.admin-shortcuts-wide .admin-shortcuts-list > a > span { grid-template-columns: 38px minmax(0, 1fr); gap: 3px 10px; align-items: center; }
+.admin-shortcut-icon { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dbe6f4; border-radius: 10px; background: #f1f6fc; color: #315f97; }
+.admin-shortcut-icon svg { display: block; }
+.admin-shortcuts-wide .admin-shortcuts-list b { color: var(--admin-text); font-size: 13px; font-weight: 750; line-height: 1.5; }
+.admin-shortcuts-wide .admin-shortcuts-list small { color: var(--admin-muted); font-size: 11px; line-height: 1.5; }
+.admin-shortcuts-wide .admin-shortcuts-list small strong { color: var(--admin-accent); font-weight: 800; }
+.admin-shortcuts-wide .admin-shortcuts-list > a > svg { flex: 0 0 auto; color: #7d91aa; transition: transform .16s, color .16s; }
+.admin-shortcuts-wide .admin-shortcuts-list > a:hover > svg { color: var(--admin-accent); transform: translateX(-2px); }
+.admin-workspace[data-theme="dark"] .admin-shortcut-icon { border-color: #3b506d; background: #20314a; color: #a5caff; }
+.admin-workspace[data-theme="dark"] .admin-shortcuts-wide .admin-shortcuts-list > a:hover { border-color: #567398 !important; background: #1c2c42; }
+@media (max-width: 767px) {
+  .admin-shortcuts-wide { padding: 15px 14px 14px !important; }
+  .admin-shortcuts-wide .admin-shortcuts-list { gap: 8px; }
+  .admin-shortcuts-wide .admin-shortcuts-list > a { min-height: 72px; padding: 10px !important; border: 1px solid var(--admin-line) !important; }
 }

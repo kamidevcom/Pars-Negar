@@ -34,7 +34,7 @@ export default function AdminOrderReports() {
   const load = useCallback(async (query: URLSearchParams) => {
     setLoading(true); setError("");
     try {
-      const response = await fetch(`/api/admin/print-reports?${query}`, { cache: "no-store" });
+      const response = await fetch(`/api/admin/order-reports?${query}`, { cache: "no-store" });
       const result = await response.json();
       if (response.status === 401) { setAuthenticated(false); return; }
       if (!response.ok) throw new Error(result.error || "دریافت گزارش انجام نشد.");
@@ -76,7 +76,7 @@ export default function AdminOrderReports() {
         <label className="text-xs font-semibold">از تاریخ<JalaliDatePicker required label="از تاریخ" value={from} onChange={setFrom} className="mt-1" /></label>
         <label className="text-xs font-semibold">تا تاریخ<JalaliDatePicker required label="تا تاریخ" value={to} onChange={setTo} className="mt-1" /></label>
         <button disabled={loading} className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{loading ? "در حال دریافت…" : "به‌روزرسانی گزارش"}</button>
-        <a href={`/api/admin/print-reports?${csvParams}`} className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">خروجی سفارش‌ها CSV</a>
+        <a href={`/api/admin/order-reports?${csvParams}`} className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">خروجی سفارش‌ها CSV</a>
         <p className="w-full text-xs text-slate-500">سفارش‌ها بر اساس تاریخ ثبت فیلتر می‌شوند؛ دریافتی بر اساس روز وصول و مانده تا امروز محاسبه می‌شود.</p>
       </form>
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}

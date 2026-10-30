@@ -1,0 +1,52 @@
+-- Rename the printing-specific tables and their database objects to neutral names.
+-- These metadata-only operations keep every row, ID, relationship, and file record intact.
+ALTER TABLE print_customers RENAME TO customers;
+ALTER TABLE print_staff RENAME TO staff;
+ALTER TABLE print_orders RENAME TO orders;
+ALTER TABLE print_order_status_history RENAME TO order_status_history;
+ALTER TABLE print_payments RENAME TO payments;
+ALTER TABLE print_order_files RENAME TO order_files;
+
+ALTER TABLE customers RENAME CONSTRAINT print_customers_pkey TO customers_pkey;
+ALTER TABLE customers RENAME CONSTRAINT print_customers_full_name_check TO customers_full_name_check;
+ALTER TABLE customers RENAME CONSTRAINT print_customers_mobile_check TO customers_mobile_check;
+ALTER TABLE customers RENAME CONSTRAINT print_customers_customer_type_check TO customers_customer_type_check;
+ALTER TABLE customers RENAME CONSTRAINT print_customers_contact_channel_check TO customers_contact_channel_check;
+ALTER TABLE staff RENAME CONSTRAINT print_staff_pkey TO staff_pkey;
+ALTER TABLE staff RENAME CONSTRAINT print_staff_full_name_check TO staff_full_name_check;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_pkey TO orders_pkey;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_order_number_key TO orders_order_number_key;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_customer_id_fkey TO orders_customer_id_fkey;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_assigned_staff_id_fkey TO orders_assigned_staff_id_fkey;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_price_type_check TO orders_price_type_check;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_unit_price_check TO orders_unit_price_check;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_discount_check TO orders_discount_check;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_status_check TO orders_status_check;
+ALTER TABLE orders RENAME CONSTRAINT print_orders_priority_check TO orders_priority_check;
+ALTER TABLE order_status_history RENAME CONSTRAINT print_order_status_history_pkey TO order_status_history_pkey;
+ALTER TABLE order_status_history RENAME CONSTRAINT print_order_status_history_order_id_fkey TO order_status_history_order_id_fkey;
+ALTER TABLE order_status_history RENAME CONSTRAINT print_order_status_history_from_status_check TO order_status_history_from_status_check;
+ALTER TABLE order_status_history RENAME CONSTRAINT print_order_status_history_to_status_check TO order_status_history_to_status_check;
+ALTER TABLE payments RENAME CONSTRAINT print_payments_pkey TO payments_pkey;
+ALTER TABLE payments RENAME CONSTRAINT print_payments_order_id_fkey TO payments_order_id_fkey;
+ALTER TABLE payments RENAME CONSTRAINT print_payments_method_check TO payments_method_check;
+ALTER TABLE payments RENAME CONSTRAINT print_payments_amount_check TO payments_amount_check;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_pkey TO order_files_pkey;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_blob_pathname_key TO order_files_blob_pathname_key;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_order_id_fkey TO order_files_order_id_fkey;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_original_name_check TO order_files_original_name_check;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_size_bytes_check TO order_files_size_bytes_check;
+ALTER TABLE order_files RENAME CONSTRAINT print_order_files_version_check TO order_files_version_check;
+
+ALTER INDEX print_customers_active_name_idx RENAME TO customers_active_name_idx;
+ALTER INDEX print_customers_mobile_idx RENAME TO customers_mobile_idx;
+ALTER INDEX print_staff_active_name_idx RENAME TO staff_active_name_idx;
+ALTER INDEX print_orders_status_created_idx RENAME TO orders_status_created_idx;
+ALTER INDEX print_orders_customer_created_idx RENAME TO orders_customer_created_idx;
+ALTER INDEX print_orders_assigned_staff_created_idx RENAME TO orders_assigned_staff_created_idx;
+ALTER INDEX print_order_status_history_order_created_idx RENAME TO order_status_history_order_created_idx;
+ALTER INDEX print_payments_order_received_idx RENAME TO payments_order_received_idx;
+ALTER INDEX print_order_files_order_created_idx RENAME TO order_files_order_created_idx;
+ALTER INDEX print_order_files_name_version_idx RENAME TO order_files_name_version_idx;
+ALTER SEQUENCE print_orders_order_number_seq RENAME TO orders_order_number_seq;
+ALTER SEQUENCE print_order_status_history_id_seq RENAME TO order_status_history_id_seq;

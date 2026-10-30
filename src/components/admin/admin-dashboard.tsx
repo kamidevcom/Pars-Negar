@@ -86,9 +86,9 @@ export default function AdminDashboard() {
       {error && <p role="alert" className="mb-5">{error}</p>}
       <section className="admin-shortcuts-card admin-shortcuts-wide"><div className="admin-section-title"><div><p className="admin-eyebrow">دسترسی سریع</p><h2>کارهای روزمره</h2></div></div>
         <div className="admin-shortcuts-list">
-          <Link href="/admin/submissions"><span><FileText size={18} aria-hidden="true" /><b>درخواست‌های تازه</b><small>{number(data?.stats.newSubmissions ?? 0)} مورد برای بررسی</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
-          <Link href="/admin/orders"><span><ClipboardList size={18} aria-hidden="true" /><b>سفارش‌های نیازمند پیگیری</b><small>{number(data?.stats.overdueOrders ?? 0)} سفارش از موعد گذشته</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
-          <Link href="/admin/customers"><span><Users size={18} aria-hidden="true" /><b>مدیریت مشتریان</b><small>{number(data?.stats.activeCustomers ?? 0)} مشتری فعال</small></span><ArrowLeft size={16} aria-hidden="true" /></Link>
+          <Link href="/admin/submissions"><span><i className="admin-shortcut-icon"><FileText size={18} aria-hidden="true" /></i><b>درخواست‌های تازه</b><small><strong>{number(data?.stats.newSubmissions ?? 0)}</strong> مورد برای بررسی</small></span><ArrowLeft size={17} aria-hidden="true" /></Link>
+          <Link href="/admin/orders"><span><i className="admin-shortcut-icon"><ClipboardList size={18} aria-hidden="true" /></i><b>سفارش‌های نیازمند پیگیری</b><small><strong>{number(data?.stats.overdueOrders ?? 0)}</strong> سفارش از موعد گذشته</small></span><ArrowLeft size={17} aria-hidden="true" /></Link>
+          <Link href="/admin/customers"><span><i className="admin-shortcut-icon"><Users size={18} aria-hidden="true" /></i><b>مدیریت مشتریان</b><small><strong>{number(data?.stats.activeCustomers ?? 0)}</strong> مشتری فعال</small></span><ArrowLeft size={17} aria-hidden="true" /></Link>
         </div>
       </section>
       <section className="admin-overview-grid" aria-label="شاخص‌های سیستم">

@@ -25,7 +25,7 @@ function csvCell(value: unknown) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return json({ error: "برای مشاهدهٔ گزارش چاپخانه وارد پنل شوید." }, 401);
+  if (!isAdminRequest(request)) return json({ error: "برای مشاهدهٔ گزارش سفارش‌ها وارد پنل شوید." }, 401);
   const params = request.nextUrl.searchParams;
   const from = parseDate(params.get("from"));
   const to = parseDate(params.get("to"));
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     const sql = getDatabase();
     if (params.get("format") === "csv") {
       const rows = await sql`WITH order_payments AS (
-          SELECT order_id, SUM(amount)::bigint AS paid FROM print_payments GROUP BY order_id
+          SELECT order_id, SUM(amount)::bigint AS paid FROM payments GROUP BY order_id
         )
         SELECT o.order_number AS "orderNumber", o.created_at AS "createdAt", c.full_name AS "customerName",
           o.service_title AS "serviceTitle", COALESCE(s.full_name, 'تخصیص‌نیافته') AS "staffName",
@@ -47,8 +47,8 @@ export async function GET(request: NextRequest) {
           COALESCE(p.paid, 0)::bigint AS paid,
           CASE WHEN o.status = 'cancelled' THEN 0 ELSE GREATEST(o.unit_price - o.discount - COALESCE(p.paid, 0), 0) END::bigint AS balance,
           o.expected_at AS "expectedAt"
-        FROM print_orders o JOIN print_customers c ON c.id = o.customer_id
-        LEFT JOIN print_staff s ON s.id = o.assigned_staff_id
+        FROM orders o JOIN customers c ON c.id = o.customer_id
+        LEFT JOIN staff s ON s.id = o.assigned_staff_id
         LEFT JOIN order_payments p ON p.order_id = o.id
         WHERE (o.created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         ORDER BY o.created_at DESC LIMIT 10001`;
@@ -57,17 +57,17 @@ export async function GET(request: NextRequest) {
       const content = [header, ...rows.slice(0, 10000).map((row) => [row.orderNumber, row.createdAt, row.customerName, row.serviceTitle, row.staffName, statusLabels[row.status as (typeof statuses)[number]] ?? row.status, row.total, row.paid, row.balance, row.expectedAt])]
         .map((line) => line.map(csvCell).join(",")).join("\r\n");
       return new NextResponse(`\uFEFF${content}`, { headers: {
-        "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=pars-negar-print-orders.csv",
+        "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=orders.csv",
         "Cache-Control": "no-store", "X-Export-Truncated": String(truncated),
       } });
     }
 
     const [summaryRows, statusRows, staffRows, dailyOrders, dailyPayments, receiptRows] = await Promise.all([
       sql`WITH order_payments AS (
-          SELECT order_id, SUM(amount)::bigint AS paid FROM print_payments GROUP BY order_id
-        ), orders AS (
+          SELECT order_id, SUM(amount)::bigint AS paid FROM payments GROUP BY order_id
+        ), order_data AS (
           SELECT o.*, COALESCE(p.paid, 0)::bigint AS paid
-          FROM print_orders o LEFT JOIN order_payments p ON p.order_id = o.id
+          FROM orders o LEFT JOIN order_payments p ON p.order_id = o.id
           WHERE (o.created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         )
         SELECT COUNT(*)::integer AS total,
@@ -76,27 +76,27 @@ export async function GET(request: NextRequest) {
           COALESCE(SUM(unit_price - discount) FILTER (WHERE status <> 'cancelled'), 0)::bigint AS "orderValue",
           COALESCE(SUM(paid), 0)::bigint AS "paidToDate",
           COALESCE(SUM(GREATEST(unit_price - discount - paid, 0)) FILTER (WHERE status <> 'cancelled'), 0)::bigint AS balance
-        FROM orders`,
+        FROM order_data`,
       sql`SELECT o.status, COUNT(*)::integer AS count,
           COALESCE(SUM(o.unit_price - o.discount) FILTER (WHERE o.status <> 'cancelled'), 0)::bigint AS "orderValue"
-        FROM print_orders o
+        FROM orders o
         WHERE (o.created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         GROUP BY o.status ORDER BY o.status`,
       sql`SELECT COALESCE(s.full_name, 'تخصیص‌نیافته') AS "staffName", o.status, COUNT(*)::integer AS count,
           COUNT(*) FILTER (WHERE o.status NOT IN ('delivered', 'cancelled') AND o.expected_at < NOW())::integer AS overdue
-        FROM print_orders o LEFT JOIN print_staff s ON s.id = o.assigned_staff_id
+        FROM orders o LEFT JOIN staff s ON s.id = o.assigned_staff_id
         WHERE (o.created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         GROUP BY s.full_name, o.status ORDER BY s.full_name NULLS LAST, o.status`,
       sql`SELECT (created_at AT TIME ZONE 'Asia/Tehran')::date::text AS day, COUNT(*)::integer AS count,
           COALESCE(SUM(unit_price - discount) FILTER (WHERE status <> 'cancelled'), 0)::bigint AS value
-        FROM print_orders
+        FROM orders
         WHERE (created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         GROUP BY (created_at AT TIME ZONE 'Asia/Tehran')::date ORDER BY day`,
       sql`SELECT (p.received_at AT TIME ZONE 'Asia/Tehran')::date::text AS day, COALESCE(SUM(p.amount), 0)::bigint AS amount
-        FROM print_payments p
+        FROM payments p
         WHERE (p.received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         GROUP BY (p.received_at AT TIME ZONE 'Asia/Tehran')::date ORDER BY day`,
-      sql`SELECT COALESCE(SUM(amount), 0)::bigint AS total FROM print_payments
+      sql`SELECT COALESCE(SUM(amount), 0)::bigint AS total FROM payments
         WHERE (received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date`,
     ]);
     const summary = summaryRows[0] ?? {};
@@ -113,6 +113,6 @@ export async function GET(request: NextRequest) {
       dailyPayments: dailyPayments.map((row) => ({ day: row.day, amount: Number(row.amount) })),
     });
   } catch {
-    return json({ error: "گزارش چاپخانه آماده نشد. اتصال پایگاه داده و migrationهای سفارش و پرداخت را بررسی کنید." }, 503);
+    return json({ error: "گزارش سفارش‌ها آماده نشد. اتصال پایگاه داده و مهاجرت‌های سفارش و پرداخت را بررسی کنید." }, 503);
   }
 }

@@ -28,7 +28,7 @@ export default function AdminStaff() {
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
       if (includeInactive) params.set("includeInactive", "1");
-      const response = await fetch(`/api/admin/print-staff?${params}`, { cache: "no-store" });
+      const response = await fetch(`/api/admin/staff?${params}`, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "دریافت کارکنان انجام نشد.");
       setStaff(result.staff); setTotal(result.total); setActiveCount(result.activeCount); setError("");
@@ -54,7 +54,7 @@ export default function AdminStaff() {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
     try {
       const current = staff.find((item) => item.id === editingId);
-      const response = await fetch("/api/admin/print-staff", {
+      const response = await fetch("/api/admin/staff", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...draft, ...(editingId ? { id: editingId, isActive: current?.isActive ?? true } : {}) }),
@@ -70,7 +70,7 @@ export default function AdminStaff() {
   async function toggleActive(member: StaffMember) {
     setError(""); setNotice("");
     try {
-      const response = await fetch("/api/admin/print-staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...member, isActive: !member.isActive }) });
+      const response = await fetch("/api/admin/staff", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...member, isActive: !member.isActive }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "تغییر وضعیت کارمند انجام نشد.");
       setNotice(member.isActive ? "کارمند غیرفعال شد؛ سابقه و تخصیص‌های قبلی حفظ شدند." : "کارمند دوباره فعال شد.");

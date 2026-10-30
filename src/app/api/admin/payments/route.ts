@@ -29,18 +29,18 @@ export async function POST(request: NextRequest) {
   try {
     const sql = getDatabase();
     const [lockedOrders, payments] = await sql.transaction([
-      sql`SELECT id, status FROM print_orders WHERE id = ${orderId} FOR UPDATE`,
-      sql`INSERT INTO print_payments (order_id, amount, method, note)
+      sql`SELECT id, status FROM orders WHERE id = ${orderId} FOR UPDATE`,
+      sql`INSERT INTO payments (order_id, amount, method, note)
         SELECT o.id, ${amount}, ${method}, ${note || null}
-        FROM print_orders o
+        FROM orders o
         WHERE o.id = ${orderId} AND o.status <> 'cancelled'
-          AND ${amount} <= o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM print_payments p WHERE p.order_id = o.id), 0)
+          AND ${amount} <= o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0)
         RETURNING id, amount, method, note, received_at AS "receivedAt"`,
     ]);
     if (!lockedOrders.length) return json({ error: "سفارش پیدا نشد." }, 404);
     if (String(lockedOrders[0].status) === "cancelled") return json({ error: "برای سفارش لغوشده نمی‌توان پرداخت ثبت کرد." }, 422);
     if (!payments.length) return json({ error: "مبلغ پرداخت از ماندهٔ سفارش بیشتر است." }, 422);
-    await writeAdminAudit("print_payment.created", "print_order", orderId, { amount, method });
+    await writeAdminAudit("payment.created", "order", orderId, { amount, method });
     return json({ payment: payments[0] }, 201);
   } catch (error) {
     return json({ error: "ثبت پرداخت انجام نشد." }, 503);

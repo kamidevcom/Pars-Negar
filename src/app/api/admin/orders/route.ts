@@ -38,24 +38,24 @@ export async function GET(request: NextRequest) {
           o.service_title AS "serviceTitle", o.price_type AS "priceType", o.unit_price AS "unitPrice",
           o.discount, o.status, o.priority, o.description, o.internal_note AS "internalNote",
           o.expected_at AS "expectedAt", o.created_at AS "createdAt",
-          COALESCE((SELECT SUM(p.amount) FROM print_payments p WHERE p.order_id = o.id), 0)::bigint AS "paidAmount",
-          (o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM print_payments p WHERE p.order_id = o.id), 0))::bigint AS balance,
+          COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0)::bigint AS "paidAmount",
+          (o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0))::bigint AS balance,
           (SELECT COALESCE(json_agg(json_build_object('id', p.id, 'amount', p.amount, 'method', p.method, 'note', p.note, 'receivedAt', p.received_at) ORDER BY p.received_at DESC), '[]'::json)
-           FROM print_payments p WHERE p.order_id = o.id) AS payments,
+           FROM payments p WHERE p.order_id = o.id) AS payments,
           (SELECT COALESCE(json_agg(json_build_object('fromStatus', h.from_status, 'toStatus', h.to_status, 'note', h.note, 'createdAt', h.created_at) ORDER BY h.created_at DESC), '[]'::json)
-           FROM print_order_status_history h WHERE h.order_id = o.id) AS history
-        FROM print_orders o JOIN print_customers c ON c.id = o.customer_id
-        LEFT JOIN print_staff st ON st.id = o.assigned_staff_id
+           FROM order_status_history h WHERE h.order_id = o.id) AS history
+        FROM orders o JOIN customers c ON c.id = o.customer_id
+        LEFT JOIN staff st ON st.id = o.assigned_staff_id
         WHERE (${safeStatus}::text IS NULL OR o.status = ${safeStatus})
           AND (${query}::text IS NULL OR c.full_name ILIKE '%' || ${query} || '%'
             OR c.mobile ILIKE '%' || ${query} || '%' OR o.service_title ILIKE '%' || ${query} || '%'
             OR o.order_number::text = ${query})
         ORDER BY o.created_at DESC LIMIT 100`,
-      sql`SELECT id, full_name AS "fullName", mobile FROM print_customers WHERE is_active = TRUE ORDER BY full_name LIMIT 500`,
+      sql`SELECT id, full_name AS "fullName", mobile FROM customers WHERE is_active = TRUE ORDER BY full_name LIMIT 500`,
       sql`SELECT slug, COALESCE(content->>'title', slug) AS title, price_type AS "priceType",
           price_amount AS "priceAmount" FROM service_catalog WHERE is_active = TRUE ORDER BY category_slug, sort_order, slug`,
-      sql`SELECT status, COUNT(*)::integer AS count FROM print_orders GROUP BY status`,
-      sql`SELECT id, full_name AS "fullName", position, is_active AS "isActive" FROM print_staff ORDER BY is_active DESC, full_name LIMIT 200`,
+      sql`SELECT status, COUNT(*)::integer AS count FROM orders GROUP BY status`,
+      sql`SELECT id, full_name AS "fullName", position, is_active AS "isActive" FROM staff ORDER BY is_active DESC, full_name LIMIT 200`,
     ]);
     return json({ orders, customers, services, counts, staff, statusLabels });
   } catch {
@@ -88,24 +88,24 @@ export async function POST(request: NextRequest) {
   try {
     const sql = getDatabase();
     const rows = await sql`WITH customer AS MATERIALIZED (
-        SELECT id FROM print_customers WHERE id = ${customerId} AND is_active = TRUE
+        SELECT id FROM customers WHERE id = ${customerId} AND is_active = TRUE
       ), service AS MATERIALIZED (
         SELECT slug, COALESCE(content->>'title', slug) AS title, price_type
         FROM service_catalog WHERE slug = ${serviceSlug} AND is_active = TRUE
-      ), staff AS MATERIALIZED (
-        SELECT id FROM print_staff WHERE id = ${assignedStaffId} AND is_active = TRUE
+      ), selected_staff AS MATERIALIZED (
+        SELECT id FROM staff WHERE id = ${assignedStaffId} AND is_active = TRUE
       ), created AS (
-        INSERT INTO print_orders (customer_id, service_slug, service_title, price_type, unit_price, discount, priority, description, internal_note, expected_at, assigned_staff_id)
+        INSERT INTO orders (customer_id, service_slug, service_title, price_type, unit_price, discount, priority, description, internal_note, expected_at, assigned_staff_id)
         SELECT customer.id, service.slug, service.title, service.price_type, ${unitPrice}, ${discount}, ${priority}, ${description || null}, ${internalNote || null}, ${expectedAt?.toISOString() ?? null}::timestamptz, staff.id
-        FROM customer CROSS JOIN service LEFT JOIN staff ON TRUE
-        WHERE (${assignedStaffId}::text IS NULL OR staff.id IS NOT NULL)
+        FROM customer CROSS JOIN service LEFT JOIN selected_staff ON TRUE
+        WHERE (${assignedStaffId}::text IS NULL OR selected_staff.id IS NOT NULL)
         RETURNING id, order_number, status
       ), history AS (
-        INSERT INTO print_order_status_history (order_id, to_status)
+        INSERT INTO order_status_history (order_id, to_status)
         SELECT id, status FROM created RETURNING order_id
       ) SELECT created.id, created.order_number AS "orderNumber" FROM created JOIN history ON history.order_id = created.id`;
     if (!rows.length) return json({ error: "مشتری یا خدمت فعال پیدا نشد." }, 422);
-    await writeAdminAudit("print_order.created", "print_order", String(rows[0].id), { orderNumber: rows[0].orderNumber });
+    await writeAdminAudit("order.created", "order", String(rows[0].id), { orderNumber: rows[0].orderNumber });
     return json({ order: rows[0] }, 201);
   } catch {
     return json({ error: "ثبت سفارش انجام نشد." }, 503);
@@ -135,16 +135,16 @@ export async function PATCH(request: NextRequest) {
     if (description.length > 2000 || internalNote.length > 2000 || (expectedAt && Number.isNaN(expectedAt.getTime()))) return json({ error: "شرح، یادداشت داخلی یا موعد تحویل معتبر نیست." }, 422);
     try {
       const sql = getDatabase();
-      const rows = await sql`UPDATE print_orders SET unit_price = ${unitPrice}, discount = ${discount}, priority = ${priority},
+      const rows = await sql`UPDATE orders SET unit_price = ${unitPrice}, discount = ${discount}, priority = ${priority},
           description = ${description || null}, internal_note = ${internalNote || null}, expected_at = ${expectedAt?.toISOString() ?? null}::timestamptz, updated_at = NOW()
           , assigned_staff_id = ${assignedStaffId}
         WHERE id = ${id} AND status NOT IN ('delivered', 'cancelled')
-          AND (${unitPrice} - ${discount}) >= COALESCE((SELECT SUM(amount) FROM print_payments WHERE order_id = ${id}), 0)
-          AND (${assignedStaffId}::text IS NULL OR EXISTS (SELECT 1 FROM print_staff st WHERE st.id = ${assignedStaffId}
-            AND (st.is_active = TRUE OR st.id = (SELECT existing.assigned_staff_id FROM print_orders existing WHERE existing.id = ${id}))))
+          AND (${unitPrice} - ${discount}) >= COALESCE((SELECT SUM(amount) FROM payments WHERE order_id = ${id}), 0)
+          AND (${assignedStaffId}::text IS NULL OR EXISTS (SELECT 1 FROM staff st WHERE st.id = ${assignedStaffId}
+            AND (st.is_active = TRUE OR st.id = (SELECT existing.assigned_staff_id FROM orders existing WHERE existing.id = ${id}))))
         RETURNING id`;
       if (!rows.length) return json({ error: "سفارش پیدا نشد یا ویرایش آن به‌دلیل وضعیت نهایی ممکن نیست." }, 409);
-      await writeAdminAudit("print_order.updated", "print_order", id, { unitPrice, discount, priority, assignedStaffId });
+      await writeAdminAudit("order.updated", "order", id, { unitPrice, discount, priority, assignedStaffId });
       return json({ ok: true });
     } catch {
       return json({ error: "ویرایش سفارش انجام نشد." }, 503);
@@ -162,16 +162,16 @@ export async function PATCH(request: NextRequest) {
   try {
     const sql = getDatabase();
     const rows = await sql`WITH updated AS (
-        UPDATE print_orders SET status = ${toStatus}, updated_at = NOW()
+        UPDATE orders SET status = ${toStatus}, updated_at = NOW()
         WHERE id = ${id} AND status = ${fromStatus}
         RETURNING id, status
       ), history AS (
-        INSERT INTO print_order_status_history (order_id, from_status, to_status, note)
+        INSERT INTO order_status_history (order_id, from_status, to_status, note)
         SELECT id, ${fromStatus}, status, ${note || null} FROM updated
         RETURNING order_id
       ) SELECT updated.id FROM updated JOIN history ON history.order_id = updated.id`;
     if (!rows.length) return json({ error: "سفارش پیدا نشد یا وضعیت آن تغییر کرده است؛ فهرست را تازه کنید." }, 409);
-    await writeAdminAudit("print_order.status_updated", "print_order", id, { fromStatus, toStatus });
+    await writeAdminAudit("order.status_updated", "order", id, { fromStatus, toStatus });
     return json({ ok: true, status: toStatus, statusLabel: statusLabels[toStatus as OrderStatus] });
   } catch {
     return json({ error: "تغییر وضعیت سفارش انجام نشد." }, 503);

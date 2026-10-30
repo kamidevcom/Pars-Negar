@@ -5,7 +5,7 @@ import { AdminAccessLoading, AdminHeader } from "./admin-header";
 import AdminSelect from "./admin-select";
 import { customerTypeLabels, customerTypeOptions, type CustomerType } from "@/lib/customer-types";
 
-interface PrintCustomer {
+interface Customer {
   id: string;
   fullName: string;
   mobile: string;
@@ -34,7 +34,7 @@ const blankDraft: CustomerDraft = { fullName: "", mobile: "", email: "", custome
 
 export default function AdminCustomers() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [customers, setCustomers] = useState<PrintCustomer[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [activeCount, setActiveCount] = useState(0);
   const [query, setQuery] = useState("");
   const [includeInactive, setIncludeInactive] = useState(false);
@@ -52,7 +52,7 @@ export default function AdminCustomers() {
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
       if (includeInactive) params.set("includeInactive", "1");
-      const response = await fetch(`/api/admin/print-customers?${params}`, { cache: "no-store" });
+      const response = await fetch(`/api/admin/customers?${params}`, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "دریافت فهرست مشتریان انجام نشد.");
       setCustomers(result.customers);
@@ -77,7 +77,7 @@ export default function AdminCustomers() {
     if (authenticated) void loadCustomers(false);
   }, [authenticated, loadCustomers]);
 
-  function startEdit(customer: PrintCustomer) {
+  function startEdit(customer: Customer) {
     setDraft({
       fullName: customer.fullName,
       mobile: customer.mobile,
@@ -108,7 +108,7 @@ export default function AdminCustomers() {
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/admin/print-customers", {
+      const response = await fetch("/api/admin/customers", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...draft, ...(editingId ? { id: editingId, isActive: customers.find((customer) => customer.id === editingId)?.isActive ?? true } : {}) }),
@@ -125,11 +125,11 @@ export default function AdminCustomers() {
     }
   }
 
-  async function toggleActive(customer: PrintCustomer) {
+  async function toggleActive(customer: Customer) {
     setError("");
     setNotice("");
     try {
-      const response = await fetch("/api/admin/print-customers", {
+      const response = await fetch("/api/admin/customers", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...customer, isActive: !customer.isActive }),

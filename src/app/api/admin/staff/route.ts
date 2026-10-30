@@ -30,14 +30,14 @@ export async function GET(request: NextRequest) {
     const [staff, summary] = await Promise.all([
       sql`SELECT id, full_name AS "fullName", position, mobile, email, notes,
           is_active AS "isActive", created_at AS "createdAt", updated_at AS "updatedAt"
-        FROM print_staff
+        FROM staff
         WHERE (${includeInactive}::boolean OR is_active = TRUE)
           AND (${query}::text IS NULL OR full_name ILIKE '%' || ${query} || '%'
             OR COALESCE(position, '') ILIKE '%' || ${query} || '%'
             OR COALESCE(mobile, '') ILIKE '%' || ${query} || '%')
         ORDER BY is_active DESC, full_name LIMIT 200`,
       sql`SELECT COUNT(*)::integer AS total, COUNT(*) FILTER (WHERE is_active)::integer AS active
-        FROM print_staff`,
+        FROM staff`,
     ]);
     return json({ staff, total: Number(summary[0]?.total ?? 0), activeCount: Number(summary[0]?.active ?? 0) });
   } catch {
@@ -54,10 +54,10 @@ export async function POST(request: NextRequest) {
   if (!staff) return json({ error: "نام یا اطلاعات کارمند معتبر نیست." }, 422);
   try {
     const sql = getDatabase();
-    const rows = await sql`INSERT INTO print_staff (full_name, position, mobile, email, notes)
+    const rows = await sql`INSERT INTO staff (full_name, position, mobile, email, notes)
       VALUES (${staff.fullName}, ${staff.position}, ${staff.mobile}, ${staff.email}, ${staff.notes})
       RETURNING id, full_name AS "fullName", position, mobile, email, notes, is_active AS "isActive"`;
-    await writeAdminAudit("print_staff.created", "print_staff", String(rows[0].id));
+    await writeAdminAudit("staff.created", "staff", String(rows[0].id));
     return json({ staff: rows[0] }, 201);
   } catch {
     return json({ error: "ثبت اطلاعات کارمند انجام نشد." }, 503);
@@ -76,12 +76,12 @@ export async function PATCH(request: NextRequest) {
   if (!staff) return json({ error: "نام یا اطلاعات کارمند معتبر نیست." }, 422);
   try {
     const sql = getDatabase();
-    const rows = await sql`UPDATE print_staff SET full_name = ${staff.fullName}, position = ${staff.position},
+    const rows = await sql`UPDATE staff SET full_name = ${staff.fullName}, position = ${staff.position},
         mobile = ${staff.mobile}, email = ${staff.email}, notes = ${staff.notes}, is_active = ${value.isActive}, updated_at = NOW()
       WHERE id = ${value.id}
       RETURNING id, full_name AS "fullName", position, mobile, email, notes, is_active AS "isActive"`;
     if (!rows.length) return json({ error: "کارمند پیدا نشد." }, 404);
-    await writeAdminAudit("print_staff.updated", "print_staff", value.id, { isActive: value.isActive });
+    await writeAdminAudit("staff.updated", "staff", value.id, { isActive: value.isActive });
     return json({ staff: rows[0] });
   } catch {
     return json({ error: "ذخیره تغییرات کارمند انجام نشد." }, 503);

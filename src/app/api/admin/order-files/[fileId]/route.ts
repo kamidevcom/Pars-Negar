@@ -9,7 +9,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ fil
   try {
     const sql = getDatabase();
     const rows = await sql`SELECT original_name AS "originalName", blob_pathname AS pathname, content_type AS "contentType"
-      FROM print_order_files WHERE id = ${fileId}`;
+      FROM order_files WHERE id = ${fileId}`;
     if (!rows.length) return NextResponse.json({ error: "فایل پیدا نشد." }, { status: 404 });
     const file = await get(String(rows[0].pathname), { access: "private" });
     if (!file || file.statusCode !== 200) return NextResponse.json({ error: "فایل در فضای ذخیره‌سازی پیدا نشد." }, { status: 404 });
