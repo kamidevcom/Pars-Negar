@@ -9,7 +9,7 @@ import type { Package, Service, ServiceCategory } from "@/lib/types";
 import styles from "./global-request-modal.module.css";
 
 type ModalState = { kind: "request" | "consultation"; search: string } | null;
-type Options = { categories: ServiceCategory[]; services: Service[]; packages: Pick<Package, "slug" | "title">[]; businessTypes: string[] };
+type Options = { categories: ServiceCategory[]; services: Service[]; packages: Pick<Package, "slug" | "title" | "includes">[]; businessTypes: string[] };
 
 export function GlobalRequestModal() {
   const pathname = usePathname();
@@ -59,6 +59,8 @@ export function GlobalRequestModal() {
   if (!modal) return null;
   const params = new URLSearchParams(modal.search);
   const selectedServiceSlugs = (params.get("services") ?? "").split(",").filter((slug) => options?.services.some((service) => service.slug === slug)).slice(0, 30);
+  const selectedPackageSlugs = (params.get("packages") ?? "").split(",").filter(Boolean).slice(0, 10);
+  const cartPackages = options?.packages.filter((item) => selectedPackageSlugs.includes(item.slug)) ?? [];
   const serviceSlug = params.get("service") ?? undefined;
   const packageSlug = params.get("package");
   const pkg = options?.packages.find((item) => item.slug === packageSlug);
@@ -73,7 +75,7 @@ export function GlobalRequestModal() {
       <div className="p-5 sm:p-8">
         {loading && <div className="flex items-center justify-center gap-2 py-16 text-sm text-blue-800"><LoaderCircle className="animate-spin" size={20}/>در حال آماده‌سازی فرم…</div>}
         {loadError && <div role="alert" className="rounded-xl bg-red-50 p-5 text-sm text-red-700">{loadError}<button className="ms-2 font-bold underline" onClick={() => { setOptions(null); setLoading(false); setLoadError(""); }}>تلاش دوباره</button></div>}
-        {options && modal.kind === "request" && <InquiryForm key={`${modal.search}-${modal.kind}`} categories={options.categories} services={options.services} businessTypes={options.businessTypes} initialServiceSlug={serviceSlug} initialSelectedServiceSlugs={selectedServiceSlugs} initialPackage={pkg}/>}
+        {options && modal.kind === "request" && <InquiryForm key={`${modal.search}-${modal.kind}`} categories={options.categories} services={options.services} businessTypes={options.businessTypes} initialServiceSlug={serviceSlug} initialSelectedServiceSlugs={selectedServiceSlugs} initialCartPackages={cartPackages} initialPackage={pkg}/>}
         {options && modal.kind === "consultation" && <ConsultationForm key={modal.kind} businessTypes={options.businessTypes}/>}
       </div>
     </section>

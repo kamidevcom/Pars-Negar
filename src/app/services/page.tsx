@@ -14,7 +14,6 @@ import {
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { readStringParam } from "@/lib/search-params";
-import { ServicesHeroArtwork } from "@/components/services/services-hero-artwork";
 
 const quickServices = [
   { id: "business-card", title: "کارت ویزیت", image: "/images/service-icons/business-card.webp", slugs: ["business-card-design", "business-card-print"] },
@@ -38,9 +37,9 @@ export default function ServicesPage(props: PageProps<"/services">) {
       <PageHero
         imageSrc="/images/covers/pages/services-final.webp"
         imageQuality={90}
-        visualContent={<ServicesHeroArtwork />}
         eyebrow="خدمات پارس نگار"
-        title="از نیاز شما تا خدمت مناسب"
+        title="از نیاز تا خدمت مناسب"
+        description="از طراحی و چاپ تا وب‌سایت و سیستم‌های کسب‌وکار؛ قیمت و زمان اجرای خدمات را ببینید و گزینه‌های دلخواهتان را به سبد اضافه کنید."
       />
       <section className="py-10 md:py-14">
         <Container>

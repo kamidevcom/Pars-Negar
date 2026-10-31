@@ -166,8 +166,8 @@ export function InquiryForm({
         : undefined,
       serviceSlug: form.serviceSlug || undefined,
       selectedServiceSlugs: initialSelectedServiceSlugs.length ? initialSelectedServiceSlugs : undefined,
-      packageSlug:
-        !form.serviceSlug ? initialPackage?.slug ?? (initialCartPackages.length === 1 ? initialCartPackages[0].slug : undefined) : undefined,
+      selectedPackageSlugs: initialCartPackages.length ? initialCartPackages.map((pkg) => pkg.slug) : undefined,
+      packageSlug: !form.serviceSlug ? initialPackage?.slug : undefined,
       needDescription: form.needDescription,
       budgetRange: form.budgetRange || undefined,
       timeline: form.timeline || undefined,
@@ -210,11 +210,7 @@ export function InquiryForm({
     }
 
     setStatus("submitting");
-    const packageSummary = initialCartPackages.map((pkg) => `بستهٔ ${pkg.title}:\n${pkg.includes.map((item) => `• ${item.title}`).join("\n")}`).join("\n\n");
-    const submission = await submitProjectInquiry({
-      ...payload,
-      needDescription: packageSummary ? `${payload.needDescription}\n\nبسته‌های انتخاب‌شده از سبد خرید:\n${packageSummary}` : payload.needDescription,
-    });
+    const submission = await submitProjectInquiry(payload);
     if (!submission.ok) {
       setSubmissionError(submission.message);
       setStatus("idle");

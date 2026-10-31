@@ -2,14 +2,13 @@ import { ArrowLeft } from "lucide-react";
 import { ArticleCard } from "@/components/blog/article-card";
 import { HomeHero } from "@/components/home/home-hero";
 import { HomeServices } from "@/components/home/home-services";
-import { HomeProcess } from "@/components/home/home-process";
+import { PopularServicesCarousel } from "@/components/home/popular-services-carousel";
 import styles from "@/components/home/home.module.css";
 import { NeedsGrid } from "@/components/home/needs-grid";
 import { WhyUsGrid } from "@/components/home/why-us-grid";
 import { IndustryCard } from "@/components/industries/industry-card";
 import { PackageCard } from "@/components/packages/package-card";
 import { PortfolioCard } from "@/components/portfolio/portfolio-card";
-import { ServiceCard } from "@/components/services/service-card";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -20,7 +19,6 @@ import {
   getFeaturedPortfolioProjects,
   getManagedSiteText,
   getIndustries,
-  getProcessSteps,
   getServices,
 } from "@/lib/data";
 import { ButtonLink } from "@/components/ui/button";
@@ -30,7 +28,6 @@ export default async function HomePage() {
     categories,
     services,
     featuredPackages,
-    processSteps,
     portfolioProjects,
     industries,
     articles,
@@ -39,7 +36,6 @@ export default async function HomePage() {
     getCategories(),
     getServices(),
     getFeaturedPackages(),
-    getProcessSteps(),
     getFeaturedPortfolioProjects(),
     getIndustries(),
     getArticles(),
@@ -51,7 +47,22 @@ export default async function HomePage() {
     count: services.filter((service) => service.categorySlug === category.slug).length,
   }));
 
-  const highlightedServices = services.filter((service) => service.featured).slice(0, 3);
+  const popularServiceSlugs = [
+    "logo-design",
+    "business-card-design",
+    "business-card-print",
+    "corporate-website",
+    "visual-identity",
+    "service-business-website",
+    "landing-page",
+    "flyer-brochure-print",
+    "ecommerce-website",
+    "customer-management",
+  ];
+  const popularServices = popularServiceSlugs.flatMap((slug) => {
+    const service = services.find((item) => item.slug === slug);
+    return service ? [service] : [];
+  });
   const heroServices = services
     .filter((service) => [
       "logo-design",
@@ -70,6 +81,8 @@ export default async function HomePage() {
   return (
     <div className={styles.page}>
       <HomeHero serviceCount={services.length} categoryCount={categories.length} services={heroServices} siteText={siteText} />
+
+      <PopularServicesCarousel services={popularServices} />
 
       <section className={styles.section}>
         <Container>
@@ -112,36 +125,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className={`${styles.section} ${styles.processSection}`}>
-        <Container>
-          <SectionHeading
-            eyebrow="فرایند همکاری"
-            title="مسیر روشن از ثبت درخواست تا تحویل"
-            description="در هر مرحله می‌دانید چه اتفاقی می‌افتد، چه چیزی تحویل می‌گیرید و نقش شما چیست."
-            action={{ label: "جزئیات فرایند هفت‌مرحله‌ای", href: "/process" }}
-          />
-          <div className={styles.processLayout}>
-            <HomeProcess steps={processSteps} />
-            <div className={styles.featuredServices}>
-              <SectionHeading
-                as="h3"
-                title="چند خدمت که بیشترین شروع از آن‌ها اتفاق می‌افتد"
-                className="mb-6"
-              />
-              <div className="grid gap-5">
-                {highlightedServices.map((service) => (
-                  <ServiceCard
-                    key={service.id}
-                    service={service}
-                    categoryTitle={categoryTitles[service.categorySlug]}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
-
       <section className={`${styles.section} ${styles.portfolio}`}>
         <Container>
           <SectionHeading
@@ -176,26 +159,23 @@ export default async function HomePage() {
 
       <section className={`${styles.section} ${styles.industries}`}>
         <Container>
-          <SectionHeading
-            eyebrow="حوزه‌های فعالیت"
-            title="آشناترین حوزه را انتخاب کنید"
-            description="برای هر حوزه، چالش‌های رایج و خدمات مناسب آن بررسی شده است."
-            action={{ label: "مشاهده همه حوزه‌ها", href: "/industries" }}
-          />
-          <div className={styles.industryGrid}>
-            {industries.map((industry) => (
-              <IndustryCard key={industry.id} industry={industry} />
-            ))}
-            <div className="flex items-center justify-center rounded-xl border border-dashed border-border-strong bg-muted/40 p-6">
-              <div className="text-center">
-                <p className="text-sm font-semibold text-foreground">
-                  حوزه شما در فهرست نیست؟
-                </p>
-                <p className="mt-1 text-xs leading-6 text-secondary-foreground">
-                  نیاز خود را ثبت کنید؛ راهکار متناسب پیشنهاد می‌شود.
-                </p>
-                <ButtonLink href="/consultation" variant="secondary" size="sm" className="mt-4">
-                  ثبت نیاز
+          <div className={styles.industryShowcase}>
+            <SectionHeading
+              eyebrow="حوزه‌های فعالیت"
+              title="راهکار متناسب با دنیای کسب‌وکار شما"
+              description="حوزهٔ فعالیتتان را انتخاب کنید تا چالش‌های رایج و خدمات مناسب آن را ببینید."
+              action={{ label: "مشاهده همه حوزه‌ها", href: "/industries" }}
+            />
+            <div className={styles.industryGrid}>
+              {industries.map((industry) => (
+                <IndustryCard key={industry.id} industry={industry} className={styles.industryTile} />
+              ))}
+              <div className={styles.industryPrompt}>
+                <span className={styles.industryPromptMark} aria-hidden="true">؟</span>
+                <p>حوزهٔ شما در فهرست نیست؟</p>
+                <span>نیازتان را بگویید تا راهکار مناسب پیشنهاد شود.</span>
+                <ButtonLink href="/consultation" variant="secondary" size="sm">
+                  شرح نیاز کسب‌وکار
                   <ArrowLeft className="size-4" aria-hidden="true" />
                 </ButtonLink>
               </div>

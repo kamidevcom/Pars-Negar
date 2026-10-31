@@ -7,20 +7,11 @@ import type { Service, Package } from "@/lib/types";
 import { formatPersianNumber } from "@/lib/format";
 import styles from "./service-order-cart.module.css";
 
-type ServiceItem = Pick<Service, "id" | "slug" | "title" | "priceAmount" | "priceType">;
+type ServiceItem = Pick<Service, "id" | "slug" | "title" | "categorySlug" | "priceAmount" | "priceType">;
 type PackageItem = Pick<Package, "id" | "slug" | "title" | "includes">;
 type CartItem = (ServiceItem & { kind: "service" }) | (PackageItem & { kind: "package" });
 type CartContextValue = { items: CartItem[]; add: (item: ServiceItem) => void; addPackage: (item: PackageItem) => void; remove: (kind: CartItem["kind"], slug: string) => void };
 const CartContext = createContext<CartContextValue | null>(null);
-const freeDesignForPrint: Record<string, string> = {
-  "business-card-print": "business-card-design",
-  "flyer-brochure-print": "brochure-catalog-design",
-  "poster-banner-print": "banner-design",
-  "label-print": "flyer-poster-design",
-  "packaging-promotional-print": "brochure-catalog-design",
-  "custom-print": "flyer-poster-design",
-};
-
 export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [collapsed, setCollapsed] = useState(false);
@@ -32,9 +23,17 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
   }), [items]);
   const services = items.filter((item) => item.kind === "service");
   const packages = items.filter((item) => item.kind === "package");
-  const selectedSlugs = new Set(services.map((item) => item.slug));
-  const freeDesignSlugs = new Set(services.filter((item) => freeDesignForPrint[item.slug]).map((item) => freeDesignForPrint[item.slug]).filter((slug) => selectedSlugs.has(slug)));
-  const payableTotal = services.reduce((sum, item) => sum + (freeDesignSlugs.has(item.slug) ? 0 : item.priceAmount ?? 0), 0);
+  const printItemCount = services.filter((item) => item.categorySlug === "print").length;
+  const discountedDesignSlugs = new Set(
+    services
+      .filter((item) => item.categorySlug === "design-brand")
+      .slice(0, printItemCount)
+      .map((item) => item.slug),
+  );
+  const payableTotal = services.reduce((sum, item) => {
+    const price = item.priceAmount ?? 0;
+    return sum + (discountedDesignSlugs.has(item.slug) ? Math.ceil(price / 2) : price);
+  }, 0);
   const allServiceSlugs = [...new Set(items.flatMap((item) => item.kind === "service" ? [item.slug] : item.includes.flatMap((entry) => entry.serviceSlug ? [entry.serviceSlug] : [])))];
   const requestParams = new URLSearchParams();
   if (allServiceSlugs.length) requestParams.set("services", allServiceSlugs.join(","));
@@ -47,20 +46,27 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
       {!collapsed && <div className={styles.body}>
         {items.length > 0 ? <>
         <ul className={styles.items}>{items.map((item) => {
-          const free = item.kind === "service" && freeDesignSlugs.has(item.slug);
-          return <li key={`${item.kind}:${item.slug}`} className={`${styles.item} ${free ? styles.freeItem : ""}`}>
+          const discounted = item.kind === "service" && discountedDesignSlugs.has(item.slug);
+          return <li key={`${item.kind}:${item.slug}`} className={`${styles.item} ${discounted ? styles.discountedItem : ""}`}>
             <span className={styles.itemMark}>{item.kind === "package" ? <PackageIcon size={16}/> : <Check size={14}/>}</span>
             <div className={styles.itemText}>
               {item.kind === "package" ? `بستهٔ ${item.title}` : item.title}
               {item.kind === "package" ? <>
                 <small>قیمت بسته پس از بررسی اعلام می‌شود</small>
                 <ul className={styles.packageIncludes}>{item.includes.map((entry, index) => <li key={`${entry.serviceSlug ?? "item"}:${index}`}>{entry.title}</li>)}</ul>
-              </> : <small>{free ? <span className={styles.freeBadge}><Sparkles size={12}/> طراحی رایگان با سفارش چاپ</span> : item.priceAmount ? `${item.priceType === "from" ? "شروع از " : ""}${formatPersianNumber(item.priceAmount)} تومان` : "استعلام قیمت"}</small>}
+              </> : <small>{item.priceAmount ? <>
+                {item.priceType === "from" ? "شروع از " : ""}
+                {discounted ? <>
+                  <del className={styles.originalPrice}>{formatPersianNumber(item.priceAmount)} تومان</del>
+                  <strong className={styles.discountPrice}>{formatPersianNumber(Math.ceil(item.priceAmount / 2))} تومان</strong>
+                  <span className={styles.discountBadge}><Sparkles size={12}/> ۵۰٪ تخفیف با سفارش چاپ</span>
+                </> : `${formatPersianNumber(item.priceAmount)} تومان`}
+              </> : "استعلام قیمت"}</small>}
             </div>
             <button type="button" onClick={() => value.remove(item.kind, item.slug)} aria-label={`حذف ${item.kind === "package" ? "بستهٔ " : ""}${item.title}`} className={styles.remove}><X size={16}/></button>
           </li>;
         })}</ul>
-        <div className={styles.total}><span>جمع قیمت‌های مشخص</span><strong key={payableTotal}>{formatPersianNumber(payableTotal)} تومان</strong></div>
+        <div className={styles.total}><span>جمع قیمت‌ها پس از تخفیف</span><strong key={payableTotal}>{formatPersianNumber(payableTotal)} تومان</strong></div>
         {(packages.length > 0 || services.some((item) => !item.priceAmount || item.priceType === "quote")) && <p className={styles.note}>هزینه بسته‌ها و خدمات استعلامی در جمع بالا نیست و پس از بررسی اعلام می‌شود.</p>}
         <Link href={`/request?${requestParams}`} className={styles.continue}>ادامه ثبت درخواست</Link>
         <button type="button" className={styles.clear} onClick={() => setItems([])}><Trash2 size={14}/> خالی کردن سبد</button>

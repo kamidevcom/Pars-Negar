@@ -125,6 +125,17 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     const service = services.find((item) => item.slug === slug)!;
     return { slug, title: service.title, priceAmount: service.priceAmount, priceType: service.priceType };
   });
+  const requestedPackageSlugs = input.selectedPackageSlugs === undefined ? [] : input.selectedPackageSlugs;
+  if (!Array.isArray(requestedPackageSlugs) || requestedPackageSlugs.length > 10 || requestedPackageSlugs.some((slug) => typeof slug !== "string")) {
+    throw new SubmissionInputError("فهرست بسته‌های انتخاب‌شده معتبر نیست.");
+  }
+  const selectedPackageSlugs = [...new Set(requestedPackageSlugs
+    .map((slug) => readOptionalSlug(slug, packages.map((pkg) => pkg.slug), "بستهٔ انتخاب‌شده"))
+    .filter((slug): slug is string => Boolean(slug)))];
+  const selectedPackages = selectedPackageSlugs.map((slug) => {
+    const pkg = packages.find((item) => item.slug === slug)!;
+    return { slug, title: pkg.title };
+  });
   const packageSlug = readOptionalSlug(
     input.packageSlug,
     packages.map((pkg) => pkg.slug),
@@ -147,6 +158,7 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     serviceCategorySlug: categorySlug,
     serviceSlug,
     ...(selectedServices.length ? { selectedServiceSlugs, selectedServices } : {}),
+    ...(selectedPackages.length ? { selectedPackages } : {}),
     packageSlug,
     needDescription: readText(input.needDescription, "شرح نیاز", {
       required: true,

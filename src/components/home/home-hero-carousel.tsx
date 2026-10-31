@@ -15,7 +15,7 @@ const slideGroups = [
   {
     title: "طراحی و هویت بصری",
     description: "چهره‌ای منسجم و حرفه‌ای برای برندتان؛ از لوگو تا اقلام بصری.",
-    image: "/images/home/hero/brand-identity-hero.webp",
+    image: "/images/covers/pages/packages.webp",
     slugs: ["logo-design", "visual-identity"],
     href: "/services/logo-design",
   },

@@ -192,6 +192,8 @@ export interface ProjectInquiry {
   serviceSlug?: string;
   selectedServiceSlugs?: string[];
   selectedServices?: { slug: string; title: string; priceAmount?: number; priceType?: "fixed" | "from" | "quote"; isFree?: boolean }[];
+  selectedPackageSlugs?: string[];
+  selectedPackages?: { slug: string; title: string }[];
   packageSlug?: string;
   needDescription: string;
   budgetRange?: string;

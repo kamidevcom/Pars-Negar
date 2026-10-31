@@ -48,6 +48,8 @@ const fieldLabels: Record<string, string> = {
   serviceSlug: "خدمت",
   selectedServiceSlugs: "کد خدمات انتخاب‌شده",
   selectedServices: "خدمات انتخاب‌شده از سبد",
+  selectedPackageSlugs: "شناسهٔ بسته‌های انتخاب‌شده",
+  selectedPackages: "بسته‌های انتخاب‌شده از سبد",
   packageSlug: "بستهٔ انتخابی",
   message: "پیام",
   preferredContact: "روش ارتباط ترجیحی",

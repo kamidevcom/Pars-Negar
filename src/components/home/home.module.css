@@ -279,3 +279,73 @@
   .articleGrid article:first-child h3 { font-size: 21px; }
   .articleGrid article > a { padding: 24px; }
 }
+
+/* Homepage industries section, aligned with the newer service cards. */
+.industryShowcase { position: relative; overflow: hidden; padding: clamp(22px, 4vw, 48px); border: 1px solid #dbe7f8; border-radius: 30px 10px 30px 30px; background: radial-gradient(ellipse at 8% 0%, #dceaff 0, transparent 35%), linear-gradient(135deg, #f2f7ff 0%, #f8fbff 55%, #edf4ff 100%); box-shadow: 0 24px 64px -48px #15396e70; }
+.industryShowcase > div:first-child { position: relative; z-index: 1; }
+.industryShowcase > div:first-child h2 { color: #102b5c; }
+.industryShowcase > div:first-child p:last-child { color: #64748b; }
+.industryShowcase .industryGrid { position: relative; z-index: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 30px; }
+.industries .industryTile { overflow: hidden; border: 1px solid #e1eafa; border-radius: 20px 7px 20px 20px; background: #ffffffeb; box-shadow: 0 10px 28px -22px #17396970; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.industries .industryTile:hover { transform: translateY(-4px); border-color: #a9c7f3; box-shadow: 0 18px 34px -24px #17396980; }
+.industries .industryTile > a { min-height: 100%; padding: 23px; }
+.industries .industryTile > a > span:first-child { width: 48px; height: 48px; border: 1px solid #dbeafe; border-radius: 15px 5px 15px 15px; background: linear-gradient(145deg, #eff6ff, #dbeafe); color: #2463bf; }
+.industries .industryTile h3 { margin-top: 14px; color: #15396e; font-size: 16px; }
+.industries .industryTile p { color: #63748d; font-size: 13px; line-height: 1.9; }
+.industries .industryTile a > span:last-child { margin-top: 16px; color: #2863cf; }
+.industryPrompt { display: flex; min-height: 220px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 23px; border: 1px dashed #9bb9e8; border-radius: 20px 7px 20px 20px; background: linear-gradient(145deg, #eaf2ff, #f8fbff); }
+.industryPromptMark { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 12px; border-radius: 12px 4px 12px 12px; background: #d8e8ff; color: #1d4ed8; font-size: 22px; font-weight: 800; }
+.industryPrompt p { color: #15396e; font-size: 15px; font-weight: 800; }
+.industryPrompt > span:not(.industryPromptMark) { margin-top: 6px; color: #64748b; font-size: 12px; line-height: 1.8; }
+.industryPrompt > a { margin-top: 15px; }
+@media (max-width: 1023px) { .industryShowcase .industryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .industryShowcase { padding: 22px 16px; border-radius: 23px 8px 23px 23px; } .industryShowcase .industryGrid { grid-template-columns: 1fr; gap: 12px; margin-top: 24px; } .industries .industryTile > a { padding: 20px; } .industryPrompt { min-height: 190px; padding: 20px; } }
+
+/* A more visual "where to start" chooser. */
+.needsSection { position: relative; isolation: isolate; background: linear-gradient(135deg, #f4f8ff 0%, #eaf2ff 48%, #f8fbff 100%); }
+.needsLayout { grid-template-columns: minmax(260px, .72fr) minmax(0, 1.55fr); gap: clamp(24px, 4vw, 58px); align-items: stretch; }
+.needsIntro { position: relative; display: flex; min-height: 100%; flex-direction: column; align-items: stretch; justify-content: center; gap: 26px; overflow: hidden; padding: clamp(28px, 3vw, 40px); border: 1px solid #294b80; border-radius: 30px 9px 30px 30px; background: linear-gradient(150deg, #102b5c 0%, #173d78 62%, #1d4d91 100%); box-shadow: 0 26px 58px -38px #102b5cbb; }
+.needsIntro::before { content: ""; position: absolute; top: -115px; left: -92px; width: 260px; height: 260px; border: 1px solid #ffffff1c; border-radius: 50%; box-shadow: 0 0 0 24px #ffffff08, 0 0 0 48px #ffffff06; pointer-events: none; }
+.needsIntro::after { content: ""; position: absolute; right: -32px; bottom: -38px; width: 132px; height: 132px; margin: 0; border: 20px solid #8ab4f545; border-radius: 50%; background: transparent; box-shadow: -30px -24px 0 -8px #d8e8ff18; transform: none; pointer-events: none; }
+.needsIntro > div { position: relative; z-index: 1; max-width: none; }
+.needsIntro > div > p:first-child { color: #a9caff; }
+.needsIntro > div > h2 { max-width: 370px; color: #fff; font-size: clamp(25px, 2.5vw, 34px); line-height: 1.7; }
+.needsIntro > div > p:last-child { margin-top: 14px; color: #d2e0f5; font-size: 14px; line-height: 2.1; }
+.needsIntro > a { position: relative; z-index: 1; display: inline-flex; width: fit-content; align-items: center; gap: 9px; padding: 12px 16px; border: 1px solid #ffffffc9; border-radius: 12px 5px 12px 12px; background: #fff; color: #173d78; font-size: 13px; font-weight: 800; text-decoration: none; transition: transform .2s, background .2s, box-shadow .2s; }
+.needsIntro > a::after { content: "←"; font-size: 16px; line-height: 1; }
+.needsIntro > a:hover { transform: translateY(-2px); background: #eaf2ff; box-shadow: 0 10px 25px -15px #071b3c; }
+.needsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; border-radius: 0; overflow: visible; background: transparent; }
+.needCard { position: relative; display: flex; min-width: 0; min-height: 224px; flex-direction: column; align-items: stretch; gap: 18px; overflow: hidden; padding: 20px; border: 1px solid #e1eafa; border-radius: 22px 7px 22px 22px; background: linear-gradient(155deg, #fff 0%, #fafdff 100%); box-shadow: 0 12px 28px -23px #102b5c75; text-decoration: none; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease; }
+.needCard::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #60a5fa, #2559a8); transform: scaleX(.22); transform-origin: right; transition: transform .25s ease; }
+.needCard:hover { transform: translateY(-4px); border-color: #a9c5ed; background: #fff; box-shadow: 0 20px 38px -25px #102b5ca3; }
+.needCard:hover::before { transform: scaleX(1); }
+.needCard:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+.needCardTop { display: flex; align-items: center; justify-content: space-between; }
+.needIcon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border: 1px solid #dfebfc; border-radius: 15px 5px 15px 15px; background: linear-gradient(145deg, #edf5ff, #e1edff); color: #2863bc; }
+.needNumber { padding: 5px 9px; border: 1px solid #e6edf7; border-radius: 999px; background: #f8faff; color: #7b8da8; font-size: 10px; font-weight: 700; }
+.needProblem { display: block; flex: 1; color: #18345d; font-size: 14px; font-weight: 700; line-height: 1.95; }
+.needSolution { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding-top: 13px; border-top: 1px solid #e8eef7; color: #2455a3; line-height: 1.6; }
+.needSolutionCopy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.needSolutionCopy > span { color: #7b8da8; font-size: 10px; font-weight: 600; }
+.needSolutionCopy > strong { color: #2455a3; font-size: 12px; font-weight: 800; }
+.needArrow { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid #dce8fa; border-radius: 50%; background: #f1f6ff; color: #2455a3; transition: transform .2s, background .2s, color .2s; }
+.needCard:hover .needArrow { transform: translateX(-3px); background: #2455a3; color: #fff; }
+
+@media (max-width: 1023px) {
+  .needsLayout { grid-template-columns: 1fr; gap: 24px; }
+  .needsIntro { min-height: 0; }
+  .needsIntro > div > h2 { max-width: 660px; }
+}
+@media (max-width: 639px) {
+  .needsIntro { gap: 18px; padding: 25px 22px; border-radius: 24px 7px 24px 24px; }
+  .needsIntro > div > h2 { font-size: 25px; }
+  .needsIntro > div > p:last-child { font-size: 13px; }
+  .needsGrid { grid-template-columns: 1fr; gap: 11px; }
+  .needCard { min-height: 0; gap: 13px; padding: 17px; }
+  .needIcon { width: 40px; height: 40px; flex-basis: 40px; }
+  .needProblem { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .needCard, .needCard::before, .needArrow, .needsIntro > a { transition: none; }
+  .needCard:hover, .needsIntro > a:hover { transform: none; }
+}

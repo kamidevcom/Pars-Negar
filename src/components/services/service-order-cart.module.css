@@ -14,9 +14,11 @@
 .empty { padding:20px 16px; color:#64748b; font-size:13px; line-height:1.9; text-align:center; }
 .items { display:grid; gap:8px; max-height:42vh; overflow:auto; padding:12px; }
 .item { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #e7effb; border-radius:14px; background:#f8fbff; animation:item-in .4s cubic-bezier(.2,.8,.2,1) both; }
-.freeItem { border-color:#a7f3d0; background:linear-gradient(110deg,#ecfdf5,#f0fdfa); box-shadow:inset 3px 0 #10b981; }
-.freeItem .itemMark { color:#047857; background:#d1fae5; }
-.freeBadge { display:inline-flex!important; align-items:center; gap:4px; width:max-content; margin-top:4px; padding:3px 7px; border-radius:999px; color:#047857!important; background:#d1fae5; font-size:9px!important; font-weight:800!important; animation:free-glow 1.8s ease-in-out infinite alternate; }
+.discountedItem { border-color:#a7f3d0; background:linear-gradient(110deg,#ecfdf5,#f0fdfa); box-shadow:inset 3px 0 #10b981; }
+.discountedItem .itemMark { color:#047857; background:#d1fae5; }
+.originalPrice { display:inline-block; margin-inline-end:6px; color:#8493a8; font-size:10px; }
+.discountPrice { display:inline-block; color:#047857; font-size:11px; font-weight:800; }
+.discountBadge { display:inline-flex!important; align-items:center; gap:4px; width:max-content; margin-top:4px; padding:3px 7px; border-radius:999px; color:#047857!important; background:#d1fae5; font-size:9px!important; font-weight:800!important; animation:discount-glow 1.8s ease-in-out infinite alternate; }
 .itemMark { width:30px; height:30px; flex:none; border-radius:10px; }
 .itemText { flex:1; color:#173969; font-size:12px; font-weight:700; line-height:1.7; }
 .itemText small { display:block; color:#64748b; font-size:10px; font-weight:500; }
@@ -45,6 +47,6 @@
 }
 @keyframes item-in { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
 @keyframes total-pop { 50% { transform:scale(1.08); } }
-@keyframes free-glow { to { box-shadow:0 0 12px #34d39990; } }
+@keyframes discount-glow { to { box-shadow:0 0 12px #34d39990; } }
 @media (max-width:700px) { .panel { top:auto; bottom:1rem; left:.75rem; width:min(300px,calc(100vw - 1.5rem)); } .items { max-height:26vh; } }
 @media (prefers-reduced-motion: reduce) { .panel,.item,.total strong { animation:none; } .addButton,.continue,.remove { transition:none; } }

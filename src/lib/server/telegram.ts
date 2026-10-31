@@ -12,6 +12,7 @@ const fieldLabels: Record<string, string> = {
   businessType: "🏢 حوزه فعالیت",
   serviceCategorySlug: "🧭 حوزه خدمت",
   serviceSlug: "🛠 خدمت موردنظر",
+  selectedPackages: "📦 بسته‌های انتخاب‌شده از سبد",
   packageSlug: "📦 بستهٔ انتخابی",
   needDescription: "📝 شرح درخواست",
   problemDescription: "📝 شرح درخواست",
@@ -21,7 +22,7 @@ const fieldLabels: Record<string, string> = {
 
 const fieldOrder = [
   "name", "businessName", "businessType", "contactValue", "preferredContact",
-  "serviceCategorySlug", "serviceSlug", "packageSlug", "needDescription",
+  "serviceCategorySlug", "serviceSlug", "selectedPackages", "packageSlug", "needDescription",
   "problemDescription", "budgetRange", "timeline",
 ];
 
@@ -50,6 +51,9 @@ function catalogLabel(items: readonly unknown[], slug: string) {
 
 function formatFieldValue(key: string, value: unknown, services: Awaited<ReturnType<typeof getServices>>, packages: Awaited<ReturnType<typeof getPackages>>) {
   if (key === "selectedServices" && Array.isArray(value)) {
+    return value.map((item) => item && typeof item === "object" && "title" in item ? String(item.title) : "").filter(Boolean).join("، ");
+  }
+  if (key === "selectedPackages" && Array.isArray(value)) {
     return value.map((item) => item && typeof item === "object" && "title" in item ? String(item.title) : "").filter(Boolean).join("، ");
   }
   if (key === "preferredContact" && typeof value === "string") {

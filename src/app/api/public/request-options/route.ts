@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({
       categories,
       services,
-      packages: packages.map(({ slug, title }) => ({ slug, title })),
+      packages: packages.map(({ slug, title, includes }) => ({ slug, title, includes })),
       businessTypes: [...industries.map(({ title }) => title), "سایر"],
     }, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=600" } });
   } catch {
