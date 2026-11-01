@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { isSameOriginRequest } from "@/lib/server/admin-auth";
 import {
   getClientIpHash,
   MAX_SUBMISSION_BYTES,
@@ -44,8 +45,9 @@ async function readLimitedBody(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  // Behind Liara, request.url is an internal origin; compare Origin to Host / X-Forwarded-Host.
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (origin && !isSameOriginRequest(request)) {
     return reply({ ok: false, message: "مبدأ درخواست معتبر نیست." }, 403);
   }
   if (request.headers.get("sec-fetch-site") === "cross-site") {
