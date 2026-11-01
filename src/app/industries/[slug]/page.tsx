@@ -40,7 +40,7 @@ export async function generateMetadata(
   if (industry.slug === SALON_INDUSTRY) {
     return createPageMetadata({
       title: "کاتالوگ دیجیتال و هویت بصری رایگان برای ۱۰ سالن زیبایی",
-      description: "چک‌آپ ۶۰ ثانیه‌ای ویترین سالن را بزنید و برای یکی از ۱۰ جایگاه طرح رایگان کاتالوگ دیجیتال و هویت بصری سالن‌های زیبایی درخواست بدهید.",
+      description: "تست ۶۰ ثانیه‌ای ویترین سالن را بدهید و برای یکی از ۱۰ جایگاه طرح رایگان کاتالوگ دیجیتال و هویت بصری سالن‌های زیبایی درخواست بدهید.",
       path: `/industries/${industry.slug}`,
       image: "/images/og/beauty-salons.jpg",
     });

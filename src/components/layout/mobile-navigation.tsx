@@ -1,12 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
+import { useEffect, useRef, type ComponentType } from "react";
+import {
+  ArrowLeft,
+  Building2,
+  CircleHelp,
+  Home,
+  Images,
+  LayoutGrid,
+  MonitorSmartphone,
+  Newspaper,
+  Package,
+  Palette,
+  Phone,
+  Printer,
+  Route,
+  Search,
+  Users,
+  Workflow,
+  X,
+} from "lucide-react";
+import { usePrimaryPhone } from "@/components/layout/site-contact-context";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { aboutNav, mainNav, servicesNav } from "@/data/site-config";
+import { ButtonLink } from "@/components/ui/button";
+import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
 import { cn } from "@/lib/utils";
+import styles from "./mobile-navigation.module.css";
 
 interface MobileNavigationProps {
   open: boolean;
@@ -14,19 +34,60 @@ interface MobileNavigationProps {
   pathname: string;
 }
 
-const groupTitleClasses =
-  "px-3 pt-5 pb-1 text-xs font-semibold uppercase tracking-wide text-secondary-foreground";
+type NavIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
-function linkClasses(active: boolean) {
-  return cn(
-    "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-    active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
+const navIcons: Record<string, NavIcon> = {
+  "/": Home,
+  "/services": LayoutGrid,
+  "/categories/design-brand": Palette,
+  "/categories/print": Printer,
+  "/categories/web-digital": MonitorSmartphone,
+  "/categories/business-systems": Workflow,
+  "/packages": Package,
+  "/industries": Building2,
+  "/portfolio": Images,
+  "/about": Users,
+  "/blog": Newspaper,
+  "/contact": Phone,
+  "/process": Route,
+  "/faq": CircleHelp,
+  "/search": Search,
+};
+
+function NavRow({
+  href,
+  label,
+  active,
+  onClose,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  onClose: () => void;
+}) {
+  const Icon = navIcons[href] ?? LayoutGrid;
+  return (
+    <li>
+      <Link
+        href={href}
+        className={cn(styles.item, active && styles.itemActive)}
+        aria-current={active ? "page" : undefined}
+        onClick={onClose}
+      >
+        <span className={styles.icon} aria-hidden="true">
+          <Icon className="size-[1.05rem]" />
+        </span>
+        <span className={styles.label}>{label}</span>
+        <ArrowLeft className={cn(styles.chevron, "size-4")} aria-hidden="true" />
+      </Link>
+    </li>
   );
 }
 
 export function MobileNavigation({ open, onClose, pathname }: MobileNavigationProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const primaryPhone = usePrimaryPhone();
 
   useEffect(() => {
     if (!open) return;
@@ -41,7 +102,7 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
       }
       if (event.key !== "Tab" || !panelRef.current) return;
       const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled])',
+        "a[href], button:not([disabled])",
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -67,12 +128,15 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
+  const mainItems = mainNav.filter((item) => item.href !== "/" && item.href !== "/services");
+  const moreItems = [aboutNav[1], aboutNav[2], { label: "جست‌وجو در سایت", href: "/search" }];
+
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div className={cn(styles.overlay, "lg:hidden")}>
       <button
         type="button"
         aria-label="بستن منو"
-        className="absolute inset-0 h-full w-full bg-foreground/40 backdrop-blur-sm"
+        className={styles.backdrop}
         onClick={onClose}
         tabIndex={-1}
       />
@@ -81,81 +145,89 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
         role="dialog"
         aria-modal="true"
         aria-label="منوی اصلی"
-        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-xl"
+        className={styles.panel}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <Link href="/" className="flex flex-col leading-tight" onClick={onClose}>
-            <BrandLogo />
+        <div className={styles.top}>
+          <Link href="/" className={styles.brand} onClick={onClose} aria-label={`${siteConfig.name}، صفحه اصلی`}>
+            <BrandLogo inverse />
           </Link>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="بستن منو"
-            className="flex size-10 items-center justify-center rounded-lg text-secondary-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className={styles.close}
           >
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label="ناوبری موبایل" className="flex-1 overflow-y-auto px-2 pb-6">
-          <ul>
-            <li>
-              <Link href="/" className={cn("mt-3", linkClasses(pathname === "/"))} onClick={onClose}>
-                خانه
-              </Link>
-            </li>
+        <nav aria-label="ناوبری موبایل" className={styles.nav}>
+          <ul className={styles.group}>
+            <NavRow href="/" label="خانه" active={pathname === "/"} onClose={onClose} />
           </ul>
 
-          <p className={groupTitleClasses}>خدمات</p>
-          <ul>
+          <p className={styles.groupTitle}>خدمات</p>
+          <ul className={styles.group}>
             {servicesNav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClasses(isActive(item.href))} onClick={onClose}>
-                  {item.label}
-                </Link>
-              </li>
+              <NavRow
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                active={isActive(item.href)}
+                onClose={onClose}
+              />
             ))}
           </ul>
 
-          <p className={groupTitleClasses}>بخش‌های اصلی</p>
-          <ul>
-            {mainNav
-              .filter((item) => item.href !== "/" && item.href !== "/services")
-              .map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className={linkClasses(isActive(item.href))} onClick={onClose}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-          </ul>
-
-          <p className={groupTitleClasses}>بیشتر بدانید</p>
-          <ul>
-            {[aboutNav[1], aboutNav[2]].map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClasses(isActive(item.href))} onClick={onClose}>
-                  {item.label}
-                </Link>
-              </li>
+          <p className={styles.groupTitle}>بخش‌های اصلی</p>
+          <ul className={styles.group}>
+            {mainItems.map((item) => (
+              <NavRow
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                active={isActive(item.href)}
+                onClose={onClose}
+              />
             ))}
-            <li>
-              <Link href="/search" className={linkClasses(isActive("/search"))} onClick={onClose}>
-                جست‌وجو در سایت
-              </Link>
-            </li>
           </ul>
 
-          <div className="mt-6 flex flex-col gap-3 px-3">
-            <ButtonLink href="/request" onClick={onClose}>
-              ثبت درخواست
-            </ButtonLink>
-            <ButtonLink href="/consultation" variant="secondary" onClick={onClose}>
-              برای نیازم راهکار می‌خواهم
+          <p className={styles.groupTitle}>بیشتر بدانید</p>
+          <ul className={styles.group}>
+            {moreItems.map((item) => (
+              <NavRow
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                active={isActive(item.href)}
+                onClose={onClose}
+              />
+            ))}
+          </ul>
+        </nav>
+
+        <div className={styles.footer}>
+          <ButtonLink href="/request" onClick={onClose} className="w-full rounded-xl">
+            ثبت درخواست
+          </ButtonLink>
+          <div className={styles.phoneRow}>
+            {primaryPhone?.href ? (
+              <a href={primaryPhone.href} className={styles.phoneLink} onClick={onClose}>
+                <Phone className="size-4" aria-hidden="true" />
+                تماس
+              </a>
+            ) : null}
+            <ButtonLink
+              href="/consultation"
+              variant="secondary"
+              onClick={onClose}
+              className={cn("w-full rounded-xl text-sm", !primaryPhone?.href && "col-span-2")}
+            >
+              راهکار می‌خواهم
             </ButtonLink>
           </div>
-        </nav>
+        </div>
       </div>
     </div>
   );

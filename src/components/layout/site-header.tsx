@@ -224,6 +224,15 @@ export function SiteHeader() {
             <a
               href={primaryPhone.href}
               aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
+              className="flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors hover:bg-primary hover:text-white sm:hidden"
+            >
+              <Phone className="size-[1.125rem]" aria-hidden="true" />
+            </a>
+          ) : null}
+          {primaryPhone?.href ? (
+            <a
+              href={primaryPhone.href}
+              aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
               className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft sm:inline-flex sm:px-3 lg:hidden xl:inline-flex"
             >
               <Phone className="size-4" aria-hidden="true" />

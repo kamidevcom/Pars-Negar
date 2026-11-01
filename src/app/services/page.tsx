@@ -92,18 +92,26 @@ async function ServicesExplorer({
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
+      <div className="overflow-hidden rounded-[1.35rem] border border-blue-100 bg-gradient-to-b from-white to-slate-50 p-4 sm:p-6">
         <h2 className="text-lg font-extrabold text-primary sm:text-xl">دنبال چه خدمتی هستید؟</h2>
-        <nav aria-label="دسترسی سریع به خدمات اصلی" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <p className="mt-1 text-sm font-medium text-secondary-foreground">از میان مسیرهای اصلی یکی را انتخاب کنید.</p>
+        <nav aria-label="دسترسی سریع به خدمات اصلی" className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3 xl:grid-cols-6">
           {quickServices.map((item) => {
             const selected = activeFocus?.id === item.id;
             return (
-              <Link key={item.id} href={selected ? "/services" : `/services?focus=${item.id}`} scroll={false} aria-current={selected ? "true" : undefined}
-                className={`flex min-h-28 flex-col items-center justify-center gap-3 rounded-xl border p-4 text-center text-blue-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "border-blue-400 bg-blue-50" : "border-transparent bg-transparent hover:bg-blue-50"}`}>
-                <span className="relative h-28 w-32 sm:h-32 sm:w-36">
-                  <Image src={item.image} alt="" fill sizes="(max-width: 639px) 128px, 144px" className="object-contain" />
+              <Link
+                key={item.id}
+                href={selected ? "/services" : `/services?focus=${item.id}`}
+                scroll={false}
+                aria-current={selected ? "true" : undefined}
+                className={`group flex min-h-[7.5rem] flex-col items-center justify-start gap-2.5 rounded-[1.05rem] border px-2 py-3 text-center transition-[background,border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-28 sm:gap-3 sm:px-3 sm:py-4 ${selected ? "border-blue-300 bg-blue-50 shadow-[0_10px_24px_-18px_rgba(30,58,138,0.55)]" : "border-slate-200/80 bg-white hover:border-blue-200 hover:bg-blue-50/70 hover:shadow-[0_12px_24px_-20px_rgba(30,58,138,0.45)]"}`}
+              >
+                <span className="relative h-14 w-full max-w-[5.5rem] sm:h-28 sm:max-w-[9rem]">
+                  <Image src={item.image} alt="" fill sizes="(max-width: 639px) 88px, 144px" className="object-contain transition-transform duration-200 group-hover:scale-[1.04]" />
                 </span>
-                <span className="text-sm font-extrabold leading-6">{item.title}</span>
+                <span className={`text-[0.78rem] font-black leading-6 text-primary sm:text-sm ${selected ? "text-primary" : ""}`}>
+                  {item.title}
+                </span>
               </Link>
             );
           })}

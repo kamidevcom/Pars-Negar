@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { ArrowLeft, Check, Gift, Palette, Phone, Smartphone, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Gift, Palette, Phone, Smartphone, Sparkles, Timer } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { formatPersianNumber } from "@/lib/format";
 import { SalonApplication } from "./salon-application";
@@ -51,32 +51,46 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
         <div className={styles.heroInner}>
           <span className={styles.badge}><Sparkles size={14} aria-hidden="true" /> طرح ویژهٔ سالن‌های زیبایی</span>
           <h1 id="salon-title">کاتالوگ دیجیتال و هویت بصری، <em>رایگان</em> برای {formatPersianNumber(CAMPAIGN_CAPACITY)} سالن زیبایی</h1>
-          <p>یک چک‌آپ ۶۰ ثانیه‌ای بزنید، ببینید ویترین سالن‌تان کجا مشتری را از دست می‌دهد و برای یکی از {formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه رایگان درخواست بدهید.</p>
-          <div className={styles.seats} role="img" aria-label={`${formatPersianNumber(CAMPAIGN_FILLED_SEATS)} جایگاه از ${formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه رایگان پر شده است`}>
-            {Array.from({ length: CAMPAIGN_CAPACITY }, (_, index) => (
-              <i
-                key={index}
-                aria-hidden="true"
-                className={index < CAMPAIGN_FILLED_SEATS ? styles.seatFilled : index === CAMPAIGN_FILLED_SEATS ? styles.seatNext : undefined}
-              >
-                {index < CAMPAIGN_FILLED_SEATS ? <Check size={15} strokeWidth={3} /> : formatPersianNumber(index + 1)}
-              </i>
-            ))}
+          <p>یک تست ۶۰ ثانیه‌ای بدهید، ببینید ویترین سالن‌تان کجا مشتری را از دست می‌دهد و برای یکی از {formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه رایگان درخواست بدهید.</p>
+          <div className={styles.capacity}>
+            <div className={styles.capacityStatus}>
+              <span><b>{formatPersianNumber(CAMPAIGN_FILLED_SEATS)}</b> از {formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه پر شد</span>
+              <strong>فقط {formatPersianNumber(CAMPAIGN_CAPACITY - CAMPAIGN_FILLED_SEATS)} جایگاه خالی</strong>
+            </div>
+            <div className={styles.capacityMeter} aria-hidden="true">
+              <span style={{ width: `${(CAMPAIGN_FILLED_SEATS / CAMPAIGN_CAPACITY) * 100}%` }} />
+            </div>
+            <div className={styles.seats} role="img" aria-label={`${formatPersianNumber(CAMPAIGN_FILLED_SEATS)} جایگاه از ${formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه رایگان پر شده و ${formatPersianNumber(CAMPAIGN_CAPACITY - CAMPAIGN_FILLED_SEATS)} جایگاه خالی مانده است`}>
+              {Array.from({ length: CAMPAIGN_CAPACITY }, (_, index) => (
+                <i
+                  key={index}
+                  aria-hidden="true"
+                  className={index < CAMPAIGN_FILLED_SEATS ? styles.seatFilled : index === CAMPAIGN_FILLED_SEATS ? styles.seatNext : styles.seatOpen}
+                  style={{ "--seat-index": index } as CSSProperties}
+                >
+                  {index < CAMPAIGN_FILLED_SEATS ? <Check size={16} strokeWidth={3.2} /> : formatPersianNumber(index + 1)}
+                </i>
+              ))}
+            </div>
           </div>
-          <a href="#salon-apply" className={styles.ctaPrimary}>شروع چک‌آپ و ثبت درخواست <ArrowLeft size={18} aria-hidden="true" /></a>
-          <a href="#salon-gifts" className={styles.heroLink}>اول ببینم چه چیزی می‌گیرم</a>
+          <a href="#salon-apply" className={styles.ctaCheckup} data-no-transition>
+            <span className={styles.ctaCheckupIcon} aria-hidden="true"><Timer size={20} /></span>
+            <span className={styles.ctaCheckupText}>شروع تست ۶۰ ثانیه‌ای<small>و رزرو جایگاه رایگان سالن</small></span>
+            <span className={styles.ctaCheckupArrow} aria-hidden="true"><ArrowLeft size={18} /></span>
+          </a>
+          <a href="#salon-gifts" className={styles.heroLink} data-no-transition><Gift size={15} aria-hidden="true" /> دو هدیهٔ رایگان این طرح را ببینید <ChevronDown size={15} aria-hidden="true" /></a>
         </div>
       </section>
 
       <section className={styles.section} aria-labelledby="salon-problems-title">
         <div className={styles.container}>
           <span className={styles.eyebrow}>آشنا نیست؟</span>
-          <h2 id="salon-problems-title">کار شما خوب است؛ اما مشتری قبل از آمدن، فقط ویترین را می‌بیند</h2>
+          <h2 id="salon-problems-title">کار شما خوب است؛ اما مشتری، فقط ویترین کارتان را می‌بیند</h2>
           <div className={styles.problemGroups}>
             <ProblemGroup icon={Smartphone} title="با کاتالوگ دیجیتال حل می‌شود" items={catalogProblems.map((problem) => problem.statement)} />
             <ProblemGroup icon={Palette} title="با هویت بصری حل می‌شود" items={identityProblems.map((problem) => problem.statement)} />
           </div>
-          <a href="#salon-apply" className={styles.inlineCta}>سالن من چند تا از این‌ها را دارد؟ <ArrowLeft size={16} aria-hidden="true" /></a>
+          <a href="#salon-apply" className={styles.inlineCta} data-no-transition>سالن من چند تا از این‌ها را دارد <ArrowLeft size={16} aria-hidden="true" /></a>
         </div>
       </section>
 
@@ -105,13 +119,18 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
           </div>
           <h3 className={styles.studioTitle}>خودتان امتحان کنید: سالن شما با لوگو، کاتالوگ و نوبت‌دهی هماهنگ</h3>
           <SalonStudio salonName={salonName} onSalonNameChange={setSalonName} />
-          <a href="#salon-apply" className={styles.ctaPrimary}>همین را برای {salonName.trim() ? `«${salonName.trim()}»` : "سالنم"} رایگان می‌خواهم <ArrowLeft size={18} aria-hidden="true" /></a>        </div>
+          <a href="#salon-apply" className={styles.ctaStudio} data-no-transition>
+            <Sparkles size={17} aria-hidden="true" />
+            <span>همین را برای {salonName.trim() ? `«${salonName.trim()}»` : "سالنم"} رایگان می‌خواهم</span>
+            <span className={styles.ctaStudioArrow} aria-hidden="true"><ArrowLeft size={16} /></span>
+          </a>
+        </div>
       </section>
 
       <section ref={applyRef} id="salon-apply" className={`${styles.section} ${styles.applySection}`} aria-labelledby="salon-apply-title">
         <div className={styles.container}>
           <span className={styles.eyebrow}>ثبت درخواست</span>
-          <h2 id="salon-apply-title">چک‌آپ کنید و جایگاه رایگان را رزرو کنید</h2>
+          <h2 id="salon-apply-title">تست بدهید و جایگاه رایگان را رزرو کنید</h2>
           <p className={styles.lead}>برای انتخاب {formatPersianNumber(CAMPAIGN_CAPACITY)} سالن باید سالن شما را بشناسیم؛ برای همین چند سؤال کوتاه می‌پرسیم.</p>
           <SalonApplication salonName={salonName} onSalonNameChange={setSalonName} />
         </div>
@@ -128,7 +147,7 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
       <section ref={finalRef} className={styles.final} aria-labelledby="salon-final-title">
         <div className={styles.container}>
           <h2 id="salon-final-title">{formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه، {formatPersianNumber(CAMPAIGN_CAPACITY)} سالن. یکی‌اش می‌تواند مال شما باشد.</h2>
-          <a href="#salon-apply" className={styles.ctaPrimary}>ثبت درخواست طرح رایگان <ArrowLeft size={18} aria-hidden="true" /></a>
+          <a href="#salon-apply" className={styles.ctaPrimary} data-no-transition>ثبت درخواست طرح رایگان <ArrowLeft size={18} aria-hidden="true" /></a>
           {phone ? (
             <a href={phone.href} className={styles.ctaGhost}><Phone size={18} aria-hidden="true" /> سؤال دارید؟ تماس با <bdi dir="ltr">{phone.value}</bdi></a>
           ) : null}
@@ -138,7 +157,7 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
 
       <div className={`${styles.sticky} ${stickyVisible ? styles.stickyOn : ""}`} aria-hidden={!stickyVisible}>
         <span><strong>طرح رایگان {formatPersianNumber(CAMPAIGN_CAPACITY)} سالن</strong><small>کاتالوگ + هویت بصری</small></span>
-        <a href="#salon-apply" className={styles.ctaPrimary} tabIndex={stickyVisible ? 0 : -1}>رزرو جایگاه</a>
+        <a href="#salon-apply" className={styles.ctaPrimary} data-no-transition tabIndex={stickyVisible ? 0 : -1}>رزرو جایگاه</a>
       </div>
     </div>
   );

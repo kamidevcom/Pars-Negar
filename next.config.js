@@ -1,7 +1,7 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Set by us so Liara's Next builder does not rewrite this file.
+  output: "standalone",
   cacheComponents: true,
   images: { qualities: [75, 90] },
   partialPrefetching: true,
@@ -30,4 +30,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+module.exports = nextConfig;

@@ -11,6 +11,7 @@ import {
 } from "@/components/forms/fields";
 import { FormSuccessPanel } from "@/components/forms/form-success-panel";
 import { Button } from "@/components/ui/button";
+import { useNotify, withRequestNotify } from "@/components/ui/notify";
 import { preferredContactLabels } from "@/data/site-config";
 import { submitConsultationRequest } from "@/lib/submission";
 import type {
@@ -52,6 +53,7 @@ const emptyState: ContactFormState = {
 };
 
 export function ContactForm({ categories }: ContactFormProps) {
+  const notify = useNotify();
   const [form, setForm] = useState<ContactFormState>(emptyState);
   const [errors, setErrors] = useState<FieldErrors<ConsultationFieldName>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -92,7 +94,11 @@ export function ContactForm({ categories }: ContactFormProps) {
     }
 
     setStatus("submitting");
-    const submission = await submitConsultationRequest(payload);
+    const submission = await withRequestNotify(notify, () => submitConsultationRequest(payload), {
+      busy: "در حال ارسال پیام…",
+      successTitle: "پیام شما ثبت شد",
+      errorTitle: "ارسال پیام ممکن نشد",
+    });
     if (!submission.ok) {
       setSubmissionError(submission.message);
       setStatus("idle");

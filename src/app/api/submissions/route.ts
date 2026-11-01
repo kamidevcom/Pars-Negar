@@ -69,21 +69,43 @@ export async function POST(request: NextRequest) {
     const submission = await parseSubmission(body);
     const forwardedIps = request.headers.get("x-forwarded-for");
     const ip = request.headers.get("x-real-ip") || forwardedIps?.split(",").at(-1)?.trim() || null;
-    const saved = await saveSubmission(submission, getClientIpHash(ip));
+    let ipHash: string;
+    try {
+      ipHash = getClientIpHash(ip);
+    } catch {
+      console.error("[api/submissions] SUBMISSION_HASH_SECRET is missing or invalid.");
+      return reply({
+        ok: false,
+        message: process.env.NODE_ENV === "development"
+          ? "SUBMISSION_HASH_SECRET در محیط توسعه تنظیم نشده است."
+          : "ثبت درخواست موقتاً ممکن نیست. لطفاً کمی بعد دوباره تلاش کنید.",
+      }, 503);
+    }
+
+    const saved = await saveSubmission(submission, ipHash);
     if (!saved.ok) {
       return reply({ ok: false, message: "تعداد درخواست‌ها زیاد است. چند دقیقه دیگر دوباره تلاش کنید." }, 429);
     }
 
-    after(async () => {
-      const notification = await sendSubmissionTelegramNotification(
-        submission,
-        saved.referenceId,
-        saved.submittedAt,
-      );
-      if (notification === "failed") {
-        console.error("[api/submissions] Telegram notification delivery failed.");
-      }
-    });
+    try {
+      after(async () => {
+        try {
+          const notification = await sendSubmissionTelegramNotification(
+            submission,
+            saved.referenceId,
+            saved.submittedAt,
+          );
+          if (notification === "failed") {
+            console.error("[api/submissions] Telegram notification delivery failed.");
+          }
+        } catch (error) {
+          console.error("[api/submissions] Telegram notification threw unexpectedly.", error);
+        }
+      });
+    } catch (error) {
+      // Notification scheduling must never fail the successful save response.
+      console.error("[api/submissions] after() scheduling failed; submission was still saved.", error);
+    }
 
     return reply({
       ...saved,
@@ -93,7 +115,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof SubmissionInputError) {
       return reply({ ok: false, message: error.message }, error.status);
     }
-    console.error("[api/submissions] Database or server error while saving a form submission.");
+    console.error("[api/submissions] Database or server error while saving a form submission.", error);
     return reply({ ok: false, message: "ثبت درخواست موقتاً ممکن نیست. لطفاً کمی بعد دوباره تلاش کنید." }, 503);
   }
 }

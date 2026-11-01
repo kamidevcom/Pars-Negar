@@ -20,6 +20,7 @@ import {
 } from "@/components/forms/fields";
 import { FormSuccessPanel } from "@/components/forms/form-success-panel";
 import { Button } from "@/components/ui/button";
+import { useNotify, withRequestNotify } from "@/components/ui/notify";
 import {
   budgetRanges,
   preferredContactLabels,
@@ -103,6 +104,7 @@ export function InquiryForm({
   initialCartPackages = [],
   initialPackage,
 }: InquiryFormProps) {
+  const notify = useNotify();
   const packageServiceSlugs = new Set(initialCartPackages.flatMap((pkg) => pkg.includes.flatMap((item) => item.serviceSlug ? [item.serviceSlug] : [])));
   const standaloneServiceSlugs = initialSelectedServiceSlugs.filter((slug) => !packageServiceSlugs.has(slug));
   const initialService = initialServiceSlug
@@ -283,7 +285,11 @@ export function InquiryForm({
     }
 
     setStatus("submitting");
-    const submission = await submitProjectInquiry(payload);
+    const submission = await withRequestNotify(notify, () => submitProjectInquiry(payload), {
+      busy: "در حال ثبت درخواست پروژه…",
+      successTitle: "درخواست شما ثبت شد",
+      errorTitle: "ثبت درخواست ممکن نشد",
+    });
     if (!submission.ok) {
       setSubmissionError(submission.message);
       setStatus("idle");

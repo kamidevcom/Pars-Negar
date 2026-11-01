@@ -10,6 +10,7 @@ import {
 } from "@/components/forms/fields";
 import { FormSuccessPanel } from "@/components/forms/form-success-panel";
 import { Button } from "@/components/ui/button";
+import { useNotify, withRequestNotify } from "@/components/ui/notify";
 import { preferredContactLabels } from "@/data/site-config";
 import { submitConsultationRequest } from "@/lib/submission";
 import type {
@@ -50,6 +51,7 @@ const emptyState: ConsultationFormState = {
 };
 
 export function ConsultationForm({ businessTypes }: ConsultationFormProps) {
+  const notify = useNotify();
   const [form, setForm] = useState<ConsultationFormState>(emptyState);
   const [errors, setErrors] = useState<FieldErrors<ConsultationFieldName>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -87,7 +89,11 @@ export function ConsultationForm({ businessTypes }: ConsultationFormProps) {
     }
 
     setStatus("submitting");
-    const submission = await submitConsultationRequest(payload);
+    const submission = await withRequestNotify(notify, () => submitConsultationRequest(payload), {
+      busy: "در حال ارسال درخواست مشاوره…",
+      successTitle: "درخواست مشاوره ثبت شد",
+      errorTitle: "ثبت مشاوره ممکن نشد",
+    });
     if (!submission.ok) {
       setSubmissionError(submission.message);
       setStatus("idle");

@@ -1,22 +1,25 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Palette, Smartphone, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Palette, Smartphone, Sparkles, Timer, X } from "lucide-react";
 import { formatPersianNumber } from "@/lib/format";
 import { getDiagnosisConfig, toggleAsset } from "@/lib/request-diagnosis";
+import { useNotify, withRequestNotify } from "@/components/ui/notify";
 import { submitProjectInquiry } from "@/lib/submission";
 import { normalizePhoneInput } from "@/lib/validation";
 import type { SubmissionResult } from "@/lib/types";
 import { CAMPAIGN_CAPACITY, CAMPAIGN_TITLE, SALON_INDUSTRY, giftLabels, salonProblems, salonServiceTypes } from "./salon-content";
 import styles from "./salon.module.css";
 
-type Phase = "intro" | "checkup" | "result" | "stage" | "services" | "assets" | "contact" | "done";
+type Phase = "intro" | "checkup" | "stage" | "services" | "assets" | "contact" | "done";
 
 const config = getDiagnosisConfig(SALON_INDUSTRY);
-const wizardPhases: Phase[] = ["stage", "services", "assets", "contact"];
-const totalSteps = salonProblems.length + wizardPhases.length;
+/** Questions after the ۸-item checkup; contact is step ۱۲. Score is shown after submit. */
+const profilePhases: Phase[] = ["stage", "services", "assets", "contact"];
+const totalSteps = salonProblems.length + profilePhases.length;
 
 export function SalonApplication({ salonName, onSalonNameChange }: { salonName: string; onSalonNameChange: (value: string) => void }) {
+  const notify = useNotify();
   const [phase, setPhase] = useState<Phase>("intro");
   const [problemIndex, setProblemIndex] = useState(0);
   const [problemAnswers, setProblemAnswers] = useState<Record<string, boolean>>({});
@@ -33,7 +36,10 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
   const yesProblems = salonProblems.filter((problem) => problemAnswers[problem.id]);
   const score = Math.round(((salonProblems.length - yesProblems.length) / salonProblems.length) * 100);
   const giftHits = (gift: "catalog" | "identity") => yesProblems.filter((problem) => problem.gift === gift).length;
-  const stepNumber = phase === "checkup" ? problemIndex + 1 : phase === "result" ? salonProblems.length : salonProblems.length + wizardPhases.indexOf(phase) + 1;
+  const stepNumber =
+    phase === "checkup"
+      ? problemIndex + 1
+      : salonProblems.length + Math.max(profilePhases.indexOf(phase), 0) + 1;
   const showProgress = phase !== "intro" && phase !== "done";
 
   function go(next: Phase) {
@@ -46,7 +52,7 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
     const problem = salonProblems[problemIndex];
     setProblemAnswers((current) => ({ ...current, [problem.id]: value }));
     if (problemIndex < salonProblems.length - 1) setProblemIndex(problemIndex + 1);
-    else go("result");
+    else go("stage");
   }
 
   function back() {
@@ -55,21 +61,22 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
       else go("intro");
       return;
     }
-    if (phase === "result") {
+    if (phase === "stage") {
       setProblemIndex(salonProblems.length - 1);
       go("checkup");
       return;
     }
-    const index = wizardPhases.indexOf(phase);
-    go(index > 0 ? wizardPhases[index - 1] : "result");
+    const index = profilePhases.indexOf(phase);
+    if (index > 0) go(profilePhases[index - 1]);
   }
 
   function next() {
-    const index = wizardPhases.indexOf(phase);
+    const index = profilePhases.indexOf(phase);
     if (phase === "stage" && !stage) return setErrors({ step: "یکی از گزینه‌ها را انتخاب کنید." });
     if (phase === "services" && !serviceTypes.length) return setErrors({ step: "دست‌کم یک خدمت را انتخاب کنید." });
     if (phase === "assets" && !assets.length) return setErrors({ step: "یکی از گزینه‌ها را انتخاب کنید؛ اگر هیچ‌کدام را ندارید، «هیچ‌کدام» را بزنید." });
-    go(wizardPhases[index + 1]);
+    if (index < 0 || index >= profilePhases.length - 1) return;
+    go(profilePhases[index + 1]);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -90,23 +97,32 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
     busy.current = true;
     setPending(true);
     try {
-      const response = await submitProjectInquiry({
-        name: contact.name.trim(),
-        contactValue: mobile,
-        preferredContact: "phone",
-        businessName: salonName.trim(),
-        businessType: "سالن‌های زیبایی",
-        consent: false,
-        diagnosis: [
-          `طرح: ${CAMPAIGN_TITLE}`,
-          `نوع: ${label([stage], config.stages)}`,
-          `خدمات سالن: ${serviceTypes.join("، ")}`,
-          `دارایی‌های فعلی: ${label(assets, config.assets)}`,
-          `چک‌آپ (نمره ${score} از ۱۰۰): ${yesProblems.map((problem) => problem.statement).join(" | ") || "مشکلی انتخاب نشد"}`,
-          `شهر: ${city || "اعلام نشده"}${instagram ? ` | اینستاگرام: @${instagram}` : ""}`,
-        ],
-        needDescription: `درخواست شرکت در ${CAMPAIGN_TITLE} از صفحهٔ سالن‌های زیبایی.`,
-      });
+      const response = await withRequestNotify(
+        notify,
+        () =>
+          submitProjectInquiry({
+            name: contact.name.trim(),
+            contactValue: mobile,
+            preferredContact: "phone",
+            businessName: salonName.trim(),
+            businessType: "سالن‌های زیبایی",
+            consent: false,
+            diagnosis: [
+              `طرح: ${CAMPAIGN_TITLE}`,
+              `نوع: ${label([stage], config.stages)}`,
+              `خدمات سالن: ${serviceTypes.join("، ")}`,
+              `دارایی‌های فعلی: ${label(assets, config.assets)}`,
+              `تست ویترین (نمره ${score} از ۱۰۰): ${yesProblems.map((problem) => problem.statement).join(" | ") || "مشکلی انتخاب نشد"}`,
+              `شهر: ${city || "اعلام نشده"}${instagram ? ` | اینستاگرام: @${instagram}` : ""}`,
+            ],
+            needDescription: `درخواست شرکت در ${CAMPAIGN_TITLE} از صفحهٔ سالن‌های زیبایی.`,
+          }),
+        {
+          busy: "در حال ثبت درخواست طرح رایگان…",
+          successTitle: "درخواست طرح رایگان ثبت شد",
+          errorTitle: "ثبت درخواست ممکن نشد",
+        },
+      );
       setResult(response);
       if (response.ok) go("done");
     } finally {
@@ -133,9 +149,13 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
         {phase === "intro" ? (
           <div className={styles.appIntro}>
             <span className={styles.appIcon}><Sparkles size={26} aria-hidden="true" /></span>
-            <h3>چک‌آپ ۶۰ ثانیه‌ای ویترین سالن</h3>
-            <p>{formatPersianNumber(salonProblems.length)} جملهٔ کوتاه دربارهٔ سالن‌تان؛ فقط بگویید «آره» یا «نه». آخرش نمرهٔ ویترین سالن‌تان را می‌بینید و برای یکی از {formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه طرح رایگان ثبت‌نام می‌کنید.</p>
-            <button type="button" className={styles.ctaPrimary} onClick={() => go("checkup")}>شروع چک‌آپ <ArrowLeft size={18} aria-hidden="true" /></button>
+            <h3>تست ۶۰ ثانیه‌ای ویترین سالن</h3>
+            <p>{formatPersianNumber(totalSteps)} مرحلهٔ کوتاه؛ بعد از ثبت درخواست، نمرهٔ ویترین و بسته‌های پیشنهادی را می‌بینید و برای یکی از {formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه طرح رایگان در صف بررسی قرار می‌گیرید.</p>
+            <button type="button" className={styles.ctaStart} onClick={() => go("checkup")}>
+              <span className={styles.ctaStartIcon} aria-hidden="true"><Timer size={22} /></span>
+              <span className={styles.ctaStartText}>شروع تست<small>{formatPersianNumber(totalSteps)} مرحله · کمتر از دو دقیقه</small></span>
+              <span className={styles.ctaStartArrow} aria-hidden="true"><ArrowLeft size={19} /></span>
+            </button>
             <small>بدون نیاز به ثبت‌نام قبلی</small>
           </div>
         ) : null}
@@ -148,33 +168,6 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
               <button type="button" className={styles.answerNo} onClick={() => answerProblem(false)}><X size={20} aria-hidden="true" /> نه</button>
               <button type="button" className={styles.answerYes} onClick={() => answerProblem(true)}><Check size={20} aria-hidden="true" /> آره، دقیقاً</button>
             </div>
-          </div>
-        ) : null}
-
-        {phase === "result" ? (
-          <div className={styles.result}>
-            <div className={styles.scoreRing} style={{ "--score": `${score * 3.6}deg` } as React.CSSProperties}>
-              <span><strong>{formatPersianNumber(score)}</strong><small>از ۱۰۰</small></span>
-            </div>
-            <h3>نمرهٔ ویترین سالن شما</h3>
-            <p>{score >= 75 ? "ویترین سالن شما خوب است؛ با کاتالوگ و هویت هماهنگ، یک قدم حرفه‌ای‌تر می‌شود." : score >= 40 ? "سالن شما چند نقطهٔ ضعف جدی در دیده‌شدن دارد که مشتری را مردد می‌کند." : "کار شما احتمالاً خیلی بهتر از چیزی است که مشتری در نگاه اول می‌بیند."}</p>
-            {yesProblems.length ? (
-              <ul className={styles.resultList}>
-                {yesProblems.map((item) => (
-                  <li key={item.id}>
-                    <strong>{item.statement}</strong>
-                    <span>{item.insight}</span>
-                    <em>{item.gift === "catalog" ? <Smartphone size={13} aria-hidden="true" /> : <Palette size={13} aria-hidden="true" />} راه‌حل: {giftLabels[item.gift]}</em>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className={styles.giftHits}>
-              <span><Smartphone size={16} aria-hidden="true" /> کاتالوگ دیجیتال: {formatPersianNumber(giftHits("catalog"))} مشکل</span>
-              <span><Palette size={16} aria-hidden="true" /> هویت بصری: {formatPersianNumber(giftHits("identity"))} مشکل</span>
-            </div>
-            <button type="button" className={styles.ctaPrimary} onClick={() => go("stage")}>رزرو جایگاه رایگان برای سالن من <ArrowLeft size={18} aria-hidden="true" /></button>
-            <small>فقط ۳ سؤال دیگر و اطلاعات تماس</small>
           </div>
         ) : null}
 
@@ -219,7 +212,7 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
 
         {phase === "contact" ? (
           <form onSubmit={submit} noValidate className={styles.contactForm}>
-            <h3>آخرین قدم: جایگاه را به نام سالن‌تان ثبت کنید</h3>
+            <h3>مرحلهٔ {formatPersianNumber(totalSteps)}: جایگاه را به نام سالن‌تان ثبت کنید</h3>
             <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className={styles.honeypot} />
             {result && !result.ok ? <p role="alert" className={styles.formError}>{result.message}</p> : null}
             <div className={styles.fieldPair}>
@@ -241,20 +234,46 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
                 <input id="campaign-instagram" dir="ltr" placeholder="@salon" maxLength={60} value={contact.instagram} onChange={(event) => setContact({ ...contact, instagram: event.target.value })} />
               </Field>
             </div>
-            <p className={styles.formHint}>آدرس پیج به ما کمک می‌کند درخواست شما را دقیق‌تر بررسی کنیم.</p>
+            <p className={styles.formHint}>بعد از ثبت، نمرهٔ ویترین و بسته‌های پیشنهادی را می‌بینید.</p>
             <button type="submit" className={styles.ctaPrimary} disabled={pending}>
-              {pending ? <><Loader2 size={18} className={styles.spin} aria-hidden="true" /> در حال ثبت…</> : <>ثبت درخواست طرح رایگان <ArrowLeft size={18} aria-hidden="true" /></>}
+              {pending ? <><Loader2 size={18} className={styles.spin} aria-hidden="true" /> در حال ثبت…</> : <>ثبت درخواست و مشاهده نتیجه <ArrowLeft size={18} aria-hidden="true" /></>}
             </button>
           </form>
         ) : null}
 
         {phase === "done" && result?.ok ? (
-          <div className={styles.done} role="status">
+          <div className={`${styles.result} ${styles.done}`} role="status">
             <CheckCircle2 size={48} aria-hidden="true" />
             <h3>درخواست «{salonName.trim()}» ثبت شد</h3>
             <p>درخواست‌ها را بررسی می‌کنیم و با سالن‌های منتخب تماس می‌گیریم. کد پیگیری شما:</p>
             <bdi className={styles.refCode}>{result.referenceId}</bdi>
-            <small>اگر سؤالی داشتید، همین کد را هنگام تماس بگویید.</small>
+
+            <div className={styles.scoreRing} style={{ "--score": `${score * 3.6}deg` } as React.CSSProperties}>
+              <span><strong>{formatPersianNumber(score)}</strong><small>از ۱۰۰</small></span>
+            </div>
+            <h3>نمرهٔ ویترین سالن شما</h3>
+            <p>{score >= 75 ? "ویترین سالن شما خوب است؛ با کاتالوگ و هویت هماهنگ، یک قدم حرفه‌ای‌تر می‌شود." : score >= 40 ? "سالن شما چند نقطهٔ ضعف جدی در دیده‌شدن دارد که مشتری را مردد می‌کند." : "کار شما احتمالاً خیلی بهتر از چیزی است که مشتری در نگاه اول می‌بیند."}</p>
+
+            <div className={styles.giftHits}>
+              <span><Smartphone size={16} aria-hidden="true" /> کاتالوگ دیجیتال: {formatPersianNumber(giftHits("catalog"))} مشکل</span>
+              <span><Palette size={16} aria-hidden="true" /> هویت بصری: {formatPersianNumber(giftHits("identity"))} مشکل</span>
+            </div>
+
+            {yesProblems.length ? (
+              <ul className={styles.resultList}>
+                {yesProblems.map((item) => (
+                  <li key={item.id}>
+                    <strong>{item.statement}</strong>
+                    <span>{item.insight}</span>
+                    <em>{item.gift === "catalog" ? <Smartphone size={13} aria-hidden="true" /> : <Palette size={13} aria-hidden="true" />} راه‌حل: {giftLabels[item.gift]}</em>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.formHint}>در تست فعلی مشکل خاصی ثبت نشد؛ همین طرح رایگان می‌تواند ویترین‌تان را یکدست‌تر کند.</p>
+            )}
+
+            <small>اگر سؤالی داشتید، کد پیگیری را هنگام تماس بگویید.</small>
           </div>
         ) : null}
       </div>

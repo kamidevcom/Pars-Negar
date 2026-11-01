@@ -9,6 +9,8 @@ import { getMetadataBase } from "@/lib/metadata";
 import { GlobalRequestModal } from "@/components/forms/global-request-modal";
 import { SiteContactProvider } from "@/components/layout/site-contact-context";
 import { JsonLd } from "@/components/seo/json-ld";
+import { NotifyProvider } from "@/components/ui/notify";
+import { PageTransition } from "@/components/ui/page-transition";
 import { getContactConfiguration } from "@/lib/data";
 import { getSiteStructuredData } from "@/lib/structured-data";
 import { ServiceOrderCart } from "@/components/services/service-order-cart";
@@ -79,12 +81,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           پرش به محتوای اصلی
         </a>
         <SiteContactProvider contact={contact}>
-          <SiteHeader />
-          <ServiceOrderCart><main id="main-content" className="flex-1">
-            {children}
-          </main></ServiceOrderCart>
-          <GlobalRequestModal />
-          <SiteFooter />
+          <NotifyProvider>
+            <PageTransition />
+            <SiteHeader />
+            <ServiceOrderCart><main id="main-content" className="flex-1">
+              {children}
+            </main></ServiceOrderCart>
+            <GlobalRequestModal />
+            <SiteFooter />
+          </NotifyProvider>
         </SiteContactProvider>
       </body>
     </html>

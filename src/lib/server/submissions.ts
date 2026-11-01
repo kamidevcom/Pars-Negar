@@ -142,7 +142,7 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     "بسته خدمت",
   );
   const requestedDiagnosis = input.diagnosis === undefined ? [] : input.diagnosis;
-  if (!Array.isArray(requestedDiagnosis) || requestedDiagnosis.length > 6 || requestedDiagnosis.some((line) => typeof line !== "string")) {
+  if (!Array.isArray(requestedDiagnosis) || requestedDiagnosis.length > 12 || requestedDiagnosis.some((line) => typeof line !== "string")) {
     throw new SubmissionInputError("پاسخ‌های نیازسنجی معتبر نیست.");
   }
   const diagnosis = requestedDiagnosis
