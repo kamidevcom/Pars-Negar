@@ -45,12 +45,9 @@ async function readLimitedBody(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
-  // Behind Liara, request.url is an internal origin; compare Origin to Host / X-Forwarded-Host.
-  const origin = request.headers.get("origin");
-  if (origin && !isSameOriginRequest(request)) {
-    return reply({ ok: false, message: "مبدأ درخواست معتبر نیست." }, 403);
-  }
-  if (request.headers.get("sec-fetch-site") === "cross-site") {
+  // Behind Liara, request.url may be an internal origin while the browser
+  // Origin is the public domain — compare Host / X-Forwarded-Host instead.
+  if (!isSameOriginRequest(request) || request.headers.get("sec-fetch-site") === "cross-site") {
     return reply({ ok: false, message: "مبدأ درخواست معتبر نیست." }, 403);
   }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
