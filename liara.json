@@ -7,6 +7,6 @@
   },
   "next": {
     "nodeVersion": "22",
-    "mirror": false
+    "mirror": true
   }
 }

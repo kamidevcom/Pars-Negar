@@ -1,7 +1,15 @@
-import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
+
+// Local-only: keep out of package.json so Liara deploys skip this native dep.
+let createCanvas, loadImage, GlobalFonts;
+try {
+  ({ createCanvas, loadImage, GlobalFonts } = await import("@napi-rs/canvas"));
+} catch {
+  console.error("Install locally first: npm i -D @napi-rs/canvas");
+  process.exit(1);
+}
 
 const root = process.cwd();
 const outDir = path.join(root, "public/images/og");

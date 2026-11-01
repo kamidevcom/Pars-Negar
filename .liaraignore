@@ -1,0 +1,17 @@
+# Not needed at runtime — shrink Liara upload payload
+node_modules/
+.next/
+.git/
+.cursor/
+.env*
+!.env.example
+design/
+docs/
+db/
+outputs/
+scripts/
+AGENTS.md
+*.md
+!README.md
+tsconfig.tsbuildinfo
+eslint.config.mjs
