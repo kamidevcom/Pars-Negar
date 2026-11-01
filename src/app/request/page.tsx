@@ -58,8 +58,8 @@ export default function RequestPage(props: PageProps<"/request">) {
           <div>
             <SectionHeading
               eyebrow="فرم ثبت درخواست"
-              title="نیاز خود را در چند خط توضیح دهید"
-              description="فقط فیلدهای ضروری را همین‌جا ببینید. خدمت یا بسته‌ای که انتخاب کرده‌اید مشخص است؛ اطلاعات تکمیلی را هم هر وقت خواستید باز کنید."
+              title="در سه قدم کوتاه، نیازتان را بگویید"
+              description="با چند کلیک بگویید کجای کار هستید؛ خدمات مناسب را پیشنهاد می‌دهیم و شما فقط موارد لازم را نگه می‌دارید. نوشتن توضیح اختیاری است."
             />
             <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card sm:p-8">
               <Suspense fallback={<DetailSkeleton />}>
@@ -183,12 +183,24 @@ async function RequestFormLoader({
     ...industries.map((industry) => industry.title),
     "سایر",
   ];
+  const industryOptions = industries.map(({ slug, title }) => ({ slug, title }));
+  const industrySlug = readStringParam(params.industry);
+  const initialIndustry = industryOptions.find((industry) => industry.slug === industrySlug);
+  const diagnosisParams: Record<string, string | undefined> = {
+    stage: readStringParam(params.stage),
+    goals: readStringParam(params.goals),
+    assets: readStringParam(params.assets),
+    picked: readStringParam(params.picked),
+  };
 
   return (
     <InquiryForm
       categories={categories}
       services={services}
       businessTypes={businessTypes}
+      industryOptions={industryOptions}
+      initialBusinessType={initialIndustry?.title}
+      initialDiagnosisParams={diagnosisParams}
       initialServiceSlug={initialService}
       initialSelectedServiceSlugs={allSelectedServiceSlugs}
       initialCartPackages={cartPackages.map(({ slug, title, includes }) => ({ slug, title, includes }))}

@@ -53,6 +53,7 @@ export interface Service {
   pricingNote: string;
   relatedServiceSlugs: string[];
   featured?: boolean;
+  updatedAt?: string;
 }
 
 export interface ProcessStep {
@@ -83,6 +84,7 @@ export interface Package {
   pricingNote: string;
   relatedPackageSlugs: string[];
   featured?: boolean;
+  updatedAt?: string;
 }
 
 export interface Industry {
@@ -195,6 +197,7 @@ export interface ProjectInquiry {
   selectedPackageSlugs?: string[];
   selectedPackages?: { slug: string; title: string }[];
   packageSlug?: string;
+  diagnosis?: string[];
   needDescription: string;
   budgetRange?: string;
   timeline?: string;

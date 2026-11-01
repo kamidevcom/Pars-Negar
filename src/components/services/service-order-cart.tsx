@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShoppingBag, X, Plus, Check, Trash2, ChevronDown, ChevronUp, Sparkles, Package as PackageIcon } from "lucide-react";
 import type { Service, Package } from "@/lib/types";
 import { formatPersianNumber } from "@/lib/format";
@@ -12,15 +13,32 @@ type PackageItem = Pick<Package, "id" | "slug" | "title" | "includes">;
 type CartItem = (ServiceItem & { kind: "service" }) | (PackageItem & { kind: "package" });
 type CartContextValue = { items: CartItem[]; add: (item: ServiceItem) => void; addPackage: (item: PackageItem) => void; remove: (kind: CartItem["kind"], slug: string) => void };
 const CartContext = createContext<CartContextValue | null>(null);
+export function useServiceCart() {
+  return useContext(CartContext);
+}
+
 export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [items, setItems] = useState<CartItem[]>([]);
   const [collapsed, setCollapsed] = useState(false);
+  const [closing, setClosing] = useState(false);
   const value = useMemo<CartContextValue>(() => ({
     items,
-    add: (item) => setItems((current) => current.some((entry) => entry.kind === "service" && entry.slug === item.slug) ? current : [...current, { ...item, kind: "service" }]),
-    addPackage: (item) => setItems((current) => current.some((entry) => entry.kind === "package" && entry.slug === item.slug) ? current : [...current, { ...item, kind: "package" }]),
+    add: (item) => { setClosing(false); setItems((current) => current.some((entry) => entry.kind === "service" && entry.slug === item.slug) ? current : [...current, { ...item, kind: "service" }]); },
+    addPackage: (item) => { setClosing(false); setItems((current) => current.some((entry) => entry.kind === "package" && entry.slug === item.slug) ? current : [...current, { ...item, kind: "package" }]); },
     remove: (kind, slug) => setItems((current) => current.filter((entry) => !(entry.kind === kind && entry.slug === slug))),
   }), [items]);
+  const clearCart = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setItems([]);
+      return;
+    }
+    setClosing(true);
+  };
+  const removeItem = (kind: CartItem["kind"], slug: string) => {
+    if (items.length === 1) clearCart();
+    else value.remove(kind, slug);
+  };
   const services = items.filter((item) => item.kind === "service");
   const packages = items.filter((item) => item.kind === "package");
   const printItemCount = services.filter((item) => item.categorySlug === "print").length;
@@ -36,12 +54,25 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
   }, 0);
   const allServiceSlugs = [...new Set(items.flatMap((item) => item.kind === "service" ? [item.slug] : item.includes.flatMap((entry) => entry.serviceSlug ? [entry.serviceSlug] : [])))];
   const requestParams = new URLSearchParams();
+  const industry = pathname.match(/^\/industries\/([^/]+)/)?.[1];
+  if (industry) requestParams.set("industry", industry);
   if (allServiceSlugs.length) requestParams.set("services", allServiceSlugs.join(","));
   if (packages.length) requestParams.set("packages", packages.map((item) => item.slug).join(","));
 
   return <CartContext.Provider value={value}>
     {children}
-    {items.length > 0 && <aside className={styles.panel} aria-label="سبد خدمات انتخاب‌شده" aria-live="polite">
+    {items.length > 0 && <aside
+      className={`${styles.panel} ${closing ? styles.panelClosing : ""}`}
+      aria-label="سبد خدمات انتخاب‌شده"
+      aria-live="polite"
+      onAnimationEnd={(event) => {
+        if (closing && event.target === event.currentTarget) {
+          setItems([]);
+          setClosing(false);
+          setCollapsed(false);
+        }
+      }}
+    >
       <div className={styles.heading}><span className={styles.icon}><ShoppingBag size={18}/></span><div><strong>سبد خدمات</strong><small>{formatPersianNumber(services.length)} خدمت و {formatPersianNumber(packages.length)} بسته انتخاب‌شده</small></div><button type="button" className={styles.toggle} onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "باز کردن سبد خرید" : "بستن سبد خرید"} aria-expanded={!collapsed}>{collapsed ? <ChevronDown size={19}/> : <ChevronUp size={19}/>}</button></div>
       {!collapsed && <div className={styles.body}>
         {items.length > 0 ? <>
@@ -63,13 +94,13 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
                 </> : `${formatPersianNumber(item.priceAmount)} تومان`}
               </> : "استعلام قیمت"}</small>}
             </div>
-            <button type="button" onClick={() => value.remove(item.kind, item.slug)} aria-label={`حذف ${item.kind === "package" ? "بستهٔ " : ""}${item.title}`} className={styles.remove}><X size={16}/></button>
+            <button type="button" onClick={() => removeItem(item.kind, item.slug)} aria-label={`حذف ${item.kind === "package" ? "بستهٔ " : ""}${item.title}`} className={styles.remove}><X size={16}/></button>
           </li>;
         })}</ul>
         <div className={styles.total}><span>جمع قیمت‌ها پس از تخفیف</span><strong key={payableTotal}>{formatPersianNumber(payableTotal)} تومان</strong></div>
         {(packages.length > 0 || services.some((item) => !item.priceAmount || item.priceType === "quote")) && <p className={styles.note}>هزینه بسته‌ها و خدمات استعلامی در جمع بالا نیست و پس از بررسی اعلام می‌شود.</p>}
         <Link href={`/request?${requestParams}`} className={styles.continue}>ادامه ثبت درخواست</Link>
-        <button type="button" className={styles.clear} onClick={() => setItems([])}><Trash2 size={14}/> خالی کردن سبد</button>
+        <button type="button" className={styles.clear} onClick={clearCart} disabled={closing}><Trash2 size={14}/> خالی کردن سبد</button>
         </> : <p className={styles.empty}>سبد شما خالی است. خدمت یا بستهٔ موردنظر را به سبد اضافه کنید.</p>}
       </div>}
     </aside>}

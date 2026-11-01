@@ -7,7 +7,9 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/site-config";
 import { getMetadataBase } from "@/lib/metadata";
 import { GlobalRequestModal } from "@/components/forms/global-request-modal";
+import { SiteContactProvider } from "@/components/layout/site-contact-context";
 import { JsonLd } from "@/components/seo/json-ld";
+import { getContactConfiguration } from "@/lib/data";
 import { getSiteStructuredData } from "@/lib/structured-data";
 import { ServiceOrderCart } from "@/components/services/service-order-cart";
 
@@ -36,9 +38,9 @@ export const metadata: Metadata = {
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
     images: [{
-      url: "/images/covers/services-header-hq.webp",
-      width: 2172,
-      height: 724,
+      url: "/images/og/default.jpg",
+      width: 1200,
+      height: 630,
       alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
     }],
   },
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
-    images: ["/images/covers/services-header-hq.webp"],
+    images: ["/images/og/default.jpg"],
   },
   formatDetection: {
     telephone: false,
@@ -59,7 +61,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const contact = await getContactConfiguration();
+
   return (
     <html
       lang="fa"
@@ -67,19 +71,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <JsonLd data={getSiteStructuredData()} />
+        <JsonLd data={getSiteStructuredData(contact)} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:right-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
         >
           پرش به محتوای اصلی
         </a>
-        <SiteHeader />
-        <ServiceOrderCart><main id="main-content" className="flex-1">
-          {children}
-        </main></ServiceOrderCart>
-        <GlobalRequestModal />
-        <SiteFooter />
+        <SiteContactProvider contact={contact}>
+          <SiteHeader />
+          <ServiceOrderCart><main id="main-content" className="flex-1">
+            {children}
+          </main></ServiceOrderCart>
+          <GlobalRequestModal />
+          <SiteFooter />
+        </SiteContactProvider>
       </body>
     </html>
   );

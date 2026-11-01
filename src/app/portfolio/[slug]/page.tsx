@@ -12,7 +12,6 @@ import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
 import { CheckList } from "@/components/ui/check-list";
 import { Container } from "@/components/ui/container";
-import { PlaceholderVisual } from "@/components/ui/placeholder-visual";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
   getCategoryBySlug,
@@ -104,9 +103,6 @@ async function PortfolioDetail({
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{project.projectType}</Badge>
             <Badge>سال {project.year}</Badge>
-            {project.isDemonstration ? (
-              <Badge tone="warning">نمونه نمایشی</Badge>
-            ) : null}
           </div>
         }
       />
@@ -114,20 +110,12 @@ async function PortfolioDetail({
       <section className="py-10 md:py-14">
         <Container className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
           <div>
-            {project.isDemonstration ? (
-              <div className="mb-8 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-soft/50 p-4">
-                <Info className="mt-0.5 size-4.5 shrink-0 text-warning" aria-hidden="true" />
-                <p className="text-sm leading-7 text-foreground">
-                  این پروژه نمایشی است و برای نشان دادن ساختار کار تهیه شده؛
-                  به معنای همکاری با یک مشتری واقعی یا ادعای نتیجه مشخص نیست.
-                </p>
-              </div>
-            ) : null}
-
-            <PlaceholderVisual
-              visual={project.visual}
-              className="h-56 w-full rounded-xl sm:h-72"
-            />
+            <div className="mb-8 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+              <Info className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <p className="text-sm leading-7 text-foreground">
+                این پروژه واقعی است. برای حفظ حقوق و حریم مشتری، نام‌ها و اطلاعات شناسایی حذف یا تغییر داده شده‌اند و تصویر پروژه بازسازی شده است.
+              </p>
+            </div>
 
             <div className="mt-10">
               <SectionHeading as="h2" eyebrow="مسئله" title="پروژه با چه وضعیتی شروع شد؟" />
@@ -192,10 +180,6 @@ async function PortfolioDetail({
               <div className="mt-4">
                 <CheckList items={project.outcome} tone="success" />
               </div>
-              <p className="mt-4 text-xs leading-6 text-secondary-foreground">
-                یادآوری: این پروژه نمایشی است؛ نتایج قابل اندازه‌گیری واقعی پس
-                از اجرای پروژه‌های واقعی منتشر می‌شود.
-              </p>
             </div>
           </div>
 

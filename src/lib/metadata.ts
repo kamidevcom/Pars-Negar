@@ -15,7 +15,7 @@ export function createPageMetadata({
   description = siteConfig.description,
   path = "/",
   robots,
-  image = "/images/covers/services-header-hq.webp",
+  image = "/images/og/default.jpg",
   openGraphType = "website",
 }: PageMetadataInput = {}): Metadata {
   const url = siteConfig.siteUrl
@@ -34,7 +34,11 @@ export function createPageMetadata({
       locale: siteConfig.defaultOgLocale,
       type: openGraphType,
       url,
-      images: [{ url: image, alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار` }],
+      images: [{
+        url: image,
+        ...(image.startsWith("/images/og/") ? { width: 1200, height: 630 } : {}),
+        alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
+      }],
     },
     twitter: {
       card: "summary_large_image",

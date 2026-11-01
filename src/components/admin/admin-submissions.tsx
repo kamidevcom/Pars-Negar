@@ -51,6 +51,7 @@ const fieldLabels: Record<string, string> = {
   selectedPackageSlugs: "شناسهٔ بسته‌های انتخاب‌شده",
   selectedPackages: "بسته‌های انتخاب‌شده از سبد",
   packageSlug: "بستهٔ انتخابی",
+  diagnosis: "نیازسنجی سریع",
   message: "پیام",
   preferredContact: "روش ارتباط ترجیحی",
   contactMethod: "روش ارتباط",

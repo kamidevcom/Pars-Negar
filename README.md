@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# پارس نگار
 
-## Getting Started
+سایت پارس نگار و پنل مدیریت آن. Next.js 16 (App Router، Cache Components)، React 19، Tailwind 4، دیتابیس Neon (PostgreSQL)، اعلان درخواست‌ها با ربات تلگرام یا بله.
 
-First, run the development server:
+## اجرای محلی
 
 ```bash
+npm ci
+cp .env.example .env.local   # مقادیر را پر کنید
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+بدون `DATABASE_URL` در حالت توسعه، کاتالوگ از `src/data` خوانده می‌شود؛ ثبت فرم‌ها و پنل مدیریت به دیتابیس نیاز دارند.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ساختار
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| مسیر | محتوا |
+| --- | --- |
+| `src/app` | صفحه‌ها و API‌ها (`/api/submissions` فرم‌های عمومی، `/api/admin/*` پنل) |
+| `src/components` | کامپوننت‌ها به تفکیک بخش (`ui` مشترک، `admin`، `forms`، `beauty-salon`، …) |
+| `src/lib/data.ts` | تنها نقطهٔ خواندن داده برای صفحه‌ها |
+| `src/lib/server` | دسترسی به دیتابیس، احراز هویت مدیر، تلگرام (فقط سمت سرور) |
+| `src/data` | محتوای ثابت؛ کاتالوگ خدمات اینجا فقط نسخهٔ پشتیبان است و منبع اصلی دیتابیس است |
+| `db/migrations` | تغییرات دیتابیس |
 
-## Learn More
+## دیتابیس
 
-To learn more about Next.js, take a look at the following resources:
+مایگریشن‌ها دستی و به ترتیب نام اجرا می‌شوند (هر دو فایل `0005` لازم‌اند). همهٔ فایل‌ها تا `0013` روی دیتابیس `pars_negar` در پروژهٔ Neon `pars-negar-site` اجرا شده‌اند. `0013` فقط یک بار قابل اجراست. مایگریشن جدید را با شمارهٔ بعدی (`0014_…`) بسازید و بعد از اجرا اینجا ثبت کنید.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## انتشار روی سرور
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+پیش‌نیاز: Node.js 20 یا بالاتر.
 
-## Deploy on Vercel
+```bash
+npm ci
+npm run build   # در زمان build به DATABASE_URL دسترسی لازم است
+npm start       # پیش‌فرض پورت 3000؛ با pm2 یا systemd همیشه روشن نگه دارید
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+پشت nginx با HTTPS قرار بگیرد. این سه خط برای محدودیت تعداد درخواست ضروری است؛ بدون آن همهٔ کاربران یک IP حساب می‌شوند و بعد از ۵ درخواست در ۱۰ دقیقه فرم برای همه بسته می‌شود:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+هدر `Strict-Transport-Security` را هم در nginx اضافه کنید.
+
+## چک‌لیست قبل از انتشار
+
+- [ ] همهٔ متغیرهای `.env.example` روی سرور تنظیم شده‌اند (بدون `SUBMISSION_HASH_SECRET` هیچ فرمی ثبت نمی‌شود).
+- [ ] از خود سرور، دسترسی به دیتابیس، Vercel Blob و تلگرام (یا رلهٔ آن) بررسی شده است:
+      `node -e "require('@neondatabase/serverless').neon(process.env.DATABASE_URL).query('select 1').then(() => console.log('db ok'))"`
+      و `curl -sI https://blob.vercel-storage.com` و `curl -sI https://api.telegram.org`
+- [ ] اگر تلگرام از سرور در دسترس نیست، `TELEGRAM_API_BASE_URL` به رله یا `https://tapi.bale.ai` (با توکن و چت ربات بله) تنظیم شده است.
+- [ ] تنظیمات nginx بالا اعمال شده است.
+- [ ] یک درخواست واقعی از صفحهٔ سالن زیبایی ثبت و در `/admin` و پیام‌رسان دیده شده است؛ سپس از پنل حذف شده است.
+- [ ] `https://pars-negar-co.ir/sitemap.xml` در Google Search Console ثبت شده است.
+- [ ] نسخهٔ پشتیبان: در Neon شاخهٔ `backup-before-launch-2026-11-01` وجود دارد؛ بازهٔ بازیابی خودکار فقط ۶ ساعت است.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { ServiceCategory } from "@/lib/types";
 import { toPersianDigits } from "@/lib/format";
 import styles from "./home.module.css";
@@ -14,37 +14,29 @@ const categoryImages: Record<string, string> = {
 
 export function HomeServices({ items }: { items: { category: ServiceCategory; count: number }[] }) {
   return (
-    <div className={styles.servicesGrid}>
-      {items.map(({ category, count }, index) => {
-        return (
-          <article key={category.id} className={styles.serviceCard}>
-            <Link href={`/categories/${category.slug}`}>
-              <div className={styles.serviceVisual}>
-                {categoryImages[category.slug] && (
-                  <Image
-                    src={categoryImages[category.slug]}
-                    alt=""
-                    fill
-                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, 25vw"
-                    className={styles.serviceImage}
-                  />
-                )}
-                <span className={styles.serviceNumber}>
-                  {toPersianDigits(index + 1).padStart(2, "۰")}
-                </span>
-              </div>
-              <div className={styles.serviceBody}>
-                <h3>{category.title}</h3>
-                <p>{category.summary}</p>
-                <span className={styles.serviceLink}>
-                  {toPersianDigits(count)} خدمت در این دسته
-                  <ArrowUpLeft size={19} aria-hidden="true" />
-                </span>
-              </div>
-            </Link>
-          </article>
-        );
-      })}
-    </div>
+    <ul className={styles.categoryGrid}>
+      {items.map(({ category, count }) => (
+        <li key={category.id}>
+          <Link href={`/categories/${category.slug}`} className={styles.categoryCard}>
+            <span className={styles.categoryVisual}>
+              {categoryImages[category.slug] ? (
+                <Image
+                  src={categoryImages[category.slug]}
+                  alt=""
+                  fill
+                  sizes="(max-width: 639px) 45vw, (max-width: 1023px) 45vw, 280px"
+                  className={styles.categoryImage}
+                />
+              ) : null}
+            </span>
+            <span className={styles.categoryTitle}>{category.title}</span>
+            <span className={styles.categoryFooter}>
+              <span className={styles.categoryCount}>{toPersianDigits(count)} خدمت</span>
+              <span className={styles.categoryArrow} aria-hidden="true"><ArrowLeft size={16} /></span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

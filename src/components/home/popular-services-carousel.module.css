@@ -291,9 +291,21 @@
   }
 }
 
+@media (max-width: 639px) {
+  .inner {
+    width: min(100% - 2rem, 1280px);
+  }
+
+  .rail {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+  }
+}
+
 @media (max-width: 520px) {
   .section {
-    padding-block: 3rem;
+    padding-block: 2.75rem;
   }
 
   .headingRow {

@@ -14,6 +14,8 @@ const fieldLabels: Record<string, string> = {
   serviceSlug: "🛠 خدمت موردنظر",
   selectedPackages: "📦 بسته‌های انتخاب‌شده از سبد",
   packageSlug: "📦 بستهٔ انتخابی",
+  diagnosis: "🩺 نیازسنجی سریع",
+  selectedServices: "🛒 خدمات انتخاب‌شده",
   needDescription: "📝 شرح درخواست",
   problemDescription: "📝 شرح درخواست",
   budgetRange: "💰 بودجهٔ تقریبی",
@@ -21,8 +23,8 @@ const fieldLabels: Record<string, string> = {
 };
 
 const fieldOrder = [
-  "name", "businessName", "businessType", "contactValue", "preferredContact",
-  "serviceCategorySlug", "serviceSlug", "selectedPackages", "packageSlug", "needDescription",
+  "name", "businessName", "businessType", "contactValue", "preferredContact", "diagnosis",
+  "serviceCategorySlug", "serviceSlug", "selectedServices", "selectedPackages", "packageSlug", "needDescription",
   "problemDescription", "budgetRange", "timeline",
 ];
 
@@ -100,6 +102,7 @@ export async function sendSubmissionTelegramNotification(
   submittedAt: string,
 ): Promise<"sent" | "disabled" | "failed"> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const apiBaseUrl = (process.env.TELEGRAM_API_BASE_URL || "https://api.telegram.org").replace(/\/+$/, "");
   const settings = await readSiteSettings();
   const chatId = settings.telegramChatId ?? process.env.TELEGRAM_CHAT_ID;
   if (!botToken || !chatId) return "disabled";
@@ -142,7 +145,7 @@ export async function sendSubmissionTelegramNotification(
 
   try {
     for (const message of messages) {
-      const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      const response = await fetch(`${apiBaseUrl}/bot${botToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: true }),

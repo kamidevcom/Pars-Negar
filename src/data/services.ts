@@ -41,7 +41,7 @@ export const services: Service[] = [
     id: "srv-visual-identity",
     slug: "visual-identity",
     priceType: "fixed",
-    priceAmount: 2000000,
+    priceAmount: 3000000,
     categorySlug: "design-brand",
     title: "طراحی هویت بصری",
     summary:
@@ -77,7 +77,7 @@ export const services: Service[] = [
     id: "srv-business-card-design",
     slug: "business-card-design",
     priceType: "fixed",
-    priceAmount: 500000,
+    priceAmount: 1000000,
     categorySlug: "design-brand",
     title: "طراحی کارت ویزیت",
     summary:
@@ -279,7 +279,7 @@ export const services: Service[] = [
     id: "srv-business-card-print",
     slug: "business-card-print",
     priceType: "from",
-    priceAmount: 4000000,
+    priceAmount: 2000000,
     categorySlug: "print",
     title: "چاپ کارت ویزیت",
     summary:
@@ -312,8 +312,7 @@ export const services: Service[] = [
   {
     id: "srv-flyer-brochure-print",
     slug: "flyer-brochure-print",
-    priceType: "from",
-    priceAmount: 1000000,
+    priceType: "quote",
     categorySlug: "print",
     title: "چاپ تراکت و بروشور",
     summary:
@@ -411,8 +410,7 @@ export const services: Service[] = [
   {
     id: "srv-packaging-promotional-print",
     slug: "packaging-promotional-print",
-    priceType: "from",
-    priceAmount: 2000000,
+    priceType: "quote",
     categorySlug: "print",
     title: "چاپ بسته‌بندی و اقلام تبلیغاتی",
     summary:
@@ -444,8 +442,7 @@ export const services: Service[] = [
   {
     id: "srv-custom-print",
     slug: "custom-print",
-    priceType: "from",
-    priceAmount: 1000000,
+    priceType: "quote",
     categorySlug: "print",
     title: "سفارش چاپ اختصاصی",
     summary:
@@ -963,8 +960,7 @@ export const services: Service[] = [
   {
     id: "srv-system-integration",
     slug: "system-integration",
-    priceType: "from",
-    priceAmount: 10000000,
+    priceType: "quote",
     categorySlug: "business-systems",
     title: "یکپارچه‌سازی سیستم‌ها",
     summary:

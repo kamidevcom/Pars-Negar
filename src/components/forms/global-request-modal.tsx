@@ -9,7 +9,7 @@ import type { Package, Service, ServiceCategory } from "@/lib/types";
 import styles from "./global-request-modal.module.css";
 
 type ModalState = { kind: "request" | "consultation"; search: string } | null;
-type Options = { categories: ServiceCategory[]; services: Service[]; packages: Pick<Package, "slug" | "title" | "includes">[]; businessTypes: string[] };
+type Options = { categories: ServiceCategory[]; services: Service[]; packages: Pick<Package, "slug" | "title" | "includes">[]; businessTypes: string[]; industries?: { slug: string; title: string }[] };
 
 export function GlobalRequestModal() {
   const pathname = usePathname();
@@ -48,13 +48,13 @@ export function GlobalRequestModal() {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = oldOverflow; };
   }, [modal]);
   useEffect(() => {
-    if (!modal || options || loading) return;
+    if (!modal || options || loading || loadError) return;
     setLoading(true);
     fetch("/api/public/request-options").then(async (response) => {
       if (!response.ok) throw new Error("بارگذاری فرم ممکن نشد. دوباره تلاش کنید.");
       setOptions(await response.json() as Options);
     }).catch((error: unknown) => setLoadError(error instanceof Error ? error.message : "بارگذاری فرم ممکن نشد.")).finally(() => setLoading(false));
-  }, [modal, options, loading]);
+  }, [modal, options, loading, loadError]);
 
   if (!modal) return null;
   const params = new URLSearchParams(modal.search);
@@ -64,6 +64,8 @@ export function GlobalRequestModal() {
   const serviceSlug = params.get("service") ?? undefined;
   const packageSlug = params.get("package");
   const pkg = options?.packages.find((item) => item.slug === packageSlug);
+  const industry = options?.industries?.find((item) => item.slug === params.get("industry"));
+  const diagnosisParams = Object.fromEntries(["stage", "goals", "assets", "picked"].map((key) => [key, params.get(key) ?? undefined]));
 
   return <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
     <section role="dialog" aria-modal="true" aria-labelledby="global-request-title" className={`${styles.dialog} relative max-h-[96vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-blue-100 bg-white shadow-2xl sm:max-h-[92vh]`}>
@@ -75,7 +77,7 @@ export function GlobalRequestModal() {
       <div className="p-5 sm:p-8">
         {loading && <div className="flex items-center justify-center gap-2 py-16 text-sm text-blue-800"><LoaderCircle className="animate-spin" size={20}/>در حال آماده‌سازی فرم…</div>}
         {loadError && <div role="alert" className="rounded-xl bg-red-50 p-5 text-sm text-red-700">{loadError}<button className="ms-2 font-bold underline" onClick={() => { setOptions(null); setLoading(false); setLoadError(""); }}>تلاش دوباره</button></div>}
-        {options && modal.kind === "request" && <InquiryForm key={`${modal.search}-${modal.kind}`} categories={options.categories} services={options.services} businessTypes={options.businessTypes} initialServiceSlug={serviceSlug} initialSelectedServiceSlugs={selectedServiceSlugs} initialCartPackages={cartPackages} initialPackage={pkg}/>}
+        {options && modal.kind === "request" && <InquiryForm key={`${modal.search}-${modal.kind}`} categories={options.categories} services={options.services} businessTypes={options.businessTypes} industryOptions={options.industries} initialBusinessType={industry?.title} initialDiagnosisParams={diagnosisParams} initialServiceSlug={serviceSlug} initialSelectedServiceSlugs={selectedServiceSlugs} initialCartPackages={cartPackages} initialPackage={pkg}/>}
         {options && modal.kind === "consultation" && <ConsultationForm key={modal.kind} businessTypes={options.businessTypes}/>}
       </div>
     </section>

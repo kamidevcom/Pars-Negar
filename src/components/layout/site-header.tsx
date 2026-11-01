@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, Phone, Search } from "lucide-react";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { usePrimaryPhone } from "@/components/layout/site-contact-context";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { aboutNav, contactConfig, mainNav, servicesNav, siteConfig } from "@/data/site-config";
+import { aboutNav, mainNav, servicesNav, siteConfig } from "@/data/site-config";
 import { cn } from "@/lib/utils";
 
 function isRouteActive(pathname: string, href: string): boolean {
@@ -107,6 +108,37 @@ function NavDropdown({ label, items, active, menuLabel }: NavDropdownProps) {
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolledAway, setScrolledAway] = useState(false);
+  const hidden = scrolledAway && !mobileOpen;
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (y < 80) {
+        setScrolledAway(false);
+        lastY = y;
+      } else if (Math.abs(delta) > 8) {
+        setScrolledAway(delta > 0);
+        lastY = y;
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.headerHidden = String(hidden);
+  }, [hidden]);
 
   const serviceHrefs = servicesNav.map((item) => item.href);
   const aboutHrefs = aboutNav.map((item) => item.href);
@@ -114,11 +146,17 @@ export function SiteHeader() {
   const topLevelNav = mainNav.filter(
     (item) => !["/", "/services", "/about"].includes(item.href),
   );
-  const primaryPhone = contactConfig.channels.find((channel) => channel.href?.startsWith("tel:"));
+  const primaryPhone = usePrimaryPhone();
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-blue-100/80 bg-white/90 shadow-[0_8px_28px_-24px_rgba(15,40,88,.5)] backdrop-blur-xl">
+      <header
+        onFocusCapture={() => setScrolledAway(false)}
+        className={cn(
+          "sticky top-0 z-40 border-b border-blue-100/80 bg-white/90 shadow-[0_8px_28px_-24px_rgba(15,40,88,.5)] backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none",
+          hidden && "-translate-y-full shadow-none",
+        )}
+      >
       <Container size="wide" className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
@@ -186,7 +224,7 @@ export function SiteHeader() {
             <a
               href={primaryPhone.href}
               aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
-              className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft sm:inline-flex sm:px-3"
+              className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft sm:inline-flex sm:px-3 lg:hidden xl:inline-flex"
             >
               <Phone className="size-4" aria-hidden="true" />
               <bdi>{primaryPhone.value}</bdi>

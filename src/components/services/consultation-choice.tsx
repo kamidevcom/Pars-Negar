@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Phone } from "lucide-react";
-import { contactConfig } from "@/data/site-config";
+import { usePrimaryPhone } from "@/components/layout/site-contact-context";
 import { buttonClasses, type ButtonSize } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +14,13 @@ interface ConsultationChoiceProps {
   className?: string;
 }
 
-const phone = contactConfig.channels.find((channel) => channel.href?.startsWith("tel:"));
-
 export function ConsultationChoice({
   label = "مشاوره پیش از انتخاب",
   requestHref = "/consultation",
   size = "md",
   className,
 }: ConsultationChoiceProps) {
+  const phone = usePrimaryPhone();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const optionsId = useId();

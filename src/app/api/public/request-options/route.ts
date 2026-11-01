@@ -11,6 +11,7 @@ export async function GET() {
       services,
       packages: packages.map(({ slug, title, includes }) => ({ slug, title, includes })),
       businessTypes: [...industries.map(({ title }) => title), "سایر"],
+      industries: industries.map(({ slug, title }) => ({ slug, title })),
     }, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=600" } });
   } catch {
     return NextResponse.json({ error: "بارگذاری فرم ممکن نشد." }, { status: 503 });

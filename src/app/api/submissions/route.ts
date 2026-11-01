@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import {
   getClientIpHash,
   MAX_SUBMISSION_BYTES,
@@ -74,14 +74,16 @@ export async function POST(request: NextRequest) {
       return reply({ ok: false, message: "تعداد درخواست‌ها زیاد است. چند دقیقه دیگر دوباره تلاش کنید." }, 429);
     }
 
-    const notification = await sendSubmissionTelegramNotification(
-      submission,
-      saved.referenceId,
-      saved.submittedAt,
-    );
-    if (notification === "failed") {
-      console.error("[api/submissions] Telegram notification delivery failed.");
-    }
+    after(async () => {
+      const notification = await sendSubmissionTelegramNotification(
+        submission,
+        saved.referenceId,
+        saved.submittedAt,
+      );
+      if (notification === "failed") {
+        console.error("[api/submissions] Telegram notification delivery failed.");
+      }
+    });
 
     return reply({
       ...saved,

@@ -1,7 +1,7 @@
 import { articles } from "@/data/articles";
 import { categories } from "@/data/categories";
 import { faqs } from "@/data/faqs";
-import { industries } from "@/data/industries";
+import { industries as allIndustries } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
 import { processSteps, siteConfig } from "@/data/site-config";
 import { readPackagesFromDatabase, readServicesFromDatabase } from "@/lib/server/catalog";
@@ -19,6 +19,10 @@ import type {
   ServiceCategory,
   ServiceCategorySlug,
 } from "@/lib/types";
+
+const industries = allIndustries.filter((industry) =>
+  ["real-estate", "beauty-salons"].includes(industry.slug),
+);
 
 export async function getServices(): Promise<Service[]> {
   return readServicesFromDatabase();

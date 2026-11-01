@@ -13,12 +13,16 @@ import { CheckList } from "@/components/ui/check-list";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
+  getContactConfiguration,
   getIndustries,
   getIndustryBySlug,
   getPackagesBySlugs,
   getServicesBySlugs,
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
+import { readStringParam } from "@/lib/search-params";
+import { BeautySalonLanding } from "@/components/beauty-salon/beauty-salon-landing";
+import { SALON_INDUSTRY } from "@/components/beauty-salon/salon-content";
 
 export async function generateStaticParams() {
   const industries = await getIndustries();
@@ -33,6 +37,14 @@ export async function generateMetadata(
   if (!industry) {
     return createPageMetadata({ title: "حوزه فعالیت پیدا نشد", path: "/industries" });
   }
+  if (industry.slug === SALON_INDUSTRY) {
+    return createPageMetadata({
+      title: "کاتالوگ دیجیتال و هویت بصری رایگان برای ۱۰ سالن زیبایی",
+      description: "چک‌آپ ۶۰ ثانیه‌ای ویترین سالن را بزنید و برای یکی از ۱۰ جایگاه طرح رایگان کاتالوگ دیجیتال و هویت بصری سالن‌های زیبایی درخواست بدهید.",
+      path: `/industries/${industry.slug}`,
+      image: "/images/og/beauty-salons.jpg",
+    });
+  }
   return createPageMetadata({
     title: industry.title,
     description: industry.summary,
@@ -43,18 +55,30 @@ export async function generateMetadata(
 export default function IndustryDetailPage(props: PageProps<"/industries/[slug]">) {
   return (
     <Suspense fallback={<Container><DetailSkeleton /></Container>}>
-      <IndustryDetail params={props.params} />
+      <IndustryDetail params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
 async function IndustryDetail({
   params,
-}: Pick<PageProps<"/industries/[slug]">, "params">) {
+  searchParams,
+}: Pick<PageProps<"/industries/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
   const industry = await getIndustryBySlug(slug);
   if (!industry) {
     notFound();
+  }
+
+  if (slug === SALON_INDUSTRY) {
+    const [contact, query] = await Promise.all([getContactConfiguration(), searchParams]);
+    const phone = contact.channels.find((channel) => channel.href?.startsWith("tel:") && !channel.isPlaceholder);
+    const salonName = (readStringParam(query.salon) ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+    return <BeautySalonLanding
+      initialSalonName={salonName}
+      phone={phone?.href ? { value: phone.value, href: phone.href } : undefined}
+      hours={contact.hours.replace(/^ساعت پاسخ‌گویی:\s*/, "")}
+    />;
   }
 
   const [recommendedServices, recommendedPackages, allIndustries] =

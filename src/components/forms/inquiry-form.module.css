@@ -6,6 +6,11 @@
   position: sticky;
   top: 4.75rem;
   z-index: 20;
+  transition: top 300ms ease-out;
+}
+
+:global(html[data-header-hidden="true"]) .progressPanel {
+  top: 0.75rem;
 }
 
 @keyframes step-enter {

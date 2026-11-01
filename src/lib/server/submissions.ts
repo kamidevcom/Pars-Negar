@@ -141,6 +141,13 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     packages.map((pkg) => pkg.slug),
     "بسته خدمت",
   );
+  const requestedDiagnosis = input.diagnosis === undefined ? [] : input.diagnosis;
+  if (!Array.isArray(requestedDiagnosis) || requestedDiagnosis.length > 6 || requestedDiagnosis.some((line) => typeof line !== "string")) {
+    throw new SubmissionInputError("پاسخ‌های نیازسنجی معتبر نیست.");
+  }
+  const diagnosis = requestedDiagnosis
+    .map((line) => readText(line, "پاسخ نیازسنجی", { maxLength: 1_000 }))
+    .filter((line): line is string => Boolean(line));
   if (serviceSlug && categorySlug) {
     const service = services.find((item) => item.slug === serviceSlug);
     if (service?.categorySlug !== categorySlug) {
@@ -160,6 +167,7 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     ...(selectedServices.length ? { selectedServiceSlugs, selectedServices } : {}),
     ...(selectedPackages.length ? { selectedPackages } : {}),
     packageSlug,
+    ...(diagnosis.length ? { diagnosis } : {}),
     needDescription: readText(input.needDescription, "شرح نیاز", {
       required: true,
       maxLength: MAX_DESCRIPTION_LENGTH,

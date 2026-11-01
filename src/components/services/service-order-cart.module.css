@@ -3,7 +3,9 @@
   overflow: hidden; border: 1px solid #dbeafe; border-radius: 20px; background: rgb(255 255 255 / 96%);
   box-shadow: 0 22px 60px -28px #102b5c70; backdrop-filter: blur(16px);
   animation: panel-in .7s cubic-bezier(.16,1,.3,1) both;
+  transition: top .3s ease-out;
 }
+:global(html[data-header-hidden="true"]) .panel { top: 1rem; }
 .heading { display:flex; align-items:center; gap:12px; padding:16px; color:#102b5c; background:linear-gradient(120deg,#eff6ff,#fff); border-bottom:1px solid #e5eefb; }
 .heading > div { display:flex; flex-direction:column; gap:3px; }
 .toggle { display:grid; place-items:center; margin-inline-start:auto; width:34px; height:34px; border-radius:10px; color:#2455a3; background:#ffffffb8; transition:transform .2s,background .2s; }
@@ -45,8 +47,19 @@
   58% { opacity:1; transform:translateX(8px) scale(1.02); box-shadow:0 0 0 12px #3b82f620,0 22px 60px -28px #102b5c70; }
   100% { opacity:1; transform:translateX(0) scale(1); box-shadow:0 22px 60px -28px #102b5c70; }
 }
+.panelClosing { pointer-events:none; animation:panel-out .55s cubic-bezier(.55,0,.75,.2) both; }
+.panelClosing .item { animation:item-out .32s ease both; }
+.panelClosing .item:nth-child(2) { animation-delay:.04s; }
+.panelClosing .item:nth-child(3) { animation-delay:.08s; }
+.panelClosing .item:nth-child(n+4) { animation-delay:.12s; }
+@keyframes panel-out {
+  0% { opacity:1; transform:translateX(0) scale(1); }
+  30% { opacity:1; transform:translateX(6px) scale(1.015); }
+  100% { opacity:0; transform:translateX(-64px) scale(.86); filter:blur(2px); }
+}
+@keyframes item-out { to { opacity:0; transform:translateX(-18px) scale(.95); } }
 @keyframes item-in { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
 @keyframes total-pop { 50% { transform:scale(1.08); } }
 @keyframes discount-glow { to { box-shadow:0 0 12px #34d39990; } }
-@media (max-width:700px) { .panel { top:auto; bottom:1rem; left:.75rem; width:min(300px,calc(100vw - 1.5rem)); } .items { max-height:26vh; } }
-@media (prefers-reduced-motion: reduce) { .panel,.item,.total strong { animation:none; } .addButton,.continue,.remove { transition:none; } }
+@media (max-width:700px) { .panel { top:calc(4rem + .75rem); left:.75rem; width:min(300px,calc(100vw - 1.5rem)); } .items { max-height:30vh; } }
+@media (prefers-reduced-motion: reduce) { .panel,.item,.total strong,.panelClosing,.panelClosing .item { animation:none; } .addButton,.continue,.remove { transition:none; } }

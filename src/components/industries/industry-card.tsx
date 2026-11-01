@@ -11,7 +11,7 @@ import { interactiveCardClasses } from "@/components/ui/card";
 import type { Industry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const iconMap = {
+export const industryIcons = {
   building: Building2,
   scissors: Scissors,
   wrench: Wrench,
@@ -25,7 +25,7 @@ interface IndustryCardProps {
 }
 
 export function IndustryCard({ industry, className }: IndustryCardProps) {
-  const Icon = iconMap[industry.icon];
+  const Icon = industryIcons[industry.icon];
   return (
     <article className={cn(interactiveCardClasses, "h-full", className)}>
       <Link

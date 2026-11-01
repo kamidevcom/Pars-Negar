@@ -8,6 +8,7 @@ import { ConsultationChoice } from "@/components/services/consultation-choice";
 import type { Package } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { packageCoverSrc } from "@/lib/covers";
+import { toPersianDigits } from "@/lib/format";
 
 interface PackageCardProps {
   pkg: Package;
@@ -64,7 +65,7 @@ export function PackageCard({ pkg, className }: PackageCardProps) {
           ))}
           {pkg.includes.length > 3 ? (
             <li className="text-xs text-secondary-foreground">
-              و {pkg.includes.length - 3} قلم دیگر…
+              و {toPersianDigits(pkg.includes.length - 3)} قلم دیگر…
             </li>
           ) : null}
         </ul>

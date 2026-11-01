@@ -37,16 +37,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getArticles(),
     ]);
 
-  const dynamicPaths = [
-    ...categories.map((category) => `/categories/${category.slug}`),
-    ...services.map((service) => `/services/${service.slug}`),
-    ...packages.map((pkg) => `/packages/${pkg.slug}`),
-    ...industries.map((industry) => `/industries/${industry.slug}`),
-    ...projects.map((project) => `/portfolio/${project.slug}`),
-    ...articles.map((article) => `/blog/${article.slug}`),
+  const entries: { path: string; lastModified?: string }[] = [
+    ...staticPaths.map((path) => ({ path })),
+    ...categories.map((category) => ({ path: `/categories/${category.slug}` })),
+    ...services.map((service) => ({ path: `/services/${service.slug}`, lastModified: service.updatedAt })),
+    ...packages.map((pkg) => ({ path: `/packages/${pkg.slug}`, lastModified: pkg.updatedAt })),
+    ...industries.map((industry) => ({ path: `/industries/${industry.slug}` })),
+    ...projects.map((project) => ({ path: `/portfolio/${project.slug}` })),
+    ...articles.map((article) => ({ path: `/blog/${article.slug}`, lastModified: article.publishedAt })),
   ];
 
-  return [...staticPaths, ...dynamicPaths].map((path) => ({
+  return entries.map(({ path, lastModified }) => ({
     url: new URL(path, siteConfig.siteUrl).toString(),
+    ...(lastModified ? { lastModified } : {}),
   }));
 }

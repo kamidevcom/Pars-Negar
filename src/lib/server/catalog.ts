@@ -13,12 +13,14 @@ interface ServiceRow {
   price_type: "fixed" | "from" | "quote";
   price_amount: number | string | null;
   is_featured: boolean;
+  updated_at: string | Date;
 }
 
 interface PackageRow {
   slug: string;
   content: Omit<Package, "includes" | "relatedPackageSlugs">;
   is_featured: boolean;
+  updated_at: string | Date;
 }
 
 interface PackageItemRow {
@@ -29,71 +31,95 @@ interface PackageItemRow {
   sort_order: number;
 }
 
+// The bundled catalog can lag behind prices edited in the admin panel, so the
+// database-outage fallback never shows a price.
+const fallbackServices: Service[] = localServices.map((service) => ({
+  ...service,
+  priceType: "quote",
+  priceAmount: undefined,
+}));
+
 export async function readServicesFromDatabase(): Promise<Service[]> {
   "use cache";
-  cacheLife("hours");
   cacheTag("service-catalog");
   if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development") {
+    cacheLife("hours");
     console.warn("[catalog] DATABASE_URL is not configured; using local service data for development.");
     return localServices;
   }
-  const sql = getDatabase();
-  const [serviceRows, relationRows] = await Promise.all([
-    sql`SELECT slug, category_slug, content, timeline, price_type, price_amount, is_featured
-        FROM service_catalog WHERE is_active = TRUE ORDER BY category_slug, sort_order`,
-    sql`SELECT service_slug, related_service_slug FROM service_relations ORDER BY sort_order`,
-  ]);
-  const related = new Map<string, string[]>();
-  for (const row of relationRows as unknown as { service_slug: string; related_service_slug: string }[]) {
-    const list = related.get(row.service_slug) ?? [];
-    list.push(row.related_service_slug);
-    related.set(row.service_slug, list);
+  try {
+    const sql = getDatabase();
+    const [serviceRows, relationRows] = await Promise.all([
+      sql`SELECT slug, category_slug, content, timeline, price_type, price_amount, is_featured, updated_at
+          FROM service_catalog WHERE is_active = TRUE ORDER BY category_slug, sort_order`,
+      sql`SELECT service_slug, related_service_slug FROM service_relations ORDER BY sort_order`,
+    ]);
+    const related = new Map<string, string[]>();
+    for (const row of relationRows as unknown as { service_slug: string; related_service_slug: string }[]) {
+      const list = related.get(row.service_slug) ?? [];
+      list.push(row.related_service_slug);
+      related.set(row.service_slug, list);
+    }
+    cacheLife("hours");
+    return (serviceRows as unknown as ServiceRow[]).map((row) => ({
+      ...row.content,
+      slug: row.slug,
+      categorySlug: row.category_slug,
+      timeline: row.timeline ?? undefined,
+      priceType: row.price_type,
+      priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
+      featured: row.is_featured,
+      relatedServiceSlugs: related.get(row.slug) ?? [],
+      updatedAt: new Date(row.updated_at).toISOString(),
+    }));
+  } catch (error) {
+    cacheLife("minutes");
+    console.error("[catalog] Could not read services; using the bundled catalog without prices.", error);
+    return fallbackServices;
   }
-  return (serviceRows as unknown as ServiceRow[]).map((row) => ({
-    ...row.content,
-    slug: row.slug,
-    categorySlug: row.category_slug,
-    timeline: row.timeline ?? undefined,
-    priceType: row.price_type,
-    priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
-    featured: row.is_featured,
-    relatedServiceSlugs: related.get(row.slug) ?? [],
-  }));
 }
 
 export async function readPackagesFromDatabase(): Promise<Package[]> {
   "use cache";
-  cacheLife("hours");
   cacheTag("package-catalog");
   if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development") {
+    cacheLife("hours");
     console.warn("[catalog] DATABASE_URL is not configured; using local package data for development.");
     return localPackages;
   }
-  const sql = getDatabase();
-  const [packageRows, itemRows, relationRows] = await Promise.all([
-    sql`SELECT slug, content, is_featured FROM package_catalog
-        WHERE is_active = TRUE ORDER BY sort_order`,
-    sql`SELECT package_slug, service_slug, title, description, sort_order
-        FROM package_items ORDER BY package_slug, sort_order`,
-    sql`SELECT package_slug, related_package_slug FROM package_relations ORDER BY sort_order`,
-  ]);
-  const itemsByPackage = new Map<string, PackageInclude[]>();
-  for (const row of itemRows as unknown as PackageItemRow[]) {
-    const list = itemsByPackage.get(row.package_slug) ?? [];
-    list.push({ title: row.title, description: row.description, serviceSlug: row.service_slug ?? undefined });
-    itemsByPackage.set(row.package_slug, list);
+  try {
+    const sql = getDatabase();
+    const [packageRows, itemRows, relationRows] = await Promise.all([
+      sql`SELECT slug, content, is_featured, updated_at FROM package_catalog
+          WHERE is_active = TRUE ORDER BY sort_order`,
+      sql`SELECT package_slug, service_slug, title, description, sort_order
+          FROM package_items ORDER BY package_slug, sort_order`,
+      sql`SELECT package_slug, related_package_slug FROM package_relations ORDER BY sort_order`,
+    ]);
+    const itemsByPackage = new Map<string, PackageInclude[]>();
+    for (const row of itemRows as unknown as PackageItemRow[]) {
+      const list = itemsByPackage.get(row.package_slug) ?? [];
+      list.push({ title: row.title, description: row.description, serviceSlug: row.service_slug ?? undefined });
+      itemsByPackage.set(row.package_slug, list);
+    }
+    const related = new Map<string, string[]>();
+    for (const row of relationRows as unknown as { package_slug: string; related_package_slug: string }[]) {
+      const list = related.get(row.package_slug) ?? [];
+      list.push(row.related_package_slug);
+      related.set(row.package_slug, list);
+    }
+    cacheLife("hours");
+    return (packageRows as unknown as PackageRow[]).map((row) => ({
+      ...row.content,
+      slug: row.slug,
+      featured: row.is_featured,
+      includes: itemsByPackage.get(row.slug) ?? [],
+      relatedPackageSlugs: related.get(row.slug) ?? [],
+      updatedAt: new Date(row.updated_at).toISOString(),
+    }));
+  } catch (error) {
+    cacheLife("minutes");
+    console.error("[catalog] Could not read packages; using the bundled catalog.", error);
+    return localPackages;
   }
-  const related = new Map<string, string[]>();
-  for (const row of relationRows as unknown as { package_slug: string; related_package_slug: string }[]) {
-    const list = related.get(row.package_slug) ?? [];
-    list.push(row.related_package_slug);
-    related.set(row.package_slug, list);
-  }
-  return (packageRows as unknown as PackageRow[]).map((row) => ({
-    ...row.content,
-    slug: row.slug,
-    featured: row.is_featured,
-    includes: itemsByPackage.get(row.slug) ?? [],
-    relatedPackageSlugs: related.get(row.slug) ?? [],
-  }));
 }

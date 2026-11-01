@@ -25,6 +25,17 @@ import {
   preferredContactLabels,
   timelineOptions,
 } from "@/data/site-config";
+import { formatServicePrice } from "@/lib/format";
+import {
+  describeDiagnosis,
+  getDiagnosisConfig,
+  readDiagnosisParams,
+  recommendServices,
+  toggleAsset,
+  toggleGoal,
+  type DiagnosisAnswers,
+  type DiagnosisChoice,
+} from "@/lib/request-diagnosis";
 import { submitProjectInquiry } from "@/lib/submission";
 import type {
   PreferredContactMethod,
@@ -36,6 +47,7 @@ import type {
   SubmissionResult,
 } from "@/lib/types";
 import {
+  MIN_DESCRIPTION_LENGTH,
   validateInquiry,
   type FieldErrors,
   type InquiryFieldName,
@@ -47,6 +59,9 @@ interface InquiryFormProps {
   categories: ServiceCategory[];
   services: Service[];
   businessTypes: string[];
+  industryOptions?: { slug: string; title: string }[];
+  initialBusinessType?: string;
+  initialDiagnosisParams?: Record<string, string | undefined>;
   initialServiceSlug?: string;
   initialSelectedServiceSlugs?: string[];
   initialCartPackages?: Pick<Package, "slug" | "title" | "includes">[];
@@ -66,16 +81,23 @@ interface InquiryFormState {
   timeline: string;
 }
 
+type DiagnosisFieldName = "goals";
+
 const contactMethodOptions = [
   { value: "phone", label: preferredContactLabels.phone },
   { value: "message", label: preferredContactLabels.message },
   { value: "email", label: preferredContactLabels.email },
 ];
 
+const STRUCTURED_NEED_NOTE = "شرح آزاد ثبت نشده است؛ نیاز بر اساس پاسخ‌های نیازسنجی و خدمات انتخاب‌شده بررسی شود.";
+
 export function InquiryForm({
   categories,
   services,
   businessTypes,
+  industryOptions = [],
+  initialBusinessType,
+  initialDiagnosisParams = {},
   initialServiceSlug,
   initialSelectedServiceSlugs = [],
   initialCartPackages = [],
@@ -86,13 +108,23 @@ export function InquiryForm({
   const initialService = initialServiceSlug
     ? services.find((service) => service.slug === initialServiceSlug)
     : undefined;
+  const availableSlugs = useMemo(() => services.map((service) => service.slug), [services]);
+  const hasInitialSelection = Boolean(initialService || initialPackage || initialCartPackages.length || initialSelectedServiceSlugs.length);
+  const industrySlugFor = (businessType: string) => industryOptions.find((industry) => industry.title === businessType)?.slug;
+
+  const initialConfig = getDiagnosisConfig(industrySlugFor(initialBusinessType ?? ""));
+  const initialAnswers = readDiagnosisParams((key) => initialDiagnosisParams[key], initialConfig);
+  const initialPicked = (() => {
+    const picked = (initialDiagnosisParams.picked ?? "").split(",").filter((slug) => availableSlugs.includes(slug));
+    return picked.length ? picked : recommendServices(initialConfig, initialAnswers, availableSlugs);
+  })();
 
   const buildInitialState = (): InquiryFormState => ({
     name: "",
     preferredContact: "phone",
     contactValue: "",
     businessName: "",
-    businessType: "",
+    businessType: initialBusinessType ?? "",
     serviceCategory: initialService?.categorySlug ?? "",
     serviceSlug: initialService?.slug ?? "",
     needDescription: "",
@@ -101,12 +133,21 @@ export function InquiryForm({
   });
 
   const [form, setForm] = useState<InquiryFormState>(buildInitialState);
-  const [step, setStep] = useState(0);
-  const [errors, setErrors] = useState<FieldErrors<InquiryFieldName>>({});
+  const [answers, setAnswers] = useState<DiagnosisAnswers>(initialAnswers);
+  const [pickedServices, setPickedServices] = useState<string[]>(initialPicked);
+  const [step, setStep] = useState(initialAnswers.goals.length ? 1 : 0);
+  const [errors, setErrors] = useState<FieldErrors<InquiryFieldName | DiagnosisFieldName>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [submissionError, setSubmissionError] = useState("");
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+
+  const industrySlug = industrySlugFor(form.businessType);
+  const config = getDiagnosisConfig(industrySlug);
+  const recommended = recommendServices(config, answers, availableSlugs)
+    .filter((slug) => !initialSelectedServiceSlugs.includes(slug));
+  const finalServiceSlugs = [...new Set([...initialSelectedServiceSlugs, ...pickedServices])].slice(0, 30);
+  const hasStructuredNeed = answers.goals.length > 0 || finalServiceSlugs.length > 0 || Boolean(initialPackage || initialService);
 
   const serviceOptions = useMemo(() => {
     const pool = form.serviceCategory
@@ -124,6 +165,23 @@ export function InquiryForm({
     setForm((previous) => ({ ...previous, [key]: value }));
     setErrors({});
     setSubmissionError("");
+  }
+
+  function updateAnswers(next: DiagnosisAnswers, nextConfig = config) {
+    setAnswers(next);
+    setPickedServices(recommendServices(nextConfig, next, availableSlugs));
+    setErrors({});
+  }
+
+  function changeBusinessType(value: string) {
+    const nextConfig = getDiagnosisConfig(industrySlugFor(value));
+    update("businessType", value);
+    const valid = (choices: DiagnosisChoice[], ids: string[]) => ids.filter((id) => choices.some((choice) => choice.id === id));
+    updateAnswers({
+      stage: nextConfig.stages.some((choice) => choice.id === answers.stage) ? answers.stage : "",
+      goals: valid(nextConfig.goals, answers.goals),
+      assets: valid(nextConfig.assets, answers.assets),
+    }, nextConfig);
   }
 
   function handleCategoryChange(value: string) {
@@ -155,7 +213,14 @@ export function InquiryForm({
     }));
   }
 
+  function buildNeedDescription() {
+    const text = form.needDescription.trim();
+    if (text.length >= MIN_DESCRIPTION_LENGTH || !hasStructuredNeed) return form.needDescription;
+    return text ? `${text}\n(${STRUCTURED_NEED_NOTE})` : STRUCTURED_NEED_NOTE;
+  }
+
   function buildPayload(): ProjectInquiry {
+    const diagnosis = describeDiagnosis(config, answers);
     return {
       name: form.name,
       contactValue: form.contactValue,
@@ -165,10 +230,11 @@ export function InquiryForm({
         ? (form.serviceCategory as ServiceCategorySlug)
         : undefined,
       serviceSlug: form.serviceSlug || undefined,
-      selectedServiceSlugs: initialSelectedServiceSlugs.length ? initialSelectedServiceSlugs : undefined,
+      selectedServiceSlugs: finalServiceSlugs.length ? finalServiceSlugs : undefined,
       selectedPackageSlugs: initialCartPackages.length ? initialCartPackages.map((pkg) => pkg.slug) : undefined,
       packageSlug: !form.serviceSlug ? initialPackage?.slug : undefined,
-      needDescription: form.needDescription,
+      diagnosis: diagnosis.length ? diagnosis : undefined,
+      needDescription: buildNeedDescription(),
       budgetRange: form.budgetRange || undefined,
       timeline: form.timeline || undefined,
       preferredContact: form.preferredContact,
@@ -176,20 +242,23 @@ export function InquiryForm({
     };
   }
 
+  function focusErrors() {
+    requestAnimationFrame(() => errorSummaryRef.current?.focus());
+  }
+
   function goToNextStep() {
     if (step >= 2) return;
-    const allErrors = validateInquiry(buildPayload());
-    const stepErrors: FieldErrors<InquiryFieldName> = {};
-    if (step === 0) {
-      if (allErrors.name) stepErrors.name = allErrors.name;
-      if (allErrors.contactValue) stepErrors.contactValue = allErrors.contactValue;
+    const stepErrors: FieldErrors<InquiryFieldName | DiagnosisFieldName> = {};
+    if (step === 0 && !answers.goals.length && !hasInitialSelection) {
+      stepErrors.goals = "دست‌کم یک دغدغه یا هدف را انتخاب کنید.";
     }
-    if (step === 1 && allErrors.needDescription) {
-      stepErrors.needDescription = allErrors.needDescription;
+    if (step === 1) {
+      const allErrors = validateInquiry(buildPayload());
+      if (allErrors.needDescription) stepErrors.needDescription = allErrors.needDescription;
     }
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length > 0) {
-      errorSummaryRef.current?.focus();
+      focusErrors();
       return;
     }
     setStep((current) => current + 1);
@@ -198,14 +267,18 @@ export function InquiryForm({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "submitting") return;
+    if (step < 2) {
+      goToNextStep();
+      return;
+    }
 
     const payload = buildPayload();
-
     const nextErrors = validateInquiry(payload);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      errorSummaryRef.current?.focus();
+      if (nextErrors.needDescription && !nextErrors.name && !nextErrors.contactValue) setStep(1);
+      focusErrors();
       return;
     }
 
@@ -226,10 +299,11 @@ export function InquiryForm({
     const selectedCategory = categories.find(
       (category) => category.slug === form.serviceCategory,
     );
+    const pickedTitles = services.filter((service) => finalServiceSlugs.includes(service.slug)).map((service) => service.title);
     return (
       <FormSuccessPanel
         title="درخواست شما ثبت شد"
-        description="بر اساس اطلاعات ثبت‌شده، درخواست شما بررسی و برای هماهنگی مرحله بعد با شما تماس گرفته می‌شود."
+        description="پاسخ‌های نیازسنجی و خدمات انتخابی شما به کارشناس رسید. برای هماهنگی مرحله بعد با شما تماس می‌گیریم."
         referenceId={result.referenceId}
         details={[
           { label: "نام", value: form.name },
@@ -238,6 +312,7 @@ export function InquiryForm({
             value:
               selectedService?.title ??
               initialPackage?.title ??
+              (pickedTitles.length ? pickedTitles.slice(0, 3).join("، ") : undefined) ??
               selectedCategory?.title ??
               "بررسی نیاز کسب‌وکار",
           },
@@ -251,6 +326,9 @@ export function InquiryForm({
         secondaryAction={{ label: "بازگشت به صفحه اصلی", href: "/" }}
         onReset={() => {
           setForm(buildInitialState());
+          setAnswers(initialAnswers);
+          setPickedServices(initialPicked);
+          setStep(0);
           setErrors({});
           setResult(null);
           setStatus("idle");
@@ -259,13 +337,16 @@ export function InquiryForm({
     );
   }
 
-  const errorList = Object.entries(errors) as [InquiryFieldName, string][];
+  const errorList = Object.entries(errors) as [InquiryFieldName | DiagnosisFieldName, string][];
   const steps = [
-    { title: "راه ارتباطی", shortTitle: "ارتباط", icon: UserRound },
-    { title: "نیاز شما", shortTitle: "نیاز", icon: ClipboardList },
-    { title: "جزئیات تکمیلی", shortTitle: "تکمیلی", icon: Sparkles },
+    { title: "نیازسنجی سریع", shortTitle: "نیازسنجی", icon: Sparkles },
+    { title: "پیشنهاد و جزئیات", shortTitle: "پیشنهاد", icon: ClipboardList },
+    { title: "ثبت و راه ارتباطی", shortTitle: "ثبت", icon: UserRound },
   ];
   const CurrentStepIcon = steps[step].icon;
+  const pickedTotal = services
+    .filter((service) => pickedServices.includes(service.slug) && service.priceAmount && service.priceType !== "quote")
+    .reduce((sum, service) => sum + (service.priceAmount ?? 0), 0);
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
@@ -329,18 +410,72 @@ export function InquiryForm({
       <section key={step} className={cn(styles.stepPanel, "rounded-2xl border border-blue-100 bg-white p-4 shadow-sm shadow-blue-950/[0.03] sm:p-6")} aria-labelledby="request-step-heading">
         <h3 id="request-step-heading" className="sr-only">{steps[step].title}</h3>
         {step === 0 ? (
-          <div className="flex flex-col gap-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <TextField id="request-name" label="نام و نام خانوادگی" required autoComplete="name" value={form.name} error={errors.name} onChange={(event) => update("name", event.target.value)} />
-              <TextField id="request-contactValue" label={form.preferredContact === "email" ? "ایمیل" : "شماره تماس"} required dir={form.preferredContact === "email" ? "ltr" : "rtl"} inputMode={form.preferredContact === "email" ? "email" : "tel"} autoComplete={form.preferredContact === "email" ? "email" : "tel"} placeholder={form.preferredContact === "email" ? "name@example.com" : "۰۹۱۲۳۴۵۶۷۸۹"} value={form.contactValue} error={errors.contactValue} onChange={(event) => update("contactValue", event.target.value)} />
-            </div>
-            <RadioGroupField legend="روش تماس ترجیحی" name="preferred-contact" required options={contactMethodOptions} value={form.preferredContact} onChange={(value) => update("preferredContact", value as PreferredContactMethod)} />
-            <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">اطلاعات تماس فقط برای پیگیری همین درخواست استفاده می‌شود.</p>
+          <div className="flex flex-col gap-6">
+            <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">با چند کلیک بگویید کجای کار هستید؛ بر اساس پاسخ‌ها، خدمات مناسب را پیشنهاد می‌دهیم و کارشناس با دید روشن‌تری تماس می‌گیرد.</p>
+            <ChoiceGroup
+              id="request-businessType"
+              legend="کسب‌وکار شما"
+              choices={businessTypes.map((type) => ({ id: type, label: type }))}
+              selected={form.businessType ? [form.businessType] : []}
+              onToggle={(id) => changeBusinessType(form.businessType === id ? "" : id)}
+            />
+            <ChoiceGroup
+              id="request-stage"
+              legend={config.stageQuestion}
+              choices={config.stages}
+              selected={answers.stage ? [answers.stage] : []}
+              onToggle={(id) => updateAnswers({ ...answers, stage: answers.stage === id ? "" : id })}
+              variant="cards"
+            />
+            <ChoiceGroup
+              id="request-goals"
+              legend={config.goalQuestion}
+              hint="می‌توانید چند مورد را انتخاب کنید."
+              required={!hasInitialSelection}
+              error={errors.goals}
+              choices={config.goals}
+              selected={answers.goals}
+              onToggle={(id) => updateAnswers({ ...answers, goals: toggleGoal(answers.goals, id) })}
+            />
+            <ChoiceGroup
+              id="request-assets"
+              legend={config.assetQuestion}
+              hint="آنچه دارید را پیشنهاد نمی‌کنیم."
+              choices={config.assets}
+              selected={answers.assets}
+              onToggle={(id) => updateAnswers({ ...answers, assets: toggleAsset(answers.assets, id) })}
+            />
           </div>
         ) : null}
 
         {step === 1 ? (
           <div className="flex flex-col gap-5">
+            {recommended.length > 0 ? (
+              <fieldset className="rounded-xl border border-blue-200 bg-gradient-to-l from-blue-50 to-white p-4">
+                <legend className="sr-only">خدمات پیشنهادی بر اساس نیازسنجی</legend>
+                <p className="flex items-center gap-2 text-sm font-bold text-blue-950"><Sparkles size={17} aria-hidden="true" />پیشنهاد ما بر اساس پاسخ‌های شما</p>
+                <p className="mt-1 text-xs leading-6 text-blue-800">هر موردی را که لازم ندارید، بردارید.</p>
+                <ul className="mt-3 grid gap-2">
+                  {recommended.map((slug) => {
+                    const service = services.find((item) => item.slug === slug);
+                    if (!service) return null;
+                    const checked = pickedServices.includes(slug);
+                    return (
+                      <li key={slug}>
+                        <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors", checked ? "border-blue-300 bg-white" : "border-slate-200 bg-slate-50 text-slate-500")}>
+                          <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={checked} onChange={() => setPickedServices((current) => checked ? current.filter((item) => item !== slug) : [...current, slug])} />
+                          <span className="flex-1 font-semibold">{service.title}</span>
+                          <span className="text-xs text-slate-500">{formatServicePrice(service)}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {pickedTotal > 0 ? <p className="mt-3 text-xs leading-6 text-blue-900">جمع تقریبی موارد انتخاب‌شده: <strong>{formatServicePrice({ priceType: "from", priceAmount: pickedTotal })}</strong>؛ برآورد نهایی پس از بررسی اعلام می‌شود.</p> : null}
+              </fieldset>
+            ) : answers.goals.length > 0 ? (
+              <p className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-sm leading-7 text-blue-900">پاسخ‌های شما ثبت شد. کارشناس ما پس از گفت‌وگوی کوتاه، ترکیب مناسب خدمات را پیشنهاد می‌دهد.</p>
+            ) : null}
             {initialCartPackages.map((pkg) => (
               <section key={pkg.slug} className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
                 <Link href={`/packages/${pkg.slug}`} className="font-bold text-primary">بستهٔ {pkg.title}</Link>
@@ -361,28 +496,39 @@ export function InquiryForm({
             ) : initialService ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft/60 px-4 py-3.5"><p className="text-sm text-foreground"><span className="font-semibold">خدمت انتخاب‌شده:</span> {initialService.title}</p><Link href={`/services/${initialService.slug}`} className="text-xs font-semibold text-primary underline-offset-4 hover:underline">مشاهده جزئیات</Link></div>
             ) : null}
-            <TextAreaField id="request-needDescription" label="توضیح نیاز کسب‌وکار" required hint="وضعیت فعلی، هدف و هر محدودیتی که مهم است را در چند خط بنویسید." placeholder="مثال: فروشگاه ما سایت ندارد و مشتریان برای استعلام قیمت تماس می‌گیرند؛ می‌خواهیم فرم استعلام آنلاین داشته باشیم…" value={form.needDescription} error={errors.needDescription} onChange={(event) => update("needDescription", event.target.value)} />
-            {!initialService && !initialPackage ? (
+            <TextAreaField
+              id="request-needDescription"
+              label={hasStructuredNeed ? "توضیح بیشتر" : "توضیح نیاز کسب‌وکار"}
+              required={!hasStructuredNeed}
+              optional={hasStructuredNeed}
+              hint={hasStructuredNeed ? "اگر نکتهٔ خاصی هست (سلیقه، نمونهٔ مدنظر، محدودیت زمانی) بنویسید؛ وگرنه همین پاسخ‌ها کافی است." : "وضعیت فعلی، هدف و هر محدودیتی که مهم است را در چند خط بنویسید."}
+              placeholder="مثال: سالن ما تازه افتتاح شده و هنوز لوگو نداریم؛ رنگ‌های روشن و مینیمال را دوست داریم…"
+              value={form.needDescription}
+              error={errors.needDescription}
+              onChange={(event) => update("needDescription", event.target.value)}
+            />
+            {!initialService && !initialPackage && !finalServiceSlugs.length && !answers.goals.length ? (
               <div className="grid gap-5 sm:grid-cols-2">
                 <SelectField id="request-category" label="حوزه خدمت" optional hint="اگر مطمئن نیستید، خالی بگذارید" placeholderOption="انتخاب نشده" options={categoryOptions} value={form.serviceCategory} onChange={(event) => handleCategoryChange(event.target.value)} />
                 <SelectField id="request-service" label="خدمت مشخص" optional placeholderOption="انتخاب نشده" options={serviceOptions} value={form.serviceSlug} onChange={(event) => handleServiceChange(event.target.value)} />
               </div>
             ) : null}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <SelectField id="request-budget" label="بودجه تقریبی" optional placeholderOption="انتخاب نشده" options={budgetRanges.map((range) => ({ value: range, label: range }))} value={form.budgetRange} onChange={(event) => update("budgetRange", event.target.value)} />
+              <SelectField id="request-timeline" label="زمان‌بندی مورد انتظار" optional placeholderOption="انتخاب نشده" options={timelineOptions.map((option) => ({ value: option, label: option }))} value={form.timeline} onChange={(event) => update("timeline", event.target.value)} />
+            </div>
           </div>
         ) : null}
 
         {step === 2 ? (
           <div className="flex flex-col gap-5">
-            <p className="rounded-xl border border-sky-100 bg-sky-50/70 px-4 py-3 text-sm leading-7 text-slate-700">اگر این چند مورد را هم بگویید، کمکمان می‌کنید پیشنهاد دقیق‌تر و مناسب‌تری برایتان آماده کنیم.</p>
             <div className="grid gap-5 sm:grid-cols-2">
-              <TextField id="request-business-name" label="نام کسب‌وکار" optional autoComplete="organization" value={form.businessName} onChange={(event) => update("businessName", event.target.value)} />
-              <SelectField id="request-business-type" label="نوع کسب‌وکار" optional hint="اگر مطمئن نیستید، خالی بگذارید" placeholderOption="انتخاب کنید" options={businessTypes.map((type) => ({ value: type, label: type }))} value={form.businessType} onChange={(event) => update("businessType", event.target.value)} />
+              <TextField id="request-name" label="نام و نام خانوادگی" required autoComplete="name" value={form.name} error={errors.name} onChange={(event) => update("name", event.target.value)} />
+              <TextField id="request-contactValue" label={form.preferredContact === "email" ? "ایمیل" : "شماره تماس"} required dir={form.preferredContact === "email" ? "ltr" : "rtl"} inputMode={form.preferredContact === "email" ? "email" : "tel"} autoComplete={form.preferredContact === "email" ? "email" : "tel"} placeholder={form.preferredContact === "email" ? "name@example.com" : "۰۹۱۲۳۴۵۶۷۸۹"} value={form.contactValue} error={errors.contactValue} onChange={(event) => update("contactValue", event.target.value)} />
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <SelectField id="request-budget" label="بودجه تقریبی" optional placeholderOption="انتخاب نشده" options={budgetRanges.map((range) => ({ value: range, label: range }))} value={form.budgetRange} onChange={(event) => update("budgetRange", event.target.value)} />
-              <SelectField id="request-timeline" label="زمان‌بندی مورد انتظار" optional placeholderOption="انتخاب نشده" options={timelineOptions.map((option) => ({ value: option, label: option }))} value={form.timeline} onChange={(event) => update("timeline", event.target.value)} />
-            </div>
-            <p className="text-xs leading-6 text-secondary-foreground">می‌توانید این موارد را خالی بگذارید و درخواست را ثبت کنید.</p>
+            <TextField id="request-business-name" label={industrySlug === "beauty-salons" ? "نام سالن" : "نام کسب‌وکار"} optional autoComplete="organization" value={form.businessName} onChange={(event) => update("businessName", event.target.value)} />
+            <RadioGroupField legend="روش تماس ترجیحی" name="preferred-contact" required options={contactMethodOptions} value={form.preferredContact} onChange={(value) => update("preferredContact", value as PreferredContactMethod)} />
+            <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">مشاورهٔ اولیه رایگان است و ثبت درخواست هیچ تعهدی ایجاد نمی‌کند. اطلاعات تماس فقط برای پیگیری همین درخواست استفاده می‌شود.</p>
           </div>
         ) : null}
       </section>
@@ -394,5 +540,64 @@ export function InquiryForm({
         </div>
       </div>
     </form>
+  );
+}
+
+function ChoiceGroup({
+  id,
+  legend,
+  hint,
+  error,
+  required,
+  choices,
+  selected,
+  onToggle,
+  variant = "chips",
+}: {
+  id: string;
+  legend: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  choices: DiagnosisChoice[];
+  selected: string[];
+  onToggle: (id: string) => void;
+  variant?: "chips" | "cards";
+}) {
+  return (
+    <fieldset id={id} tabIndex={-1} aria-describedby={error ? `${id}-error` : undefined} className="outline-none">
+      <legend className="text-sm font-semibold text-foreground">
+        {legend}
+        {required ? <span className="ms-1 text-danger" aria-hidden="true">*</span> : null}
+        {hint ? <span className="ms-2 text-xs font-medium text-secondary-foreground">{hint}</span> : null}
+      </legend>
+      <div className={cn("mt-2.5", variant === "cards" ? "grid gap-2 sm:grid-cols-3" : "flex flex-wrap gap-2")}>
+        {choices.map((choice) => {
+          const active = selected.includes(choice.id);
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onToggle(choice.id)}
+              className={cn(
+                "rounded-xl border text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+                variant === "cards" ? "flex flex-col gap-1 p-3" : "inline-flex items-center gap-1.5 px-3.5 py-2 text-sm",
+                active
+                  ? "border-primary bg-primary-soft font-semibold text-primary shadow-sm"
+                  : "border-border-strong bg-white text-secondary-foreground hover:border-primary/50",
+              )}
+            >
+              <span className={cn("inline-flex items-center gap-1.5", variant === "cards" && "text-sm font-bold text-foreground")}>
+                {active ? <Check className="size-3.5 shrink-0 text-primary" aria-hidden="true" /> : null}
+                {choice.label}
+              </span>
+              {variant === "cards" && choice.hint ? <span className="text-xs font-normal leading-5 text-secondary-foreground">{choice.hint}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+      {error ? <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium leading-6 text-danger">{error}</p> : null}
+    </fieldset>
   );
 }

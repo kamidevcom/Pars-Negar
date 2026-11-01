@@ -1,12 +1,17 @@
 import { siteConfig } from "@/data/site-config";
+import type { ContactConfiguration } from "@/lib/types";
 
 export function absoluteSiteUrl(path: string) {
   return new URL(path, siteConfig.siteUrl).toString();
 }
 
-export function getSiteStructuredData() {
+export function getSiteStructuredData(contact: ContactConfiguration) {
   const organizationId = absoluteSiteUrl("/#organization");
   const websiteId = absoluteSiteUrl("/#website");
+  const telephones = contact.channels
+    .filter((channel) => channel.href?.startsWith("tel:"))
+    .map((channel) => channel.href!.slice(4));
+  const socialLinks = contact.socials.filter((social) => social.configured).map((social) => social.href);
 
   return {
     "@context": "https://schema.org",
@@ -20,7 +25,7 @@ export function getSiteStructuredData() {
         logo: absoluteSiteUrl("/brand/pars-negar-mark.svg"),
         image: absoluteSiteUrl("/images/covers/services-header-hq.webp"),
         description: siteConfig.description,
-        telephone: ["+989385631522", "+989158345457"],
+        telephone: telephones,
         address: {
           "@type": "PostalAddress",
           streetAddress: "بلوار معلم، معلم ۱۹",
@@ -32,10 +37,10 @@ export function getSiteStructuredData() {
           "@type": "Country",
           name: "ایران",
         },
-        sameAs: ["https://www.instagram.com/pars.negar.co/"],
+        sameAs: socialLinks,
         contactPoint: {
           "@type": "ContactPoint",
-          telephone: "+989385631522",
+          telephone: telephones[0],
           contactType: "customer service",
           availableLanguage: ["Persian"],
           hoursAvailable: {

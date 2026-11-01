@@ -84,12 +84,12 @@ export default async function HomePage() {
 
       <PopularServicesCarousel services={popularServices} />
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.categoriesBand}`}>
         <Container>
           <SectionHeading
+            className={styles.heading}
             eyebrow="حوزه‌های خدمت"
-            title="چهار مسیر که با هم یک راهکار کامل می‌سازند"
-            description="هر مسیر به‌تنهایی هم قابل سفارش است؛ اما وقتی با هم چیده شوند، کسب‌وکار شما یک چهره و یک مسیر منسجم دارد."
+            title="چهار حوزه، یک راهکار منسجم"
             action={{ label: "مشاهده همه خدمات", href: "/services" }}
           />
           <HomeServices items={serviceCountByCategory} />
@@ -112,6 +112,7 @@ export default async function HomePage() {
       <section className={`${styles.section} ${styles.packages}`}>
         <Container>
           <SectionHeading
+            className={styles.heading}
             eyebrow="بسته‌های خدمت"
             title="بسته‌های آماده بر اساس نیاز، نه فقط فهرست خدمات"
             description="بسته‌ها ترکیبی از خدمات مرتبط هستند تا به‌جای سفارش‌های پراکنده، مسیر مشخصی را شروع کنید."
@@ -128,9 +129,10 @@ export default async function HomePage() {
       <section className={`${styles.section} ${styles.portfolio}`}>
         <Container>
           <SectionHeading
+            className={styles.heading}
             eyebrow="نمونه‌کارها"
             title="پروژه‌های نمایشی؛ برای اینکه ساختار کار را ببینید"
-            description="این نمونه‌ها وضعیت ساختگی و برچسب‌گذاری‌شده هستند و ادعای کار برای مشتری واقعی ندارند. هدف، نمایش مسیر و خروجی هر پروژه است."
+            description="چند پروژه واقعی در طراحی، چاپ، وب و سیستم‌های کسب‌وکار؛ اطلاعات هویتی برای حفظ حریم مشتریان حذف یا تغییر داده شده است."
             action={{ label: "مشاهده همه نمونه‌کارها", href: "/portfolio" }}
           />
           <div className={styles.portfolioGrid}>
@@ -148,6 +150,7 @@ export default async function HomePage() {
       <section className={`${styles.section} ${styles.whySection}`}>
         <Container>
           <SectionHeading
+            className={styles.heading}
             eyebrow="چرا پارس نگار"
             title="هماهنگی کامل، از نیازسنجی تا تحویل"
             description="به‌جای هماهنگی چند تأمین‌کننده، یک نقطه ارتباط دارید و خروجی‌ها با هم هماهنگ تحویل داده می‌شوند."
@@ -161,6 +164,7 @@ export default async function HomePage() {
         <Container>
           <div className={styles.industryShowcase}>
             <SectionHeading
+              className={styles.heading}
               eyebrow="حوزه‌های فعالیت"
               title="راهکار متناسب با دنیای کسب‌وکار شما"
               description="حوزهٔ فعالیتتان را انتخاب کنید تا چالش‌های رایج و خدمات مناسب آن را ببینید."
@@ -196,6 +200,7 @@ export default async function HomePage() {
       <section className={`${styles.section} ${styles.articles}`}>
         <Container>
           <SectionHeading
+            className={styles.heading}
             eyebrow="مجله پارس نگار"
             title="راهنمای عملی برای کسب‌وکارهای در حال رشد"
             description="مقالات کوتاه درباره برند، چاپ، وب و بهبود فرایندها؛ با زبان ساده و مثال‌های محلی."
