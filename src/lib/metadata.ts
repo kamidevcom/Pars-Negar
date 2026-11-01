@@ -21,6 +21,8 @@ export function createPageMetadata({
   const url = siteConfig.siteUrl
     ? new URL(path, siteConfig.siteUrl).toString()
     : undefined;
+  // Version query helps messengers refresh a previously cached cover.
+  const imageUrl = image.includes("?") ? image : `${image}?v=20261101`;
 
   return {
     title,
@@ -35,8 +37,10 @@ export function createPageMetadata({
       type: openGraphType,
       url,
       images: [{
-        url: image,
-        ...(image.startsWith("/images/og/") ? { width: 1200, height: 630 } : {}),
+        url: imageUrl,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
         alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
       }],
     },
@@ -44,7 +48,7 @@ export function createPageMetadata({
       card: "summary_large_image",
       title: title ? `${title} | ${siteConfig.name}` : siteConfig.name,
       description,
-      images: [image],
+      images: [imageUrl],
     },
   };
 }

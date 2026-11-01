@@ -61,11 +61,40 @@ export function isAdminRequest(request: NextRequest) {
   return verifyAdminSession(request.cookies.get(ADMIN_COOKIE_NAME)?.value);
 }
 
+function requestHost(request: NextRequest) {
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = (forwarded || request.headers.get("host") || "").split(",")[0]?.trim();
+  return host.toLowerCase();
+}
+
+function requestIsHttps(request: NextRequest) {
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (proto === "https") return true;
+  if (proto === "http") return false;
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return process.env.NODE_ENV === "production";
+  }
+}
+
+/** Cookie Secure flag must follow the public request scheme behind Liara/Vercel proxies. */
+export function adminCookieSecure(request: NextRequest) {
+  return requestIsHttps(request);
+}
+
+/**
+ * Behind reverse proxies, `request.url` can be an internal http origin while the
+ * browser Origin is the public https domain. Compare against Host / X-Forwarded-Host.
+ */
 export function isSameOriginRequest(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   try {
-    return new URL(origin).origin === new URL(request.url).origin;
+    const originHost = new URL(origin).host.toLowerCase();
+    const host = requestHost(request);
+    if (!host) return false;
+    return originHost === host || originHost.split(":")[0] === host.split(":")[0];
   } catch {
     return false;
   }

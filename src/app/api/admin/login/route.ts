@@ -5,6 +5,7 @@ import { writeAdminAudit } from "@/lib/server/admin-audit";
 import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_MAX_AGE_SECONDS,
+  adminCookieSecure,
   createAdminSession,
   isAdminConfigured,
   isAdminRequest,
@@ -68,11 +69,15 @@ export async function POST(request: NextRequest) {
   }
 
   const response = json({ authenticated: true });
-  await writeAdminAudit("admin.login", "admin", "admin");
+  try {
+    await writeAdminAudit("admin.login", "admin", "admin");
+  } catch (error) {
+    console.error("[api/admin/login] audit write failed after successful auth.", error);
+  }
   response.cookies.set(ADMIN_COOKIE_NAME, createAdminSession(), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: adminCookieSecure(request),
+    sameSite: "lax",
     path: "/",
     maxAge: ADMIN_SESSION_MAX_AGE_SECONDS,
   });
@@ -84,8 +89,8 @@ export async function DELETE(request: NextRequest) {
   const response = json({ authenticated: false });
   response.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: adminCookieSecure(request),
+    sameSite: "lax",
     path: "/",
     maxAge: 0,
   });

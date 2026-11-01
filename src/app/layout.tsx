@@ -40,9 +40,10 @@ export const metadata: Metadata = {
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
     images: [{
-      url: "/images/og/default.jpg",
+      url: "/images/og/default.jpg?v=20261101",
       width: 1200,
       height: 630,
+      type: "image/jpeg",
       alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
     }],
   },
@@ -50,7 +51,11 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
-    images: ["/images/og/default.jpg"],
+    images: ["/images/og/default.jpg?v=20261101"],
+  },
+  other: {
+    "og:image:width": "1200",
+    "og:image:height": "630",
   },
   formatDetection: {
     telephone: false,
