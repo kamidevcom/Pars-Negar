@@ -22,7 +22,7 @@ export function createPageMetadata({
     ? new URL(path, siteConfig.siteUrl).toString()
     : undefined;
   // Version query helps messengers refresh a previously cached cover.
-  const imageUrl = image.includes("?") ? image : `${image}?v=20261101`;
+  const imageUrl = image.includes("?") ? image : `${image}?v=20261101b`;
 
   return {
     title,

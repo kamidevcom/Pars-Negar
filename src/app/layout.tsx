@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
     images: [{
-      url: "/images/og/default.jpg?v=20261101",
+      url: "/images/og/default.jpg?v=20261101b",
       width: 1200,
       height: 630,
       type: "image/jpeg",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `طراحی، چاپ و فناوری کسب‌وکار | ${siteConfig.name}`,
     description: siteConfig.description,
-    images: ["/images/og/default.jpg?v=20261101"],
+    images: ["/images/og/default.jpg?v=20261101b"],
   },
   other: {
     "og:image:width": "1200",
