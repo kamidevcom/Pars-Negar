@@ -79,7 +79,7 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
     });
   } catch (error) {
     cacheLife("minutes");
-    console.error("[catalog] Could not read services; using the bundled catalog without prices.", error);
+    console.error("[catalog] Could not read services; using the bundled catalog.", error);
     return fallbackServices;
   }
 }
