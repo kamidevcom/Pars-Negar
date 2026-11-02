@@ -31,13 +31,9 @@ interface PackageItemRow {
   sort_order: number;
 }
 
-// The bundled catalog can lag behind prices edited in the admin panel, so the
-// database-outage fallback never shows a price.
-const fallbackServices: Service[] = localServices.map((service) => ({
-  ...service,
-  priceType: "quote",
-  priceAmount: undefined,
-}));
+// Prefer the bundled catalog (with prices) when the database is unreachable —
+// especially during Docker image builds before runtime env is available.
+const fallbackServices: Service[] = localServices;
 
 export async function readServicesFromDatabase(): Promise<Service[]> {
   "use cache";

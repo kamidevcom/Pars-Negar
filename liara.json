@@ -1,12 +1,12 @@
 {
-  "app": "pars",
-  "platform": "next",
+  "app": "pars-docker",
+  "platform": "docker",
   "port": 3000,
   "build": {
-    "location": "iran"
+    "location": "iran",
+    "dockerfile": "./Dockerfile"
   },
-  "next": {
-    "nodeVersion": "22",
-    "mirror": true
+  "docker": {
+    "timezone": "Asia/Tehran"
   }
 }
