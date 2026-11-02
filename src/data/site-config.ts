@@ -10,9 +10,15 @@ export const siteConfig = {
   tagline: "از نیاز تا راهکار، از ایده تا اجرا",
   supportingTagline: "یک مسیر منسجم برای توسعه کسب‌وکار شما",
   description:
-    "پارس نگار با تحلیل نیاز کسب‌وکار، طراحی هویت بصری، چاپ، وب‌سایت و سیستم‌های مدیریتی، مسیر منسجمی از انتخاب راهکار تا اجرا و تحویل فراهم می‌کند.",
+    "پارس نگار در مشهد ارائه‌دهنده طراحی لوگو، هویت بصری، چاپ تبلیغاتی، طراحی سایت و سیستم‌سازی کسب‌وکار است. برای بررسی نیاز و دریافت مشاوره اقدام کنید.",
   siteUrl: "https://pars-negar-co.ir",
   defaultOgLocale: "fa_IR",
+  /** eNamad trust seal code once issued; domain verification id used until then. */
+  enamad: {
+    enabled: true,
+    code: "4270887",
+    href: "https://trustseal.enamad.ir/?id=4270887&Code=4270887",
+  },
 };
 
 export const mainNav: NavItem[] = [
@@ -75,8 +81,12 @@ export const contactConfig: ContactConfiguration = {
       configured: true,
     },
   ],
-  mapConfigured: false,
-  mapNote: "",
+  mapConfigured: true,
+  mapNote: "مشهد، بلوار معلم، معلم ۱۹ — مراجعه با هماهنگی قبلی",
+  mapEmbedUrl:
+    "https://www.google.com/maps?q=%D9%85%D8%B4%D9%87%D8%AF%D8%8C+%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D9%85%D8%B9%D9%84%D9%85%D8%8C+%D9%85%D8%B9%D9%84%D9%85+%DB%B1%DB%B9&output=embed",
+  mapLinkUrl:
+    "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B4%D9%87%D8%AF%D8%8C+%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D9%85%D8%B9%D9%84%D9%85%D8%8C+%D9%85%D8%B9%D9%84%D9%85+%DB%B1%DB%B9",
 };
 
 export const budgetRanges = [

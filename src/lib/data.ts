@@ -107,9 +107,21 @@ export async function getFeaturedPortfolioProjects(): Promise<
 }
 
 export async function getArticles(): Promise<Article[]> {
-  return mergeManagedContent("article", [...articles].sort(
+  const sortedDefaults = [...articles].sort(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  ));
+  );
+  const merged = await mergeManagedContent("article", sortedDefaults);
+  const localById = new Map(articles.map((article) => [article.id, article]));
+  return merged
+    .map((item) => {
+      const local = localById.get(item.id);
+      return local ? { ...item, ...local } : item;
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt ?? b.publishedAt).getTime() -
+        new Date(a.updatedAt ?? a.publishedAt).getTime(),
+    );
 }
 
 export async function getFeaturedArticle(): Promise<Article | undefined> {
@@ -136,7 +148,12 @@ export async function getArticleCategoryNames(): Promise<string[]> {
 }
 
 export async function getFaqs(): Promise<FAQItem[]> {
-  return mergeManagedContent("faq", faqs);
+  const merged = await mergeManagedContent("faq", faqs);
+  const localById = new Map(faqs.map((faq) => [faq.id, faq]));
+  return merged.map((item) => {
+    const local = localById.get(item.id);
+    return local ? { ...item, ...local } : item;
+  });
 }
 
 export async function getFaqsForService(
@@ -145,9 +162,15 @@ export async function getFaqsForService(
 ): Promise<FAQItem[]> {
   const faqs = await getFaqs();
   const specific = faqs.filter((faq) => faq.serviceSlug === service.slug);
-  const general = faqs.filter((faq) => faq.category === "general");
-  const pricing = faqs.filter((faq) => faq.category === "services-pricing");
-  return [...specific, ...general.slice(0, 2), ...pricing.slice(0, 1)].slice(0, limit);
+  const general = faqs.filter((faq) => !faq.serviceSlug && faq.category === "general");
+  // Prefer service-specific pricing FAQs; only fall back to the shared pricing FAQ.
+  const sharedPricing = faqs.filter(
+    (faq) => !faq.serviceSlug && faq.category === "services-pricing" && faq.id === "faq-pricing",
+  );
+  return [...specific, ...general.slice(0, 1), ...sharedPricing.slice(0, specific.length ? 0 : 1)].slice(
+    0,
+    limit,
+  );
 }
 
 export async function getFaqsForPackage(
@@ -157,7 +180,9 @@ export async function getFaqsForPackage(
   const faqs = await getFaqs();
   const specific = faqs.filter((faq) => faq.packageSlug === pkg.slug);
   const process = faqs.filter((faq) => faq.category === "process-timeline");
-  const pricing = faqs.filter((faq) => faq.category === "services-pricing");
+  const pricing = faqs.filter(
+    (faq) => !faq.serviceSlug && faq.category === "services-pricing" && faq.id === "faq-pricing",
+  );
   return [...specific, ...process.slice(0, 2), ...pricing.slice(0, 1)].slice(0, limit);
 }
 

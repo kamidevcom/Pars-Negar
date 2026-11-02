@@ -28,6 +28,8 @@ import {
 import { createPageMetadata } from "@/lib/metadata";
 import { formatServicePrice } from "@/lib/format";
 import { serviceCoverSrc } from "@/lib/covers";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getFaqPageStructuredData, getServiceStructuredData } from "@/lib/structured-data";
 
 export async function generateStaticParams() {
   const services = await getServices();
@@ -43,8 +45,8 @@ export async function generateMetadata(
     return createPageMetadata({ title: "خدمت پیدا نشد", path: "/services" });
   }
   return createPageMetadata({
-    title: service.title,
-    description: service.summary,
+    title: service.seoTitle ?? service.title,
+    description: service.seoDescription ?? service.summary,
     path: `/services/${service.slug}`,
   });
 }
@@ -84,8 +86,13 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
     .filter((item) => item.slug !== service.slug)
     .slice(0, 5);
 
+  const serviceSchema = getServiceStructuredData(service);
+  const faqSchema = getFaqPageStructuredData(faqs);
+
   return (
     <>
+      <JsonLd data={serviceSchema} />
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
       <PageHero
         breadcrumbPath={`/services/${service.slug}`}
         breadcrumbs={[

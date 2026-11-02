@@ -1,5 +1,5 @@
 import { siteConfig } from "@/data/site-config";
-import type { ContactConfiguration } from "@/lib/types";
+import type { ContactConfiguration, FAQItem, Service } from "@/lib/types";
 
 export function absoluteSiteUrl(path: string) {
   return new URL(path, siteConfig.siteUrl).toString();
@@ -33,16 +33,23 @@ export function getSiteStructuredData(contact: ContactConfiguration) {
           addressRegion: "خراسان رضوی",
           addressCountry: "IR",
         },
-        areaServed: {
-          "@type": "Country",
-          name: "ایران",
-        },
+        areaServed: [
+          {
+            "@type": "City",
+            name: "مشهد",
+          },
+          {
+            "@type": "AdministrativeArea",
+            name: "خراسان رضوی",
+          },
+        ],
         sameAs: socialLinks,
         contactPoint: {
           "@type": "ContactPoint",
           telephone: telephones[0],
           contactType: "customer service",
-          availableLanguage: ["Persian"],
+          availableLanguage: ["Persian", "fa"],
+          areaServed: "IR",
           hoursAvailable: {
             "@type": "OpeningHoursSpecification",
             dayOfWeek: [
@@ -77,6 +84,7 @@ export function getArticleStructuredData({
   title,
   description,
   publishedAt,
+  updatedAt,
   author,
   imageUrl,
 }: {
@@ -84,6 +92,7 @@ export function getArticleStructuredData({
   title: string;
   description: string;
   publishedAt: string;
+  updatedAt?: string;
   author: string;
   imageUrl?: string;
 }) {
@@ -99,6 +108,7 @@ export function getArticleStructuredData({
     description,
     image: [image],
     datePublished: publishedAt,
+    dateModified: updatedAt ?? publishedAt,
     author: {
       "@type": "Organization",
       name: author,
@@ -119,4 +129,64 @@ export function getArticleStructuredData({
     },
     inLanguage: "fa-IR",
   };
+}
+
+export function getFaqPageStructuredData(faqs: FAQItem[]) {
+  if (!faqs.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function getServiceStructuredData(service: Service) {
+  const pageUrl = absoluteSiteUrl(`/services/${service.slug}`);
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.title,
+    description: service.seoDescription ?? service.summary,
+    url: pageUrl,
+    provider: {
+      "@type": "ProfessionalService",
+      "@id": absoluteSiteUrl("/#organization"),
+      name: siteConfig.name,
+    },
+    areaServed: [
+      { "@type": "City", name: "مشهد" },
+      { "@type": "AdministrativeArea", name: "خراسان رضوی" },
+    ],
+    serviceType: service.title,
+  };
+
+  if (
+    service.priceAmount &&
+    (service.priceType === "fixed" || service.priceType === "from")
+  ) {
+    data.offers = {
+      "@type": "Offer",
+      priceCurrency: "IRR",
+      price: service.priceAmount,
+      url: pageUrl,
+      availability: "https://schema.org/InStock",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: service.priceAmount,
+        priceCurrency: "IRR",
+        ...(service.priceType === "from"
+          ? { name: "قیمت شروع" }
+          : { name: "قیمت پایه" }),
+      },
+    };
+  }
+
+  return data;
 }

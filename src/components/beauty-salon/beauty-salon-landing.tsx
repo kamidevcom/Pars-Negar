@@ -152,7 +152,7 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
             <a href={phone.href} className={styles.ctaGhost}><Phone size={18} aria-hidden="true" /> سؤال دارید؟ تماس با <bdi dir="ltr">{phone.value}</bdi></a>
           ) : null}
           {hours ? <small>ساعت پاسخ‌گویی: {hours}</small> : null}
-        </div>
+    </div>
       </section>
 
       <div className={`${styles.sticky} ${stickyVisible ? styles.stickyOn : ""}`} aria-hidden={!stickyVisible}>

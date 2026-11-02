@@ -42,6 +42,10 @@ export interface Service {
   slug: string;
   categorySlug: ServiceCategorySlug;
   title: string;
+  /** Optional SEO title (document title); H1 stays `title`. */
+  seoTitle?: string;
+  /** Optional meta description; falls back to `summary`. */
+  seoDescription?: string;
   summary: string;
   intro: string[];
   problems: string[];
@@ -137,6 +141,7 @@ export interface Article {
   excerpt: string;
   category: string;
   publishedAt: string;
+  updatedAt?: string;
   readingMinutes: number;
   author: string;
   body: ArticleSection[];
@@ -172,6 +177,8 @@ export interface ContactConfiguration {
   socials: SocialLink[];
   mapConfigured: boolean;
   mapNote: string;
+  mapEmbedUrl?: string;
+  mapLinkUrl?: string;
 }
 
 export interface NavItem {

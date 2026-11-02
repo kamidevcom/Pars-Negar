@@ -25,7 +25,7 @@ export default function BlogPage(props: PageProps<"/blog">) {
         imageSrc="/images/covers/photos/website.webp"
         eyebrow="مجله پارس نگار"
         title="راهنمای عملی برای برند و کسب‌وکار شما"
-        description="مقالات این بخش نمونه و آموزشی هستند و برای نشان دادن ساختار محتوا تهیه شده‌اند. موضوعات حول چهار حوزه خدمت ما دسته‌بندی شده‌اند."
+        description="راهنماهای عملی درباره برند، چاپ، وب‌سایت و سیستم‌های کسب‌وکار — نوشته‌شده برای تصمیم‌گیری بهتر صاحبان کسب‌وکارهای در حال رشد."
       />
       <section className="py-10 md:py-14">
         <Container>

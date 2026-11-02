@@ -61,17 +61,26 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
       related.set(row.service_slug, list);
     }
     cacheLife("hours");
-    return (serviceRows as unknown as ServiceRow[]).map((row) => ({
-      ...row.content,
-      slug: row.slug,
-      categorySlug: row.category_slug,
-      timeline: row.timeline ?? undefined,
-      priceType: row.price_type,
-      priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
-      featured: row.is_featured,
-      relatedServiceSlugs: related.get(row.slug) ?? [],
-      updatedAt: new Date(row.updated_at).toISOString(),
-    }));
+    const localBySlug = new Map(localServices.map((service) => [service.slug, service]));
+    return (serviceRows as unknown as ServiceRow[]).map((row) => {
+      const local = localBySlug.get(row.slug);
+      return {
+        ...row.content,
+        // Prefer bundled SEO/copy fixes so production tracks the codebase.
+        ...(local?.seoTitle ? { seoTitle: local.seoTitle } : {}),
+        ...(local?.seoDescription ? { seoDescription: local.seoDescription } : {}),
+        ...(local?.pricingNote ? { pricingNote: local.pricingNote } : {}),
+        ...(local?.intro ? { intro: local.intro } : {}),
+        slug: row.slug,
+        categorySlug: row.category_slug,
+        timeline: row.timeline ?? local?.timeline ?? undefined,
+        priceType: row.price_type,
+        priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
+        featured: row.is_featured,
+        relatedServiceSlugs: related.get(row.slug) ?? [],
+        updatedAt: local?.updatedAt ?? new Date(row.updated_at).toISOString(),
+      };
+    });
   } catch (error) {
     cacheLife("minutes");
     console.error("[catalog] Could not read services; using the bundled catalog without prices.", error);

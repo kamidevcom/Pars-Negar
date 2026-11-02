@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryCard } from "@/components/services/category-card";
 import { PageHero } from "@/components/pages/page-hero";
@@ -13,7 +14,7 @@ import { toPersianDigits } from "@/lib/format";
 export const metadata = createPageMetadata({
   title: "درباره ما",
   description:
-    "پارس نگار خدمات طراحی و هویت بصری، چاپ، وب و سیستم‌های کسب‌وکار را با یک نقطه ارتباط و فرایند منظم ارائه می‌کند.",
+    "پارس نگار در مشهد خدمات طراحی لوگو، هویت بصری، چاپ، وب‌سایت و سیستم‌های کسب‌وکار را با یک نقطه ارتباط و فرایند منظم ارائه می‌کند.",
   path: "/about",
 });
 
@@ -153,6 +154,42 @@ export default async function AboutPage() {
             </ButtonLink>
           </div>
           <ProcessTimeline steps={processSteps} />
+        </Container>
+      </section>
+
+      <section className="border-y border-border bg-white py-10 md:py-14">
+        <Container>
+          <SectionHeading
+            eyebrow="پارس نگار در مشهد"
+            title="خدمات طراحی، چاپ و وب برای کسب‌وکارهای مشهد"
+            description="دفتر پارس نگار در بلوار معلم مشهد است. جلسات نیازسنجی حضوری یا آنلاین برگزار می‌شود و پروژه‌ها برای کسب‌وکارهای محلی و سراسر ایران قابل اجراست."
+          />
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { href: "/services/logo-design", label: "طراحی لوگو" },
+              { href: "/services/visual-identity", label: "هویت بصری" },
+              { href: "/services/corporate-website", label: "سایت شرکتی" },
+              { href: "/services/service-business-website", label: "سایت کسب‌وکار خدماتی" },
+              { href: "/services/business-card-print", label: "چاپ کارت ویزیت" },
+              { href: "/industries/beauty-salons", label: "طرح سالن‌های زیبایی" },
+            ].map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/30 hover:bg-primary-soft/40"
+                >
+                  {item.label}
+                  <ArrowLeft className="size-4 text-primary" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm leading-7 text-secondary-foreground">
+            نشانی: مشهد، بلوار معلم، معلم ۱۹ — مراجعه حضوری با هماهنگی قبلی.{" "}
+            <Link href="/contact" className="font-semibold text-primary hover:underline">
+              راه‌های تماس
+            </Link>
+          </p>
         </Container>
       </section>
 

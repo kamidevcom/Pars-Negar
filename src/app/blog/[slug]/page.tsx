@@ -76,6 +76,7 @@ async function ArticleDetail({
           title: article.title,
           description: article.excerpt,
           publishedAt: article.publishedAt,
+          updatedAt: article.updatedAt,
           author: article.author,
           imageUrl: article.imageUrl,
         })}

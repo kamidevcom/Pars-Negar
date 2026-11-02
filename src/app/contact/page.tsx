@@ -12,7 +12,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "تماس با ما",
   description:
-    "راه‌های ارتباط با پارس نگار، ساعات پاسخ‌گویی و فرم ارسال پیام برای طرح سؤال یا هماهنگی.",
+    "تماس با پارس نگار در مشهد، بلوار معلم. ساعات پاسخ‌گویی، نقشه و فرم پیام برای مشاوره طراحی، چاپ و وب.",
   path: "/contact",
 });
 
@@ -90,9 +90,32 @@ export default async function ContactPage() {
                 مراجعه حضوری
               </p>
               <p className="mt-2 text-xs leading-6 text-secondary-foreground">
-                {contactConfig.addressNote}
+                {contactConfig.mapNote || contactConfig.addressNote}
               </p>
+              {contactConfig.mapConfigured && contactConfig.mapLinkUrl ? (
+                <a
+                  href={contactConfig.mapLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex text-xs font-semibold text-primary hover:underline"
+                >
+                  باز کردن در نقشه گوگل
+                </a>
+              ) : null}
             </div>
+
+            {contactConfig.mapConfigured && contactConfig.mapEmbedUrl ? (
+              <div className="overflow-hidden rounded-xl border border-border bg-white shadow-card">
+                <iframe
+                  title="موقعیت دفتر پارس نگار روی نقشه"
+                  src={contactConfig.mapEmbedUrl}
+                  className="h-56 w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            ) : null}
 
             <div className="rounded-xl border border-border bg-white p-6 shadow-card">
               <p className="text-sm font-bold text-foreground">شبکه‌های اجتماعی</p>

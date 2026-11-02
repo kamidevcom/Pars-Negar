@@ -15,6 +15,8 @@ import { createPageMetadata } from "@/lib/metadata";
 import { buildFilterHref, readStringParam } from "@/lib/search-params";
 import { toPersianDigits } from "@/lib/format";
 import type { FAQCategorySlug } from "@/lib/types";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getFaqPageStructuredData } from "@/lib/structured-data";
 
 export const metadata = createPageMetadata({
   title: "پرسش‌های متداول",
@@ -75,6 +77,10 @@ async function FAQExplorer({
   const validGroup = activeGroup && groupOrder.includes(activeGroup) ? activeGroup : undefined;
 
   const [faqs, contactConfig] = await Promise.all([getFaqs(), getContactConfiguration()]);
+  const publicFaqs = faqs.filter((faq) => !faq.serviceSlug && !faq.packageSlug);
+  const faqSchema = getFaqPageStructuredData(
+    validGroup ? publicFaqs.filter((faq) => faq.category === validGroup) : publicFaqs,
+  );
 
   const chips: FilterChip[] = [
     {
@@ -91,26 +97,23 @@ async function FAQExplorer({
 
   const visibleGroups = validGroup ? [validGroup] : groupOrder;
 
-  const countsByGroup = {
-    total: faqs.length,
-  };
-
   return (
     <div className="flex flex-col gap-10">
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
       <FilterBar
         chipsLabel="دسته پرسش"
         chips={chips}
         resultSummary={
           validGroup
             ? `${toPersianDigits(
-                faqs.filter((faq) => faq.category === validGroup).length,
+                publicFaqs.filter((faq) => faq.category === validGroup).length,
               )} پرسش در دسته «${groupLabels[validGroup]}»`
-            : `${toPersianDigits(countsByGroup.total)} پرسش و پاسخ در دسترس است`
+            : `${toPersianDigits(publicFaqs.length)} پرسش و پاسخ در دسترس است`
         }
       />
 
       {visibleGroups.map((group) => {
-        const groupFaqs = faqs.filter((faq) => faq.category === group);
+        const groupFaqs = publicFaqs.filter((faq) => faq.category === group);
         if (groupFaqs.length === 0) {
           return (
             <EmptyState

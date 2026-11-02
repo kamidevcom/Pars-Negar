@@ -9,6 +9,9 @@ import {
   getServices,
 } from "@/lib/data";
 
+/** Fallback lastModified for pages without per-item timestamps. */
+const SITE_CONTENT_UPDATED_AT = "2026-11-03";
+
 const staticPaths = [
   "/",
   "/about",
@@ -38,13 +41,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
 
   const entries: { path: string; lastModified?: string }[] = [
-    ...staticPaths.map((path) => ({ path })),
-    ...categories.map((category) => ({ path: `/categories/${category.slug}` })),
-    ...services.map((service) => ({ path: `/services/${service.slug}`, lastModified: service.updatedAt })),
-    ...packages.map((pkg) => ({ path: `/packages/${pkg.slug}`, lastModified: pkg.updatedAt })),
-    ...industries.map((industry) => ({ path: `/industries/${industry.slug}` })),
-    ...projects.map((project) => ({ path: `/portfolio/${project.slug}` })),
-    ...articles.map((article) => ({ path: `/blog/${article.slug}`, lastModified: article.publishedAt })),
+    ...staticPaths.map((path) => ({ path, lastModified: SITE_CONTENT_UPDATED_AT })),
+    ...categories.map((category) => ({
+      path: `/categories/${category.slug}`,
+      lastModified: SITE_CONTENT_UPDATED_AT,
+    })),
+    ...services.map((service) => ({
+      path: `/services/${service.slug}`,
+      lastModified: service.updatedAt ?? SITE_CONTENT_UPDATED_AT,
+    })),
+    ...packages.map((pkg) => ({
+      path: `/packages/${pkg.slug}`,
+      lastModified: pkg.updatedAt ?? SITE_CONTENT_UPDATED_AT,
+    })),
+    ...industries.map((industry) => ({
+      path: `/industries/${industry.slug}`,
+      lastModified: SITE_CONTENT_UPDATED_AT,
+    })),
+    ...projects.map((project) => ({
+      path: `/portfolio/${project.slug}`,
+      lastModified: SITE_CONTENT_UPDATED_AT,
+    })),
+    ...articles.map((article) => ({
+      path: `/blog/${article.slug}`,
+      lastModified: article.updatedAt ?? article.publishedAt,
+    })),
   ];
 
   return entries.map(({ path, lastModified }) => ({

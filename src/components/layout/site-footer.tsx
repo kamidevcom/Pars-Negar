@@ -167,6 +167,19 @@ export async function SiteFooter() {
               <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
             ))}
           </ul>
+          {siteConfig.enamad.enabled ? (
+            <a
+              href={siteConfig.enamad.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.enamad}
+              referrerPolicy="origin"
+              aria-label="نماد اعتماد الکترونیکی"
+            >
+              <span>اینماد</span>
+              <small>{siteConfig.enamad.code}</small>
+            </a>
+          ) : null}
         </div>
       </Container>
     </footer>

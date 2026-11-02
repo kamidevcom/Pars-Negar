@@ -39,8 +39,9 @@ export async function generateMetadata(
   }
   if (industry.slug === SALON_INDUSTRY) {
     return createPageMetadata({
-      title: "کاتالوگ دیجیتال و هویت بصری رایگان برای ۱۰ سالن زیبایی",
-      description: "تست ۶۰ ثانیه‌ای ویترین سالن را بدهید و برای یکی از ۱۰ جایگاه طرح رایگان کاتالوگ دیجیتال و هویت بصری سالن‌های زیبایی درخواست بدهید.",
+      title: "کاتالوگ دیجیتال سالن زیبایی | طرح رایگان ۱۰ سالن",
+      description:
+        "کاتالوگ دیجیتال و هویت بصری رایگان برای ۱۰ سالن زیبایی منتخب. تست ۶۰ ثانیه‌ای ویترین سالن را بدهید و برای جایگاه رایگان درخواست ثبت کنید.",
       path: `/industries/${industry.slug}`,
       image: "/images/og/beauty-salons.jpg",
     });

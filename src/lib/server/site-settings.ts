@@ -19,8 +19,17 @@ export async function readSiteSettings(): Promise<ManagedSiteSettings> {
     const rows = await sql`SELECT content FROM site_settings WHERE id = 'global'` as unknown as { content: Partial<ManagedSiteSettings> }[];
     const saved = rows[0]?.content;
     if (!saved) return { contact: contactConfig };
+    const savedContact: Partial<ContactConfiguration> = saved.contact ?? {};
     return {
-      contact: saved.contact ?? contactConfig,
+      contact: {
+        ...contactConfig,
+        ...savedContact,
+        // Keep local map/NAP upgrades even if admin settings predate them.
+        mapConfigured: contactConfig.mapConfigured || Boolean(savedContact.mapConfigured),
+        mapEmbedUrl: contactConfig.mapEmbedUrl ?? savedContact.mapEmbedUrl,
+        mapLinkUrl: contactConfig.mapLinkUrl ?? savedContact.mapLinkUrl,
+        mapNote: contactConfig.mapNote || savedContact.mapNote || contactConfig.addressNote,
+      },
       ...(typeof saved.telegramChatId === "string" ? { telegramChatId: saved.telegramChatId } : {}),
     };
   } catch (error) {
