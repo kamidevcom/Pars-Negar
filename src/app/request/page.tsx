@@ -7,6 +7,7 @@ import { DetailSkeleton } from "@/components/pages/skeletons";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { businessTypes } from "@/data/business-types";
 import { getCategories, getIndustries, getPackages, getServices } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { readStringParam } from "@/lib/search-params";
@@ -179,10 +180,6 @@ async function RequestFormLoader({
     ...cartPackages.flatMap((pkg) => pkg.includes.flatMap((item) => item.serviceSlug ? [item.serviceSlug] : [])),
   ])].filter((slug) => services.some((service) => service.slug === slug)).slice(0, 30);
 
-  const businessTypes = [
-    ...industries.map((industry) => industry.title),
-    "سایر",
-  ];
   const industryOptions = industries.map(({ slug, title }) => ({ slug, title }));
   const industrySlug = readStringParam(params.industry);
   const initialIndustry = industryOptions.find((industry) => industry.slug === industrySlug);
@@ -197,7 +194,7 @@ async function RequestFormLoader({
     <InquiryForm
       categories={categories}
       services={services}
-      businessTypes={businessTypes}
+      businessTypes={[...businessTypes]}
       industryOptions={industryOptions}
       initialBusinessType={initialIndustry?.title}
       initialDiagnosisParams={diagnosisParams}

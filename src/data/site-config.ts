@@ -111,6 +111,14 @@ export const preferredContactLabels: Record<string, string> = {
   email: "ایمیل",
 };
 
+export const messageChannelLabels: Record<string, string> = {
+  sms: "پیامک",
+  telegram: "تلگرام",
+  whatsapp: "واتساپ",
+  eitaa: "ایتا",
+  bale: "بله",
+};
+
 export const processSteps: ProcessStep[] = [
   {
     id: 1,

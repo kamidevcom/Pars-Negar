@@ -192,6 +192,13 @@ export type PreferredContactMethod =
   | "message"
   | "email";
 
+export type MessageChannel =
+  | "sms"
+  | "telegram"
+  | "whatsapp"
+  | "eitaa"
+  | "bale";
+
 export interface ProjectInquiry {
   name: string;
   contactValue: string;
@@ -209,6 +216,7 @@ export interface ProjectInquiry {
   budgetRange?: string;
   timeline?: string;
   preferredContact: PreferredContactMethod;
+  messageChannel?: MessageChannel;
   consent: boolean;
 }
 
@@ -218,6 +226,7 @@ export interface ConsultationRequest {
   businessType?: string;
   problemDescription: string;
   preferredContact: PreferredContactMethod;
+  messageChannel?: MessageChannel;
   consent: boolean;
 }
 

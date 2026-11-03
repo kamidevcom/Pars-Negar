@@ -54,6 +54,7 @@ const fieldLabels: Record<string, string> = {
   diagnosis: "نیازسنجی سریع",
   message: "پیام",
   preferredContact: "روش ارتباط ترجیحی",
+  messageChannel: "پیام‌رسان ترجیحی",
   contactMethod: "روش ارتباط",
 };
 

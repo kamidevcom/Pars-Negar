@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { businessTypes } from "@/data/business-types";
 import { getCategories, getIndustries, getPackages, getServices } from "@/lib/data";
 
 export async function GET() {
@@ -10,7 +11,7 @@ export async function GET() {
       categories,
       services,
       packages: packages.map(({ slug, title, includes }) => ({ slug, title, includes })),
-      businessTypes: [...industries.map(({ title }) => title), "سایر"],
+      businessTypes: [...businessTypes],
       industries: industries.map(({ slug, title }) => ({ slug, title })),
     }, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=600" } });
   } catch {

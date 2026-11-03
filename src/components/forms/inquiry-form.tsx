@@ -13,7 +13,11 @@ import {
   UserRound,
 } from "lucide-react";
 import {
-  RadioGroupField,
+  ContactPreferenceFields,
+  DEFAULT_MESSAGE_CHANNEL,
+  formatPreferredContactLabel,
+} from "@/components/forms/contact-preference-fields";
+import {
   SelectField,
   TextAreaField,
   TextField,
@@ -21,11 +25,7 @@ import {
 import { FormSuccessPanel } from "@/components/forms/form-success-panel";
 import { Button } from "@/components/ui/button";
 import { useNotify, withRequestNotify } from "@/components/ui/notify";
-import {
-  budgetRanges,
-  preferredContactLabels,
-  timelineOptions,
-} from "@/data/site-config";
+import { budgetRanges, timelineOptions } from "@/data/site-config";
 import { formatServicePrice } from "@/lib/format";
 import {
   describeDiagnosis,
@@ -39,6 +39,7 @@ import {
 } from "@/lib/request-diagnosis";
 import { submitProjectInquiry } from "@/lib/submission";
 import type {
+  MessageChannel,
   PreferredContactMethod,
   Package,
   ProjectInquiry,
@@ -49,7 +50,8 @@ import type {
 } from "@/lib/types";
 import {
   MIN_DESCRIPTION_LENGTH,
-  validateInquiry,
+  validateInquiryContact,
+  validateInquiryNeed,
   type FieldErrors,
   type InquiryFieldName,
 } from "@/lib/validation";
@@ -72,6 +74,7 @@ interface InquiryFormProps {
 interface InquiryFormState {
   name: string;
   preferredContact: PreferredContactMethod;
+  messageChannel: MessageChannel;
   contactValue: string;
   businessName: string;
   businessType: string;
@@ -83,12 +86,6 @@ interface InquiryFormState {
 }
 
 type DiagnosisFieldName = "goals";
-
-const contactMethodOptions = [
-  { value: "phone", label: preferredContactLabels.phone },
-  { value: "message", label: preferredContactLabels.message },
-  { value: "email", label: preferredContactLabels.email },
-];
 
 const STRUCTURED_NEED_NOTE = "شرح آزاد ثبت نشده است؛ نیاز بر اساس پاسخ‌های نیازسنجی و خدمات انتخاب‌شده بررسی شود.";
 
@@ -124,6 +121,7 @@ export function InquiryForm({
   const buildInitialState = (): InquiryFormState => ({
     name: "",
     preferredContact: "phone",
+    messageChannel: DEFAULT_MESSAGE_CHANNEL,
     contactValue: "",
     businessName: "",
     businessType: initialBusinessType ?? "",
@@ -240,6 +238,7 @@ export function InquiryForm({
       budgetRange: form.budgetRange || undefined,
       timeline: form.timeline || undefined,
       preferredContact: form.preferredContact,
+      messageChannel: form.preferredContact === "message" ? form.messageChannel : undefined,
       consent: false,
     };
   }
@@ -255,14 +254,14 @@ export function InquiryForm({
       stepErrors.goals = "دست‌کم یک دغدغه یا هدف را انتخاب کنید.";
     }
     if (step === 1) {
-      const allErrors = validateInquiry(buildPayload());
-      if (allErrors.needDescription) stepErrors.needDescription = allErrors.needDescription;
+      Object.assign(stepErrors, validateInquiryNeed({ needDescription: buildNeedDescription() }));
     }
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length > 0) {
       focusErrors();
       return;
     }
+    setErrors({});
     setStep((current) => current + 1);
   }
 
@@ -275,11 +274,15 @@ export function InquiryForm({
     }
 
     const payload = buildPayload();
-    const nextErrors = validateInquiry(payload);
+    const contactErrors = validateInquiryContact(payload);
+    const needErrors = validateInquiryNeed(payload);
+    const nextErrors = { ...needErrors, ...contactErrors };
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      if (nextErrors.needDescription && !nextErrors.name && !nextErrors.contactValue) setStep(1);
+      if (needErrors.needDescription && !contactErrors.name && !contactErrors.contactValue && !contactErrors.messageChannel) {
+        setStep(1);
+      }
       focusErrors();
       return;
     }
@@ -324,7 +327,7 @@ export function InquiryForm({
           },
           {
             label: "روش تماس ترجیحی",
-            value: preferredContactLabels[form.preferredContact],
+            value: formatPreferredContactLabel(form.preferredContact, form.messageChannel),
           },
         ]}
         note={result.message}
@@ -530,10 +533,33 @@ export function InquiryForm({
           <div className="flex flex-col gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField id="request-name" label="نام و نام خانوادگی" required autoComplete="name" value={form.name} error={errors.name} onChange={(event) => update("name", event.target.value)} />
-              <TextField id="request-contactValue" label={form.preferredContact === "email" ? "ایمیل" : "شماره تماس"} required dir={form.preferredContact === "email" ? "ltr" : "rtl"} inputMode={form.preferredContact === "email" ? "email" : "tel"} autoComplete={form.preferredContact === "email" ? "email" : "tel"} placeholder={form.preferredContact === "email" ? "name@example.com" : "۰۹۱۲۳۴۵۶۷۸۹"} value={form.contactValue} error={errors.contactValue} onChange={(event) => update("contactValue", event.target.value)} />
+              <TextField id="request-contactValue" label="شماره تماس" required dir="rtl" inputMode="tel" autoComplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" value={form.contactValue} error={errors.contactValue} onChange={(event) => update("contactValue", event.target.value)} />
             </div>
             <TextField id="request-business-name" label={industrySlug === "beauty-salons" ? "نام سالن" : "نام کسب‌وکار"} optional autoComplete="organization" value={form.businessName} onChange={(event) => update("businessName", event.target.value)} />
-            <RadioGroupField legend="روش تماس ترجیحی" name="preferred-contact" required options={contactMethodOptions} value={form.preferredContact} onChange={(value) => update("preferredContact", value as PreferredContactMethod)} />
+            <ContactPreferenceFields
+              idPrefix="request"
+              showName={false}
+              showContactValue={false}
+              name={form.name}
+              contactValue={form.contactValue}
+              preferredContact={form.preferredContact}
+              messageChannel={form.messageChannel}
+              errors={errors}
+              onNameChange={() => undefined}
+              onContactValueChange={() => undefined}
+              onPreferredContactChange={(value) => {
+                setForm((previous) => ({
+                  ...previous,
+                  preferredContact: value,
+                  messageChannel: value === "message"
+                    ? previous.messageChannel || DEFAULT_MESSAGE_CHANNEL
+                    : previous.messageChannel,
+                }));
+                setErrors({});
+                setSubmissionError("");
+              }}
+              onMessageChannelChange={(value) => update("messageChannel", value)}
+            />
             <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-6 text-blue-800">مشاورهٔ اولیه رایگان است و ثبت درخواست هیچ تعهدی ایجاد نمی‌کند. اطلاعات تماس فقط برای پیگیری همین درخواست استفاده می‌شود.</p>
           </div>
         ) : null}

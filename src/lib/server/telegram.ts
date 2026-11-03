@@ -8,6 +8,7 @@ const fieldLabels: Record<string, string> = {
   name: "👤 نام و نام خانوادگی",
   contactValue: "📞 راه تماس",
   preferredContact: "💬 روش ارتباط ترجیحی",
+  messageChannel: "📲 پیام‌رسان ترجیحی",
   businessName: "🏪 نام کسب‌وکار",
   businessType: "🏢 حوزه فعالیت",
   serviceCategorySlug: "🧭 حوزه خدمت",
@@ -23,15 +24,23 @@ const fieldLabels: Record<string, string> = {
 };
 
 const fieldOrder = [
-  "name", "businessName", "businessType", "contactValue", "preferredContact", "diagnosis",
+  "name", "businessName", "businessType", "contactValue", "preferredContact", "messageChannel", "diagnosis",
   "serviceCategorySlug", "serviceSlug", "selectedServices", "selectedPackages", "packageSlug", "needDescription",
   "problemDescription", "budgetRange", "timeline",
 ];
 
 const preferredContactLabels: Record<string, string> = {
   phone: "تماس تلفنی",
-  message: "پیام‌رسان",
+  message: "پیام متنی",
   email: "ایمیل",
+};
+
+const messageChannelLabels: Record<string, string> = {
+  sms: "پیامک",
+  telegram: "تلگرام",
+  whatsapp: "واتساپ",
+  eitaa: "ایتا",
+  bale: "بله",
 };
 
 function displayValue(value: unknown): string {
@@ -60,6 +69,9 @@ function formatFieldValue(key: string, value: unknown, services: Awaited<ReturnT
   }
   if (key === "preferredContact" && typeof value === "string") {
     return preferredContactLabels[value] ?? value;
+  }
+  if (key === "messageChannel" && typeof value === "string") {
+    return messageChannelLabels[value] ?? value;
   }
   if (key === "serviceCategorySlug" && typeof value === "string") {
     return catalogLabel(categories, value);

@@ -26,9 +26,8 @@ function isInternalNavigation(anchor: HTMLAnchorElement) {
 
   if (url.origin !== window.location.origin) return false;
 
-  // Same document (including in-page hash jumps like #salon-apply) must not show the loader.
-  const samePath = url.pathname === window.location.pathname && url.search === window.location.search;
-  if (samePath) return false;
+  // Same path (hash or query-only changes like /services?focus=…) must not show the loader.
+  if (url.pathname === window.location.pathname) return false;
 
   // These open the in-page request modal instead of navigating.
   if (url.pathname === "/request" || url.pathname === "/consultation") return false;

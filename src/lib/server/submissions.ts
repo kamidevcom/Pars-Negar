@@ -6,6 +6,7 @@ import { getDatabase } from "@/lib/server/database";
 import { normalizePhoneInput, validateConsultation, validateInquiry } from "@/lib/validation";
 import type {
   ConsultationRequest,
+  MessageChannel,
   PreferredContactMethod,
   ProjectInquiry,
   ServiceCategorySlug,
@@ -37,6 +38,12 @@ function readPreferredContact(value: unknown): PreferredContactMethod | null {
   return value === "phone" || value === "message" || value === "email"
     ? value
     : null;
+}
+
+function readMessageChannel(value: unknown): MessageChannel | undefined {
+  return value === "sms" || value === "telegram" || value === "whatsapp" || value === "eitaa" || value === "bale"
+    ? value
+    : undefined;
 }
 
 function readText(
@@ -87,10 +94,17 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
   const consent = input.consent === true;
 
   if (kind === "consultation") {
+    const messageChannel = preferredContact === "message"
+      ? readMessageChannel(input.messageChannel)
+      : undefined;
+    if (preferredContact === "message" && !messageChannel) {
+      throw new SubmissionInputError("پیام‌رسان ترجیحی را انتخاب کنید.");
+    }
     const data: ConsultationRequest = {
       name,
       contactValue,
       preferredContact,
+      ...(messageChannel ? { messageChannel } : {}),
       businessType: readText(input.businessType, "نوع کسب‌وکار"),
       problemDescription: readText(input.problemDescription, "شرح نیاز", {
         required: true,
@@ -155,10 +169,18 @@ export async function parseSubmission(value: unknown): Promise<ValidSubmission> 
     }
   }
 
+  const messageChannel = preferredContact === "message"
+    ? readMessageChannel(input.messageChannel)
+    : undefined;
+  if (preferredContact === "message" && !messageChannel) {
+    throw new SubmissionInputError("پیام‌رسان ترجیحی را انتخاب کنید.");
+  }
+
   const data: ProjectInquiry = {
     name,
     contactValue,
     preferredContact,
+    ...(messageChannel ? { messageChannel } : {}),
     consent,
     businessName: readText(input.businessName, "نام کسب‌وکار"),
     businessType: readText(input.businessType, "نوع کسب‌وکار"),

@@ -5,7 +5,8 @@ import { PageHero } from "@/components/pages/page-hero";
 import { Container } from "@/components/ui/container";
 import { ProcessTimeline } from "@/components/ui/process-timeline";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getIndustries, getProcessSteps } from "@/lib/data";
+import { businessTypes } from "@/data/business-types";
+import { getProcessSteps } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { toPersianDigits } from "@/lib/format";
 
@@ -38,15 +39,7 @@ const expectations = [
 ];
 
 export default async function ConsultationPage() {
-  const [industries, processSteps] = await Promise.all([
-    getIndustries(),
-    getProcessSteps(),
-  ]);
-
-  const businessTypes = [
-    ...industries.map((industry) => industry.title),
-    "سایر",
-  ];
+  const processSteps = await getProcessSteps();
 
   return (
     <>
@@ -65,7 +58,7 @@ export default async function ConsultationPage() {
               description="این فرم کوتاه‌تر از فرم درخواست پروژه است؛ فقط چند فیلد ضروری دارد."
             />
             <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card sm:p-8">
-              <ConsultationForm businessTypes={businessTypes} />
+              <ConsultationForm businessTypes={[...businessTypes]} />
             </div>
           </div>
 
