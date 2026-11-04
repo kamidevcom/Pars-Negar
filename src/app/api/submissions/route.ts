@@ -96,6 +96,12 @@ export async function POST(request: NextRequest) {
           );
           if (notification === "failed") {
             console.error("[api/submissions] Telegram notification delivery failed.");
+          } else if (notification === "disabled") {
+            console.error(
+              "[api/submissions] Telegram notification disabled. On Liara set TELEGRAM_NOTIFY_URL and TELEGRAM_NOTIFY_SECRET; on Vercel keep TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, and TELEGRAM_NOTIFY_SECRET.",
+            );
+          } else {
+            console.info("[api/submissions] Telegram notification sent.");
           }
         } catch (error) {
           console.error("[api/submissions] Telegram notification threw unexpectedly.", error);
