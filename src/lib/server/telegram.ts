@@ -1,5 +1,6 @@
 import "server-only";
 
+import { timingSafeEqual } from "node:crypto";
 import { categories } from "@/data/categories";
 import { getPackages, getServices } from "@/lib/data";
 import { readSiteSettings } from "@/lib/server/site-settings";
@@ -42,6 +43,9 @@ const messageChannelLabels: Record<string, string> = {
   eitaa: "ایتا",
   bale: "بله",
 };
+
+const MAX_RELAY_MESSAGES = 8;
+const MAX_RELAY_MESSAGE_LENGTH = 4096;
 
 function displayValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -108,16 +112,107 @@ function splitTelegramMessages(lines: string[], limit: number) {
   return messages;
 }
 
+export function isTelegramNotifyAuthorized(headerValue: string | null): boolean {
+  const expected = process.env.TELEGRAM_NOTIFY_SECRET;
+  if (!expected || !headerValue) return false;
+  const provided = headerValue.startsWith("Bearer ") ? headerValue.slice(7) : headerValue;
+  const expectedBuffer = Buffer.from(expected);
+  const providedBuffer = Buffer.from(provided);
+  if (expectedBuffer.length !== providedBuffer.length) return false;
+  return timingSafeEqual(expectedBuffer, providedBuffer);
+}
+
+export function normalizeRelayMessages(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_RELAY_MESSAGES) return null;
+  const messages: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string") return null;
+    const text = item.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim();
+    if (!text || text.length > MAX_RELAY_MESSAGE_LENGTH) return null;
+    messages.push(text);
+  }
+  return messages;
+}
+
+async function resolveChatId() {
+  const settings = await readSiteSettings();
+  return settings.telegramChatId ?? process.env.TELEGRAM_CHAT_ID ?? null;
+}
+
+export async function sendTelegramMessagesDirect(
+  messages: string[],
+): Promise<"sent" | "disabled" | "failed"> {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const apiBaseUrl = (process.env.TELEGRAM_API_BASE_URL || "https://api.telegram.org").replace(/\/+$/, "");
+  const chatId = await resolveChatId();
+  if (!botToken || !chatId) return "disabled";
+
+  try {
+    for (const message of messages) {
+      const response = await fetch(`${apiBaseUrl}/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: true }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return "failed";
+      const result: unknown = await response.json();
+      if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) return "failed";
+    }
+    return "sent";
+  } catch {
+    return "failed";
+  }
+}
+
+async function sendTelegramMessagesViaRelay(
+  messages: string[],
+): Promise<"sent" | "disabled" | "failed"> {
+  const notifyUrl = process.env.TELEGRAM_NOTIFY_URL?.trim();
+  const notifySecret = process.env.TELEGRAM_NOTIFY_SECRET;
+  if (!notifyUrl || !notifySecret) return "disabled";
+
+  try {
+    const response = await fetch(notifyUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${notifySecret}`,
+      },
+      body: JSON.stringify({ messages }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return "failed";
+    const result: unknown = await response.json().catch(() => null);
+    if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) return "failed";
+    return "sent";
+  } catch {
+    return "failed";
+  }
+}
+
+export async function deliverTelegramMessages(
+  messages: string[],
+): Promise<"sent" | "disabled" | "failed"> {
+  if (messages.length === 0) return "failed";
+  if (process.env.TELEGRAM_NOTIFY_URL?.trim() && process.env.TELEGRAM_NOTIFY_SECRET) {
+    return sendTelegramMessagesViaRelay(messages);
+  }
+  return sendTelegramMessagesDirect(messages);
+}
+
 export async function sendSubmissionTelegramNotification(
   submission: unknown,
   referenceId: string,
   submittedAt: string,
 ): Promise<"sent" | "disabled" | "failed"> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const apiBaseUrl = (process.env.TELEGRAM_API_BASE_URL || "https://api.telegram.org").replace(/\/+$/, "");
-  const settings = await readSiteSettings();
-  const chatId = settings.telegramChatId ?? process.env.TELEGRAM_CHAT_ID;
-  if (!botToken || !chatId) return "disabled";
+  const usingRelay = Boolean(
+    process.env.TELEGRAM_NOTIFY_URL?.trim() && process.env.TELEGRAM_NOTIFY_SECRET,
+  );
+  if (!usingRelay && !process.env.TELEGRAM_BOT_TOKEN) return "disabled";
+  if (!usingRelay && !(await resolveChatId())) return "disabled";
   if (!submission || typeof submission !== "object" || Array.isArray(submission)) return "failed";
 
   const record = submission as Record<string, unknown>;
@@ -153,23 +248,5 @@ export async function sendSubmissionTelegramNotification(
     "",
     ...details,
   ];
-  const messages = splitTelegramMessages(lines, 3900);
-
-  try {
-    for (const message of messages) {
-      const response = await fetch(`${apiBaseUrl}/bot${botToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: true }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(4500),
-      });
-      if (!response.ok) return "failed";
-      const result: unknown = await response.json();
-      if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) return "failed";
-    }
-    return "sent";
-  } catch {
-    return "failed";
-  }
+  return deliverTelegramMessages(splitTelegramMessages(lines, 3900));
 }

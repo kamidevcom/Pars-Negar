@@ -13,11 +13,14 @@ export const siteConfig = {
     "پارس نگار در مشهد ارائه‌دهنده طراحی لوگو، هویت بصری، چاپ تبلیغاتی، طراحی سایت و سیستم‌سازی کسب‌وکار است. برای بررسی نیاز و دریافت مشاوره اقدام کنید.",
   siteUrl: "https://pars-negar-co.ir",
   defaultOgLocale: "fa_IR",
-  /** eNamad trust seal code once issued; domain verification id used until then. */
+  /** Official eNamad trust seal — keep HTML attributes exactly as issued. */
   enamad: {
     enabled: true,
-    code: "4270887",
-    href: "https://trustseal.enamad.ir/?id=4270887&Code=4270887",
+    id: "8505353",
+    code: "KZEKw8PrATIKX9765sAsRZL1KL7Qeg5h",
+    href: "https://trustseal.enamad.ir/?id=8505353&Code=KZEKw8PrATIKX9765sAsRZL1KL7Qeg5h",
+    logoSrc:
+      "https://trustseal.enamad.ir/logo.aspx?id=8505353&Code=KZEKw8PrATIKX9765sAsRZL1KL7Qeg5h",
   },
 };
 

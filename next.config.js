@@ -3,7 +3,16 @@ const nextConfig = {
   // Set by us so Liara's Next builder does not rewrite this file.
   output: "standalone",
   cacheComponents: true,
-  images: { qualities: [75, 90] },
+  images: {
+    qualities: [75, 90, 95, 100],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+    ],
+  },
   partialPrefetching: true,
   poweredByHeader: false,
   headers() {

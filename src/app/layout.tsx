@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     images: ["/images/og/default.jpg?v=20261101b"],
   },
   other: {
-    enamad: siteConfig.enamad.code,
+    enamad: siteConfig.enamad.id,
     "og:image:width": "1200",
     "og:image:height": "630",
   },

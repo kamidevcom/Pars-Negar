@@ -23,6 +23,10 @@ export const industries: Industry[] = [
       "اقلام چاپی مثل کارت مشاوران و تابلو فایل‌ها",
     ],
     recommendedServiceSlugs: [
+      "business-card-design",
+      "letterhead-invoice-design",
+      "brochure-catalog-design",
+      "banner-design",
       "visual-identity",
       "service-business-website",
       "customer-management",

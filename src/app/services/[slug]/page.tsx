@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ArrowLeft, CalendarDays, Layers, Target } from "lucide-react";
+import { CalendarDays, Target } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { PackageCard } from "@/components/packages/package-card";
 import { PageHero } from "@/components/pages/page-hero";
@@ -10,20 +9,23 @@ import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ServiceCard } from "@/components/services/service-card";
 import { AddServiceButton } from "@/components/services/service-order-cart";
 import { ConsultationChoice } from "@/components/services/consultation-choice";
+import { BusinessCardMaterials } from "@/components/services/business-card-materials";
+import {
+  BusinessCardMaterialPriceProvider,
+  BusinessCardMaterialPriceText,
+} from "@/components/services/business-card-material-price";
 import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
-import { ProcessTimeline } from "@/components/ui/process-timeline";
+import { ServiceProcess } from "@/components/services/service-process";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
   getCategoryBySlug,
   getFaqsForService,
   getPackagesForService,
-  getProcessSteps,
   getRelatedServices,
   getServiceBySlug,
   getServices,
-  getServicesByCategory,
 } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { formatServicePrice } from "@/lib/format";
@@ -69,25 +71,187 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
   const [
     category,
     relatedServices,
-    categoryServices,
     relatedPackages,
     faqs,
-    processSteps,
   ] = await Promise.all([
     getCategoryBySlug(service.categorySlug),
     getRelatedServices(service),
-    getServicesByCategory(service.categorySlug),
     getPackagesForService(service),
     getFaqsForService(service),
-    getProcessSteps(),
   ]);
-
-  const siblingServices = categoryServices
-    .filter((item) => item.slug !== service.slug)
-    .slice(0, 5);
 
   const serviceSchema = getServiceStructuredData(service);
   const faqSchema = getFaqPageStructuredData(faqs);
+  const isBusinessCardPrint = service.slug === "business-card-print";
+  const fallbackPriceLabel = formatServicePrice(service);
+
+  const mainSection = (
+      <section className="py-10 pb-28 md:py-14 lg:pb-14">
+        <Container className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
+          <div>
+            {isBusinessCardPrint ? <BusinessCardMaterials /> : null}
+
+            {isBusinessCardPrint && faqs.length > 0 ? (
+              <div className="mt-10">
+                <FAQAccordion items={faqs} />
+              </div>
+            ) : null}
+
+            <div className={isBusinessCardPrint ? "mt-12" : undefined}>
+              <div className="flex flex-col gap-4">
+                {service.intro.map((paragraph) => (
+                  <p key={paragraph} className="text-base leading-9 text-secondary-foreground">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-12">
+              <SectionHeading as="h2" eyebrow="موارد استفاده" />
+              <ul className="mt-6 flex flex-col gap-3">
+                {service.useCases.map((useCase) => (
+                  <li
+                    key={useCase}
+                    className="flex items-start gap-3 text-sm leading-7 text-secondary-foreground"
+                  >
+                    <Target
+                      className="mt-1.5 size-4 shrink-0 text-accent"
+                      aria-hidden="true"
+                    />
+                    {useCase}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-12">
+              <SectionHeading as="h2" eyebrow="خروجی‌ها" />
+              <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card">
+                <ul className="flex flex-col gap-4">
+                  {service.deliverables.map((deliverable, index) => (
+                    <li key={deliverable} className="flex items-start gap-4">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-xs font-bold text-primary">
+                        {(index + 1).toLocaleString("fa-IR")}
+                      </span>
+                      <span className="text-sm leading-7 text-secondary-foreground">
+                        {deliverable}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {service.timeline ? (
+                  <p className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-sm text-secondary-foreground">
+                    <CalendarDays className="size-4 text-border-strong" aria-hidden="true" />
+                    <span className="font-semibold text-foreground">زمان‌بندی تقریبی:</span>
+                    {service.timeline}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            {!isBusinessCardPrint ? (
+              <div className="mt-12">
+                <SectionHeading as="h2" eyebrow="مسیر اجرا" />
+                <ServiceProcess />
+              </div>
+            ) : null}
+
+            {!isBusinessCardPrint && faqs.length > 0 ? (
+              <div className="mt-12">
+                <FAQAccordion items={faqs} />
+              </div>
+            ) : null}
+
+            <div className="mt-12">
+              <SectionHeading as="h2" eyebrow="چالش‌ها" />
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {service.problems.map((problem) => (
+                  <div
+                    key={problem}
+                    className="rounded-xl border border-border bg-white p-5 shadow-card"
+                  >
+                    <p className="text-sm leading-7 text-foreground">{problem}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <aside>
+            <div className="hidden lg:sticky lg:top-24 lg:z-10 lg:flex lg:flex-col lg:gap-4">
+              <div className="rounded-2xl bg-linear-to-br from-primary via-primary-hover to-accent p-5 text-white shadow-[0_18px_40px_-24px_rgb(30_58_138/0.85)]">
+                <p className="text-[0.7rem] font-semibold tracking-wide text-white/70">
+                  شروع قیمت
+                </p>
+                {isBusinessCardPrint ? (
+                  <BusinessCardMaterialPriceText className="mt-2 text-[1.65rem] font-extrabold leading-10 tracking-tight md:text-[1.85rem]" />
+                ) : (
+                  <p className="mt-2 text-[1.65rem] font-extrabold leading-10 tracking-tight md:text-[1.85rem]">
+                    {fallbackPriceLabel}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-accent-soft px-3.5 py-3">
+                <p className="text-xs font-medium text-secondary-foreground">زمان‌بندی تقریبی</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {service.timeline ?? "پس از بررسی دامنه کار"}
+                </p>
+              </div>
+
+              <p className="text-xs leading-7 text-secondary-foreground">
+                {service.pricingNote}
+              </p>
+
+              <ButtonLink
+                href={`/request?service=${service.slug}`}
+                className="w-full"
+              >
+                {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
+              </ButtonLink>
+
+              <div className="rounded-[1.35rem] border border-border bg-primary-soft/60 p-5 shadow-card">
+                <p className="text-sm font-bold text-primary">نیاز شما ترکیبی است؟</p>
+                <p className="mt-2 text-xs leading-6 text-secondary-foreground">
+                  اگر نیاز شما شامل چند خدمت است، بسته‌های آماده یا پروژه اختصاصی
+                  گزینه مناسب‌تری است.
+                </p>
+                <ButtonLink
+                  href="/consultation"
+                  size="sm"
+                  className="mt-4"
+                >
+                  بررسی نیاز من
+                </ButtonLink>
+              </div>
+            </div>
+          </aside>
+
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-white/95 px-4 py-3 shadow-[0_-12px_30px_-18px_rgb(15_23_42/0.35)] backdrop-blur-md lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto flex max-w-lg items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[0.65rem] font-semibold text-secondary-foreground">شروع قیمت</p>
+                {isBusinessCardPrint ? (
+                  <BusinessCardMaterialPriceText className="truncate text-base font-extrabold text-primary" />
+                ) : (
+                  <p className="truncate text-base font-extrabold text-primary">
+                    {fallbackPriceLabel}
+                  </p>
+                )}
+              </div>
+              <ButtonLink
+                href={`/request?service=${service.slug}`}
+                size="sm"
+                className="shrink-0"
+              >
+                {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
+              </ButtonLink>
+            </div>
+          </div>
+        </Container>
+      </section>
+  );
 
   return (
     <>
@@ -115,209 +279,11 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         }
       />
 
-      <section className="py-10 md:py-14">
-        <Container className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-          <div>
-            <div className="flex flex-col gap-4">
-              {service.intro.map((paragraph) => (
-                <p key={paragraph} className="text-base leading-9 text-secondary-foreground">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-
-            <div className="mt-12">
-              <SectionHeading
-                as="h2"
-                eyebrow="چالش‌ها"
-                title="این خدمت چه مشکلاتی را حل می‌کند؟"
-              />
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {service.problems.map((problem) => (
-                  <div
-                    key={problem}
-                    className="rounded-xl border border-border bg-white p-5 shadow-card"
-                  >
-                    <p className="text-sm leading-7 text-foreground">{problem}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-12">
-              <SectionHeading
-                as="h2"
-                eyebrow="موارد استفاده"
-                title="برای چه موقعیت‌هایی مناسب است؟"
-              />
-              <ul className="mt-6 flex flex-col gap-3">
-                {service.useCases.map((useCase) => (
-                  <li
-                    key={useCase}
-                    className="flex items-start gap-3 text-sm leading-7 text-secondary-foreground"
-                  >
-                    <Target
-                      className="mt-1.5 size-4 shrink-0 text-accent"
-                      aria-hidden="true"
-                    />
-                    {useCase}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-12">
-              <SectionHeading
-                as="h2"
-                eyebrow="خروجی‌ها"
-                title="چه چیزی تحویل می‌گیرید؟"
-              />
-              <div className="mt-6 rounded-xl border border-border bg-white p-6 shadow-card">
-                <ul className="flex flex-col gap-4">
-                  {service.deliverables.map((deliverable, index) => (
-                    <li key={deliverable} className="flex items-start gap-4">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-xs font-bold text-primary">
-                        {(index + 1).toLocaleString("fa-IR")}
-                      </span>
-                      <span className="text-sm leading-7 text-secondary-foreground">
-                        {deliverable}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                {service.timeline ? (
-                  <p className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-sm text-secondary-foreground">
-                    <CalendarDays className="size-4 text-border-strong" aria-hidden="true" />
-                    <span className="font-semibold text-foreground">زمان‌بندی تقریبی:</span>
-                    {service.timeline}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="mt-12">
-              <SectionHeading
-                as="h2"
-                eyebrow="فرایند اجرا"
-                title="مسیر اجرای این خدمت"
-                description="فرایند کلی همکاری؛ جزئیات دقیق بر اساس دامنه پروژه شما تنظیم می‌شود."
-                action={{ label: "فرایند کامل همکاری", href: "/process" }}
-              />
-              <div className="mt-6">
-                <ProcessTimeline steps={processSteps} />
-              </div>
-            </div>
-
-            {faqs.length > 0 ? (
-              <div className="mt-12">
-                <SectionHeading
-                  as="h2"
-                  eyebrow="پرسش‌های متداول"
-                  title="پرسش‌های رایج درباره این خدمت"
-                  action={{ label: "همه پرسش‌ها", href: "/faq" }}
-                />
-                <FAQAccordion items={faqs} className="mt-6" />
-              </div>
-            ) : null}
-          </div>
-
-          <aside className="flex flex-col gap-6">
-            <div className="rounded-xl border border-border bg-white p-6 shadow-card">
-              <h2 className="text-base font-bold text-foreground">خلاصه خدمت</h2>
-              <dl className="mt-4 flex flex-col gap-4">
-                <div className="flex items-start gap-3">
-                  <Layers className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                  <div>
-                    <dt className="text-xs text-secondary-foreground">دسته خدمت</dt>
-                    <dd className="mt-0.5 text-sm font-medium text-foreground">
-                      {category ? (
-                        <Link
-                          href={`/categories/${category.slug}`}
-                          className="hover:text-primary hover:underline"
-                        >
-                          {category.title}
-                        </Link>
-                      ) : (
-                        "—"
-                      )}
-                    </dd>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                  <div>
-                    <dt className="text-xs text-secondary-foreground">زمان‌بندی تقریبی</dt>
-                    <dd className="mt-0.5 text-sm font-medium text-foreground">
-                      {service.timeline ?? "پس از بررسی دامنه کار"}
-                    </dd>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Layers className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                  <div>
-                    <dt className="text-xs text-secondary-foreground">قیمت</dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-foreground">
-                      {formatServicePrice(service)}
-                    </dd>
-                  </div>
-                </div>
-              </dl>
-              <div className="mt-5 rounded-lg bg-muted/70 p-4">
-                <p className="text-xs leading-6 text-secondary-foreground">
-                  {service.pricingNote}
-                </p>
-              </div>
-            <ButtonLink
-              href={`/request?service=${service.slug}`}
-              className="mt-5 w-full"
-            >
-              {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
-            </ButtonLink>
-            </div>
-
-            <div className="rounded-xl border border-border bg-white p-6 shadow-card">
-              <h2 className="text-base font-bold text-foreground">
-                در همین دسته
-              </h2>
-              <ul className="mt-4 flex flex-col divide-y divide-border">
-                {siblingServices.map((related) => (
-                  <li key={related.id} className="py-2.5">
-                    <Link
-                      href={`/services/${related.slug}`}
-                      className="flex items-center justify-between gap-3 text-sm text-secondary-foreground transition-colors hover:text-primary"
-                    >
-                      {related.title}
-                      <ArrowLeft className="size-3.5 shrink-0 text-border-strong" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/services"
-                className="mt-4 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                مشاهده همه خدمات
-              </Link>
-            </div>
-
-            <div className="rounded-xl bg-primary p-6 text-white">
-              <p className="text-sm font-bold">نیاز شما ترکیبی است؟</p>
-              <p className="mt-2 text-xs leading-6 text-white/80">
-                اگر نیاز شما شامل چند خدمت است، بسته‌های آماده یا پروژه اختصاصی
-                گزینه مناسب‌تری است.
-              </p>
-              <ButtonLink
-                href="/consultation"
-                variant="inverse"
-                size="sm"
-                className="mt-4"
-              >
-                بررسی نیاز من
-              </ButtonLink>
-            </div>
-          </aside>
-        </Container>
-      </section>
+      {isBusinessCardPrint ? (
+        <BusinessCardMaterialPriceProvider>{mainSection}</BusinessCardMaterialPriceProvider>
+      ) : (
+        mainSection
+      )}
 
       {relatedPackages.length > 0 ? (
         <section className="border-t border-border bg-white py-10 md:py-14">
@@ -360,6 +326,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         }}
         secondaryAction={{ label: "درخواست مشاوره", href: "/consultation" }}
       />
+      <div className="h-20 lg:hidden" aria-hidden="true" />
     </>
   );
 }

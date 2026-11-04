@@ -287,7 +287,7 @@ export const services: Service[] = [
     id: "srv-business-card-print",
     slug: "business-card-print",
     priceType: "from",
-    priceAmount: 2000000,
+    priceAmount: 2500000,
     categorySlug: "print",
     title: "چاپ کارت ویزیت",
     seoTitle: "چاپ کارت ویزیت مشهد | قیمت از تیراژ پایه",

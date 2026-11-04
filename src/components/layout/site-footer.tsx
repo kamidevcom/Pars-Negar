@@ -171,13 +171,18 @@ export async function SiteFooter() {
             <a
               href={siteConfig.enamad.href}
               target="_blank"
-              rel="noopener noreferrer"
-              className={styles.enamad}
               referrerPolicy="origin"
+              className={styles.enamad}
               aria-label="نماد اعتماد الکترونیکی"
             >
-              <span>اینماد</span>
-              <small>{siteConfig.enamad.code}</small>
+              {/* Official eNamad seal — do not alter image URL, code, or markup attributes. */}
+              <img
+                referrerPolicy="origin"
+                src={siteConfig.enamad.logoSrc}
+                alt=""
+                style={{ cursor: "pointer" }}
+                {...{ code: siteConfig.enamad.code }}
+              />
             </a>
           ) : null}
         </div>

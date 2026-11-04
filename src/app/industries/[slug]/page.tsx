@@ -23,6 +23,8 @@ import { createPageMetadata } from "@/lib/metadata";
 import { readStringParam } from "@/lib/search-params";
 import { BeautySalonLanding } from "@/components/beauty-salon/beauty-salon-landing";
 import { SALON_INDUSTRY } from "@/components/beauty-salon/salon-content";
+import { RealEstateLanding } from "@/components/real-estate/real-estate-landing";
+import { REAL_ESTATE_INDUSTRY } from "@/components/real-estate/real-estate-content";
 
 export async function generateStaticParams() {
   const industries = await getIndustries();
@@ -44,6 +46,14 @@ export async function generateMetadata(
         "کاتالوگ دیجیتال و هویت بصری رایگان برای ۱۰ سالن زیبایی منتخب. تست ۶۰ ثانیه‌ای ویترین سالن را بدهید و برای جایگاه رایگان درخواست ثبت کنید.",
       path: `/industries/${industry.slug}`,
       image: "/images/og/beauty-salons.jpg",
+    });
+  }
+  if (industry.slug === REAL_ESTATE_INDUSTRY) {
+    return createPageMetadata({
+      title: "بروشور خدمات آژانس املاک | کارت، سربرگ، فایل و سایت",
+      description:
+        "اقلام پرتقاضای مشاوران املاک: کارت ویزیت، سربرگ، فرم معرفی فایل، تابلو، هویت بصری، سایت استعلام ملک و سامانه پیگیری مشتریان.",
+      path: `/industries/${industry.slug}`,
     });
   }
   return createPageMetadata({
@@ -80,6 +90,10 @@ async function IndustryDetail({
       phone={phone?.href ? { value: phone.value, href: phone.href } : undefined}
       hours={contact.hours.replace(/^ساعت پاسخ‌گویی:\s*/, "")}
     />;
+  }
+
+  if (slug === REAL_ESTATE_INDUSTRY) {
+    return <RealEstateLanding />;
   }
 
   const [recommendedServices, recommendedPackages, allIndustries] =
