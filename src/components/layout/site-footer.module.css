@@ -20,9 +20,28 @@
 .grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1.15fr; gap: 40px; padding-block: 48px 40px; }
 .brand > p { margin-top: 18px; max-width: 320px; color: #c3d2ea; font-size: 13px; line-height: 2.1; }
 .logo { display: inline-block; border-radius: 12px; }
-.socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.brandLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.socials { display: flex; flex-wrap: wrap; gap: 8px; }
 .socials a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #ffffff26; border-radius: 999px; background: #ffffff0d; color: #e4ecf8; font-size: 12px; font-weight: 700; transition: background .2s, border-color .2s, transform .2s; }
 .socials a:hover { border-color: #f9a8d4aa; background: linear-gradient(120deg, #db277733, #f59e0b26); transform: translateY(-2px); }
+.enamad {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #ffffff26;
+  border-radius: 1rem;
+  background-color: #fff5;
+  line-height: 0;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.enamad:hover { border-color: #ffffff50; background-color: #fff8; transform: translateY(-2px); }
+.enamad img {
+  width: 40px;
+  height: auto;
+  display: block;
+}
 
 .column h2 { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 14px; font-weight: 800; }
 .column h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #ffffff26); }
@@ -49,16 +68,6 @@
 .bottom ul { display: flex; gap: 18px; }
 .bottom ul a { color: #c3d2ea; transition: color .2s; }
 .bottom ul a:hover { color: #fff; }
-.enamad {
-  display: inline-flex;
-  align-items: center;
-  line-height: 0;
-}
-.enamad img {
-  max-width: 88px;
-  height: auto;
-  display: block;
-}
 .footer a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
 
 @media (max-width: 1023px) {
@@ -78,5 +87,5 @@
   .watermark.watermark { width: 180px; height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ctaPrimary, .ctaPrimary > span, .socials a, .quickLinks a, .serviceLinks a { transition: none; }
+  .ctaPrimary, .ctaPrimary > span, .socials a, .enamad, .quickLinks a, .serviceLinks a { transition: none; }
 }

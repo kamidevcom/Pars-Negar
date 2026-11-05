@@ -85,18 +85,40 @@ export async function SiteFooter() {
               <BrandLogo inverse />
             </Link>
             <p>{siteConfig.description}</p>
-            {configuredSocials.length > 0 ? (
-              <ul className={styles.socials} aria-label="شبکه‌های اجتماعی">
-                {configuredSocials.map((social) => (
-                  <li key={social.label}>
-                    <a href={social.href} target="_blank" rel="noopener noreferrer">
-                      {social.label === "اینستاگرام" ? <InstagramIcon /> : null}
-                      {social.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <div className={styles.brandLinks}>
+              {siteConfig.enamad.enabled ? (
+                <a
+                  href={siteConfig.enamad.href}
+                  target="_blank"
+                  referrerPolicy="origin"
+                  className={styles.enamad}
+                  aria-label="نماد اعتماد الکترونیکی"
+                >
+                  {/* Official eNamad seal — do not alter image URL, code, or markup attributes. */}
+                  <img
+                    referrerPolicy="origin"
+                    src={siteConfig.enamad.logoSrc}
+                    alt=""
+                    width={48}
+                    height={48}
+                    style={{ cursor: "pointer" }}
+                    {...{ code: siteConfig.enamad.code }}
+                  />
+                </a>
+              ) : null}
+              {configuredSocials.length > 0 ? (
+                <ul className={styles.socials} aria-label="شبکه‌های اجتماعی">
+                  {configuredSocials.map((social) => (
+                    <li key={social.label}>
+                      <a href={social.href} target="_blank" rel="noopener noreferrer">
+                        {social.label === "اینستاگرام" ? <InstagramIcon /> : null}
+                        {social.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           </div>
 
           <nav aria-label="دسترسی سریع" className={styles.column}>
@@ -167,24 +189,6 @@ export async function SiteFooter() {
               <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
             ))}
           </ul>
-          {siteConfig.enamad.enabled ? (
-            <a
-              href={siteConfig.enamad.href}
-              target="_blank"
-              referrerPolicy="origin"
-              className={styles.enamad}
-              aria-label="نماد اعتماد الکترونیکی"
-            >
-              {/* Official eNamad seal — do not alter image URL, code, or markup attributes. */}
-              <img
-                referrerPolicy="origin"
-                src={siteConfig.enamad.logoSrc}
-                alt=""
-                style={{ cursor: "pointer" }}
-                {...{ code: siteConfig.enamad.code }}
-              />
-            </a>
-          ) : null}
         </div>
       </Container>
     </footer>
