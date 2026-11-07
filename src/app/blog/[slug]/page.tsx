@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArrowLeft, CalendarDays, Clock, UserRound } from "lucide-react";
+import { ArticleBody } from "@/components/blog/article-body";
 import { ArticleCard } from "@/components/blog/article-card";
 import { PageHero } from "@/components/pages/page-hero";
 import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ServiceCard } from "@/components/services/service-card";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
@@ -22,7 +22,7 @@ import { createPageMetadata } from "@/lib/metadata";
 import { formatPersianDate, toPersianDigits } from "@/lib/format";
 import { getArticleStructuredData } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
-import { articleCoverSrc } from "@/lib/covers";
+import { articleImageSrc, articleSocialImageSrc } from "@/lib/covers";
 
 export async function generateStaticParams() {
   const articles = await getArticles();
@@ -35,13 +35,15 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const article = await getArticleBySlug(slug);
   if (!article) {
-    return createPageMetadata({ title: "مقاله پیدا نشد", path: "/blog" });
+    notFound();
   }
   return createPageMetadata({
     title: article.title,
-    description: article.excerpt,
+    absoluteTitle: article.metaTitle,
+    description: article.metaDescription ?? article.excerpt,
     path: `/blog/${article.slug}`,
-    image: article.imageUrl,
+    image: articleSocialImageSrc(article),
+    imageAlt: `کاور مقاله: ${article.title}`,
     openGraphType: "article",
   });
 }
@@ -67,6 +69,7 @@ async function ArticleDetail({
     getRelatedArticles(article, 3),
     getServicesBySlugs(article.relatedServiceSlugs),
   ]);
+  const faqs = article.body.flatMap((section) => section.faqs ?? []);
 
   return (
     <>
@@ -74,11 +77,12 @@ async function ArticleDetail({
         data={getArticleStructuredData({
           slug: article.slug,
           title: article.title,
-          description: article.excerpt,
+          description: article.metaDescription ?? article.excerpt,
           publishedAt: article.publishedAt,
           updatedAt: article.updatedAt,
           author: article.author,
-          imageUrl: article.imageUrl,
+          imageUrl: articleImageSrc(article),
+          faqs,
         })}
       />
       <PageHero
@@ -91,7 +95,8 @@ async function ArticleDetail({
         eyebrow={article.category}
         title={article.title}
         description={article.excerpt}
-        imageSrc={article.imageUrl?.startsWith("/") ? article.imageUrl : articleCoverSrc(article.category)}
+        imageSrc={articleImageSrc(article)}
+        imageAlt={`کاور مقاله: ${article.title}`}
         meta={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -100,7 +105,7 @@ async function ArticleDetail({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4 text-border-strong" aria-hidden="true" />
-              {formatPersianDate(article.publishedAt)}
+              انتشار: {formatPersianDate(article.publishedAt)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-4 text-border-strong" aria-hidden="true" />
@@ -111,34 +116,14 @@ async function ArticleDetail({
       />
 
       <section className="py-10 md:py-14">
-        <Container className="grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
-          <article className="article-body">
-            {article.body.map((section) => (
-              <section key={section.heading} className="mb-10">
-                <h2>{section.heading}</h2>
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {section.list && section.list.length > 0 ? (
-                  <ul>
-                    {section.list.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </section>
-            ))}
+        <Container size="wide">
+          <ArticleBody article={article} />
+        </Container>
+      </section>
 
-            <div className="mt-10 rounded-xl border border-border bg-muted/40 p-5">
-              <p className="text-xs leading-7 text-secondary-foreground">
-                این مطلب در چارچوب محتوای نمایشی وب‌سایت منتشر شده است و صرفاً
-                جنبه آموزشی و معرفی ساختار دارد. برای تصمیم‌گیری درباره پروژه
-                خود، از فرم مشاوره استفاده کنید.
-              </p>
-            </div>
-          </article>
-
-          <aside className="flex flex-col gap-6">
+      <section className="border-y border-border bg-white py-10 md:py-14">
+        <Container size="wide">
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-stretch">
             {relatedServices.length > 0 ? (
               <div className="rounded-xl border border-border bg-white p-6 shadow-card">
                 <h2 className="text-base font-bold text-foreground">
@@ -161,11 +146,13 @@ async function ArticleDetail({
                   ))}
                 </ul>
               </div>
-            ) : null}
+            ) : (
+              <div />
+            )}
 
             <div className="rounded-xl bg-primary p-6 text-white">
               <p className="text-sm font-bold">درباره این موضوع سؤال دارید؟</p>
-              <p className="mt-2 text-xs leading-6 text-white/80">
+              <p className="mt-2 text-sm leading-7 text-white/80">
                 نیاز خود را ثبت کنید تا وضعیت کسب‌وکار شما بررسی و مسیر مناسب
                 پیشنهاد شود.
               </p>
@@ -178,29 +165,27 @@ async function ArticleDetail({
                 درخواست مشاوره
               </ButtonLink>
             </div>
-          </aside>
+          </div>
+
+          {relatedServices.length > 0 ? (
+            <div className="mt-10">
+              <SectionHeading
+                eyebrow="ادامه مسیر"
+                title="خدمات مرتبط"
+                action={{ label: "همه خدمات", href: "/services" }}
+              />
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {relatedServices.slice(0, 3).map((service) => (
+                  <ServiceCard key={service.id} service={service} />
+                ))}
+              </div>
+            </div>
+          ) : null}
         </Container>
       </section>
 
-      {relatedServices.length > 0 ? (
-        <section className="border-y border-border bg-white py-10 md:py-14">
-          <Container>
-            <SectionHeading
-              eyebrow="ادامه مسیر"
-              title="خدمات مرتبط"
-              action={{ label: "همه خدمات", href: "/services" }}
-            />
-            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {relatedServices.slice(0, 3).map((service) => (
-                <ServiceCard key={service.id} service={service} />
-              ))}
-            </div>
-          </Container>
-        </section>
-      ) : null}
-
       <section className="py-10 md:py-14">
-        <Container>
+        <Container size="wide">
           <SectionHeading
             eyebrow="مطالب بیشتر"
             title="مقالات مرتبط"
@@ -211,16 +196,28 @@ async function ArticleDetail({
               <ArticleCard key={item.id} article={item} />
             ))}
           </div>
-          <div className="mt-6">
-            <Badge tone="accent">محتوای نمایشی</Badge>
-          </div>
         </Container>
       </section>
 
       <CTASection
-        title="می‌خواهید این موضوع در کسب‌وکار شما اجرا شود؟"
-        description="نیاز خود را ثبت کنید؛ بر اساس وضعیت فعلی، مسیر اجرا و برآورد آماده می‌شود."
-        primaryAction={{ label: "ثبت درخواست پروژه", href: "/request" }}
+        title={
+          article.primaryCta
+            ? "آماده سفارش کارت ویزیت هستید؟"
+            : "می‌خواهید این موضوع در کسب‌وکار شما اجرا شود؟"
+        }
+        description={
+          article.primaryCta
+            ? "جنس، تیراژ و مشخصات چاپ را بررسی کنید یا برای طراحی و چاپ هماهنگ مشاوره بگیرید."
+            : "نیاز خود را ثبت کنید؛ بر اساس وضعیت فعلی، مسیر اجرا و برآورد آماده می‌شود."
+        }
+        primaryAction={
+          article.primaryCta
+            ? {
+                label: article.primaryCta.label,
+                href: article.primaryCta.href,
+              }
+            : { label: "ثبت درخواست پروژه", href: "/request" }
+        }
         secondaryAction={{ label: "درخواست مشاوره", href: "/consultation" }}
       />
     </>

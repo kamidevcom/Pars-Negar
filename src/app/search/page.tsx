@@ -170,6 +170,7 @@ function groupResults(results: SearchResult[]) {
     "package",
     "industry",
     "portfolio",
+    "business",
     "article",
     "faq",
   ];

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
         SELECT o.id, ${amount}, ${method}, ${note || null}
         FROM orders o
         WHERE o.id = ${orderId} AND o.status <> 'cancelled'
-          AND ${amount} <= o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0)
+          AND ${amount} <= o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id AND p.status = 'succeeded'), 0)
         RETURNING id, amount, method, note, received_at AS "receivedAt"`,
     ]);
     if (!lockedOrders.length) return json({ error: "سفارش پیدا نشد." }, 404);

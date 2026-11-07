@@ -10,6 +10,7 @@ import { isAdminRequest, isSameOriginRequest } from "@/lib/server/admin-auth";
 import type { ManagedContentKind, ManagedContentRow } from "@/lib/server/content";
 
 const kinds: ManagedContentKind[] = ["article", "portfolio", "faq", "site_text"];
+const BLOG_LAUNCH_DATE = "2026-11-03";
 const siteTextDefaults = [
   { id: "siteTagline", slug: "tagline", content: { value: siteConfig.tagline } },
   { id: "siteSupportingTagline", slug: "supportingTagline", content: { value: siteConfig.supportingTagline } },
@@ -28,15 +29,44 @@ function defaults(kind: ManagedContentKind): AdminEntry[] {
   return siteTextDefaults.map((entry, sortOrder) => ({ kind, ...entry, content: entry.content, sortOrder, isPublished: true, isDeleted: false }));
 }
 
+function normalizeAdminArticleContent(slug: string, content: Record<string, unknown>) {
+  const fallback = articles.find((article) => article.slug === slug);
+  const merged = { ...fallback, ...content };
+  const publishedAt = String(merged.publishedAt ?? BLOG_LAUNCH_DATE);
+  return {
+    ...merged,
+    publishedAt: publishedAt < BLOG_LAUNCH_DATE ? BLOG_LAUNCH_DATE : publishedAt,
+    imageUrl: merged.imageUrl || fallback?.imageUrl,
+  };
+}
+
 function mergeAdminEntries(kind: ManagedContentKind, dbRows: ManagedContentRow[]) {
   const rows = new Map(dbRows.filter((row) => row.kind === kind).map((row) => [row.id, row]));
   const result: AdminEntry[] = defaults(kind).map((base) => {
     const row = rows.get(base.id);
     if (!row) return base;
     rows.delete(base.id);
-    return { kind, id: row.id, slug: row.slug, sortOrder: row.sort_order, content: row.content, isPublished: row.is_published, isDeleted: row.is_deleted };
+    return {
+      kind,
+      id: row.id,
+      slug: row.slug,
+      sortOrder: row.sort_order,
+      content: kind === "article" ? normalizeAdminArticleContent(row.slug, row.content) : row.content,
+      isPublished: row.is_published,
+      isDeleted: row.is_deleted,
+    };
   });
-  for (const row of rows.values()) result.push({ kind, id: row.id, slug: row.slug, sortOrder: row.sort_order, content: row.content, isPublished: row.is_published, isDeleted: row.is_deleted });
+  for (const row of rows.values()) {
+    result.push({
+      kind,
+      id: row.id,
+      slug: row.slug,
+      sortOrder: row.sort_order,
+      content: kind === "article" ? normalizeAdminArticleContent(row.slug, row.content) : row.content,
+      isPublished: row.is_published,
+      isDeleted: row.is_deleted,
+    });
+  }
   return result.sort((a, b) => a.sortOrder - b.sortOrder || a.slug.localeCompare(b.slug));
 }
 
@@ -73,7 +103,11 @@ function validateContent(kind: ManagedContentKind, value: unknown) {
     if (!Array.isArray(value.body) || value.body.length === 0 || value.body.length > 40 || value.body.some((section) => !record(section) || !validText(section.heading, 300) || !validLines(section.paragraphs) || (section.list !== undefined && !validLines(section.list)))) throw new Error("بخش‌های مقاله معتبر نیستند.");
     if (!validLines(value.relatedServiceSlugs) || !validText(value.publishedAt, 30) || !validImageUrl(value.imageUrl)) throw new Error("تاریخ، تصویر یا خدمات مرتبط معتبر نیست.");
     if (!Number.isInteger(Number(value.readingMinutes)) || Number(value.readingMinutes) < 1 || Number(value.readingMinutes) > 300 || (value.featured !== undefined && typeof value.featured !== "boolean")) throw new Error("زمان مطالعه یا وضعیت مقاله معتبر نیست.");
-    return value;
+    const publishedAt = String(value.publishedAt);
+    return {
+      ...value,
+      publishedAt: publishedAt < BLOG_LAUNCH_DATE ? BLOG_LAUNCH_DATE : publishedAt,
+    };
   }
   if (!validText(value.projectType, 160) || !validText(value.year, 20) || !validLines(value.problem) || !validLines(value.objectives) || !validLines(value.solution) || !validLines(value.servicesDelivered) || !validLines(value.outcome)) throw new Error("بخش‌های نمونه‌کار را بررسی کنید.");
   if (!["design-brand", "print", "web-digital", "business-systems"].includes(String(value.categorySlug)) || typeof value.isDemonstration !== "boolean") throw new Error("دسته یا وضعیت نمونه‌کار معتبر نیست.");

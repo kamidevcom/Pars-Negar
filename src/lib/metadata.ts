@@ -3,19 +3,24 @@ import { siteConfig } from "@/data/site-config";
 
 interface PageMetadataInput {
   title?: string;
+  /** When set, used as-is for document/OG/Twitter titles (no site-name template). */
+  absoluteTitle?: string;
   description?: string;
   path?: string;
   robots?: Metadata["robots"];
   image?: string;
+  imageAlt?: string;
   openGraphType?: "website" | "article";
 }
 
 export function createPageMetadata({
   title,
+  absoluteTitle,
   description = siteConfig.description,
   path = "/",
   robots,
   image = "/images/og/default.jpg",
+  imageAlt = `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
   openGraphType = "website",
 }: PageMetadataInput = {}): Metadata {
   const url = siteConfig.siteUrl
@@ -23,14 +28,23 @@ export function createPageMetadata({
     : undefined;
   // Version query helps messengers refresh a previously cached cover.
   const imageUrl = image.includes("?") ? image : `${image}?v=20261101b`;
+  const imagePath = new URL(imageUrl, siteConfig.siteUrl).pathname.toLowerCase();
+  const imageType = imagePath.endsWith(".webp")
+    ? "image/webp"
+    : imagePath.endsWith(".png")
+      ? "image/png"
+      : "image/jpeg";
+  const imageHeight = imageType === "image/webp" ? 675 : 630;
+  const socialTitle = absoluteTitle
+    ?? (title ? `${title} | ${siteConfig.name}` : siteConfig.name);
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: absoluteTitle } : title,
     description,
     robots,
     alternates: url ? { canonical: url } : undefined,
     openGraph: {
-      title: title ? `${title} | ${siteConfig.name}` : siteConfig.name,
+      title: socialTitle,
       description,
       siteName: siteConfig.name,
       locale: siteConfig.defaultOgLocale,
@@ -39,14 +53,14 @@ export function createPageMetadata({
       images: [{
         url: imageUrl,
         width: 1200,
-        height: 630,
-        type: "image/jpeg",
-        alt: `${siteConfig.name}؛ طراحی، چاپ و فناوری کسب‌وکار`,
+        height: imageHeight,
+        type: imageType,
+        alt: imageAlt,
       }],
     },
     twitter: {
       card: "summary_large_image",
-      title: title ? `${title} | ${siteConfig.name}` : siteConfig.name,
+      title: socialTitle,
       description,
       images: [imageUrl],
     },

@@ -4,7 +4,7 @@ const nextConfig = {
   output: "standalone",
   cacheComponents: true,
   images: {
-    qualities: [75, 90, 95, 100],
+    qualities: [75, 80, 90, 95, 100],
     remotePatterns: [
       {
         protocol: "https",

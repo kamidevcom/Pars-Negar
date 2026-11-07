@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/site-config";
 import {
   getArticles,
+  getBusinesses,
   getCategories,
   getIndustries,
   getPackages,
@@ -20,6 +21,7 @@ const staticPaths = [
   "/packages",
   "/industries",
   "/portfolio",
+  "/businesses",
   "/blog",
   "/process",
   "/faq",
@@ -30,7 +32,7 @@ const staticPaths = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, services, packages, industries, projects, articles] =
+  const [categories, services, packages, industries, projects, articles, bizProfiles] =
     await Promise.all([
       getCategories(),
       getServices(),
@@ -38,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getIndustries(),
       getPortfolioProjects(),
       getArticles(),
+      getBusinesses(),
     ]);
 
   const entries: { path: string; lastModified?: string }[] = [
@@ -65,6 +68,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...articles.map((article) => ({
       path: `/blog/${article.slug}`,
       lastModified: article.updatedAt ?? article.publishedAt,
+    })),
+    ...bizProfiles.map((business) => ({
+      path: `/businesses/${business.slug}`,
+      lastModified: business.updatedAt ?? business.reviewedAt ?? business.publishedAt,
     })),
   ];
 

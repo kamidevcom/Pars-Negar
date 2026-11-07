@@ -38,9 +38,10 @@ export async function GET(request: NextRequest) {
           o.service_title AS "serviceTitle", o.price_type AS "priceType", o.unit_price AS "unitPrice",
           o.discount, o.status, o.priority, o.description, o.internal_note AS "internalNote",
           o.expected_at AS "expectedAt", o.created_at AS "createdAt",
-          COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0)::bigint AS "paidAmount",
-          (o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id), 0))::bigint AS balance,
-          (SELECT COALESCE(json_agg(json_build_object('id', p.id, 'amount', p.amount, 'method', p.method, 'note', p.note, 'receivedAt', p.received_at) ORDER BY p.received_at DESC), '[]'::json)
+          COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id AND p.status = 'succeeded'), 0)::bigint AS "paidAmount",
+          (o.unit_price - o.discount - COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.order_id = o.id AND p.status = 'succeeded'), 0))::bigint AS balance,
+          o.payment_status AS "paymentStatus", o.source,
+          (SELECT COALESCE(json_agg(json_build_object('id', p.id, 'amount', p.amount, 'method', p.method, 'note', p.note, 'receivedAt', p.received_at, 'provider', p.provider, 'refId', p.ref_id) ORDER BY p.received_at DESC), '[]'::json)
            FROM payments p WHERE p.order_id = o.id) AS payments,
           (SELECT COALESCE(json_agg(json_build_object('fromStatus', h.from_status, 'toStatus', h.to_status, 'note', h.note, 'createdAt', h.created_at) ORDER BY h.created_at DESC), '[]'::json)
            FROM order_status_history h WHERE h.order_id = o.id) AS history
@@ -139,7 +140,7 @@ export async function PATCH(request: NextRequest) {
           description = ${description || null}, internal_note = ${internalNote || null}, expected_at = ${expectedAt?.toISOString() ?? null}::timestamptz, updated_at = NOW()
           , assigned_staff_id = ${assignedStaffId}
         WHERE id = ${id} AND status NOT IN ('delivered', 'cancelled')
-          AND (${unitPrice} - ${discount}) >= COALESCE((SELECT SUM(amount) FROM payments WHERE order_id = ${id}), 0)
+          AND (${unitPrice} - ${discount}) >= COALESCE((SELECT SUM(amount) FROM payments WHERE order_id = ${id} AND status = 'succeeded'), 0)
           AND (${assignedStaffId}::text IS NULL OR EXISTS (SELECT 1 FROM staff st WHERE st.id = ${assignedStaffId}
             AND (st.is_active = TRUE OR st.id = (SELECT existing.assigned_staff_id FROM orders existing WHERE existing.id = ${id}))))
         RETURNING id`;

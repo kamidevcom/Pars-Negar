@@ -1,10 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { interactiveCardClasses } from "@/components/ui/card";
 import { formatPersianDate, toPersianDigits } from "@/lib/format";
 import type { Article } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { articleImageSrc } from "@/lib/covers";
 
 interface ArticleCardProps {
   article: Article;
@@ -31,7 +33,15 @@ export function ArticleCard({ article, variant = "default", className }: Article
           isFeatured && "md:p-7",
         )}
       >
-        {article.imageUrl ? <img src={article.imageUrl} alt={`تصویر مرتبط با مقالهٔ ${article.title}`} className="mb-4 h-40 w-full rounded-lg object-cover" /> : null}
+        <div className="relative mb-4 h-40 w-full overflow-hidden rounded-lg">
+          <Image
+            src={articleImageSrc(article)}
+            alt={`تصویر مرتبط با مقالهٔ ${article.title}`}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="accent">{article.category}</Badge>
           {isFeatured ? <Badge tone="primary">مقاله ویژه</Badge> : null}
@@ -55,7 +65,7 @@ export function ArticleCard({ article, variant = "default", className }: Article
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-secondary-foreground">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-3.5 text-border-strong" aria-hidden="true" />
-            {formatPersianDate(article.publishedAt)}
+            انتشار: {formatPersianDate(article.publishedAt)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-3.5 text-border-strong" aria-hidden="true" />

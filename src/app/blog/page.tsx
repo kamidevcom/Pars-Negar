@@ -10,13 +10,24 @@ import { getArticleCategoryNames, getArticles } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { buildFilterHref, readStringParam } from "@/lib/search-params";
 import { toPersianDigits } from "@/lib/format";
+import type { Metadata } from "next";
 
-export const metadata = createPageMetadata({
-  title: "مجله کسب‌وکار",
-  description:
-    "مقالات راهنمای پارس نگار درباره برند و هویت بصری، چاپ، وب‌سایت و سیستم‌های کسب‌وکار — با زبان ساده برای کسب‌وکارهای در حال رشد.",
-  path: "/blog",
-});
+const blogDescription =
+  "مقالات راهنمای پارس نگار درباره برند و هویت بصری، چاپ، وب‌سایت و سیستم‌های کسب‌وکار — با زبان ساده برای کسب‌وکارهای در حال رشد.";
+
+export async function generateMetadata({
+  searchParams,
+}: Pick<PageProps<"/blog">, "searchParams">): Promise<Metadata> {
+  const params = await searchParams;
+  const hasCategoryFilter = Boolean(readStringParam(params.category));
+
+  return createPageMetadata({
+    title: "مجله کسب‌وکار",
+    description: blogDescription,
+    path: "/blog",
+    robots: hasCategoryFilter ? { index: false, follow: true } : undefined,
+  });
+}
 
 export default function BlogPage(props: PageProps<"/blog">) {
   return (

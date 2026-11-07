@@ -1,5 +1,11 @@
 import { siteConfig } from "@/data/site-config";
-import type { ContactConfiguration, FAQItem, Service } from "@/lib/types";
+import type {
+  ArticleFaqItem,
+  BusinessProfile,
+  ContactConfiguration,
+  FAQItem,
+  Service,
+} from "@/lib/types";
 
 export function absoluteSiteUrl(path: string) {
   return new URL(path, siteConfig.siteUrl).toString();
@@ -87,6 +93,7 @@ export function getArticleStructuredData({
   updatedAt,
   author,
   imageUrl,
+  faqs,
 }: {
   slug: string;
   title: string;
@@ -95,20 +102,21 @@ export function getArticleStructuredData({
   updatedAt?: string;
   author: string;
   imageUrl?: string;
+  faqs?: ArticleFaqItem[];
 }) {
   const pageUrl = absoluteSiteUrl(`/blog/${slug}`);
   const image = imageUrl
     ? new URL(imageUrl, siteConfig.siteUrl).toString()
     : absoluteSiteUrl("/images/covers/services-header-hq.webp");
 
-  return {
-    "@context": "https://schema.org",
+  const article = {
     "@type": "Article",
     headline: title,
     description,
     image: [image],
     datePublished: publishedAt,
     dateModified: updatedAt ?? publishedAt,
+    url: pageUrl,
     author: {
       "@type": "Organization",
       name: author,
@@ -128,6 +136,84 @@ export function getArticleStructuredData({
       "@id": pageUrl,
     },
     inLanguage: "fa-IR",
+  };
+
+  if (!faqs || faqs.length === 0) {
+    return {
+      "@context": "https://schema.org",
+      ...article,
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      article,
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function getBusinessProfileStructuredData(business: BusinessProfile) {
+  const pageUrl = absoluteSiteUrl(`/businesses/${business.slug}`);
+  const city = business.city?.trim();
+  const country = business.country?.trim();
+  const website = business.digital.find(
+    (item) =>
+      item.href &&
+      (item.label === "وب‌سایت" ||
+        item.label.includes("وب‌سایت") ||
+        item.label.includes("سایت")),
+  )?.href;
+  const telephone =
+    business.digital.find((item) => item.label === "تلفن دفتر")?.value ??
+    business.phone ??
+    undefined;
+  const sameAs = business.digital
+    .map((item) => item.href)
+    .filter((href): href is string => Boolean(href) && href.startsWith("http"));
+  const foundingDate = business.foundedYear
+    ? business.foundedYear
+        .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+        .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: business.name,
+    alternateName: business.nameEn,
+    description: business.seoDescription ?? business.summary,
+    url: website ?? pageUrl,
+    foundingDate: foundingDate || undefined,
+    telephone: telephone || undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: business.address ?? undefined,
+      addressLocality: city || undefined,
+      addressCountry: country === "ایران" ? "IR" : country || undefined,
+    },
+    knowsAbout: business.industry,
+    image: business.coverImage
+      ? absoluteSiteUrl(business.coverImage)
+      : business.logoUrl
+        ? absoluteSiteUrl(business.logoUrl)
+        : undefined,
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": pageUrl,
+    },
   };
 }
 

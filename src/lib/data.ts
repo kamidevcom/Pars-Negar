@@ -1,4 +1,5 @@
 import { articles } from "@/data/articles";
+import { businesses } from "@/data/businesses";
 import { categories } from "@/data/categories";
 import { faqs } from "@/data/faqs";
 import { industries as allIndustries } from "@/data/industries";
@@ -9,6 +10,7 @@ import { readManagedContent, readPublishedSiteText, type ManagedContentKind } fr
 import { readSiteSettings } from "@/lib/server/site-settings";
 import type {
   Article,
+  BusinessProfile,
   FAQItem,
   Industry,
   Package,
@@ -19,6 +21,17 @@ import type {
   ServiceCategory,
   ServiceCategorySlug,
 } from "@/lib/types";
+
+const BLOG_LAUNCH_DATE = "2026-11-03";
+
+function toTehranDate(value: string | Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(value));
+}
 
 const industries = allIndustries.filter((industry) =>
   ["real-estate", "beauty-salons"].includes(industry.slug),
@@ -111,17 +124,21 @@ export async function getArticles(): Promise<Article[]> {
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
   );
   const merged = await mergeManagedContent("article", sortedDefaults);
-  const localById = new Map(articles.map((article) => [article.id, article]));
   return merged
-    .map((item) => {
-      const local = localById.get(item.id);
-      return local ? { ...item, ...local } : item;
+    .map((article) => {
+      const publishedAt = article.publishedAt < BLOG_LAUNCH_DATE
+        ? BLOG_LAUNCH_DATE
+        : article.publishedAt;
+      const updatedAt = article.updatedAt && article.updatedAt < publishedAt
+        ? publishedAt
+        : article.updatedAt;
+      return { ...article, publishedAt, updatedAt };
     })
     .sort(
       (a, b) =>
         new Date(b.updatedAt ?? b.publishedAt).getTime() -
         new Date(a.updatedAt ?? a.publishedAt).getTime(),
-    );
+  );
 }
 
 export async function getFeaturedArticle(): Promise<Article | undefined> {
@@ -145,6 +162,36 @@ export async function getRelatedArticles(
 
 export async function getArticleCategoryNames(): Promise<string[]> {
   return Array.from(new Set((await getArticles()).map((article) => article.category)));
+}
+
+export async function getBusinesses(): Promise<BusinessProfile[]> {
+  return businesses.filter((business) => !business.isDemo).sort(
+    (a, b) =>
+      new Date(b.updatedAt ?? b.publishedAt).getTime() -
+      new Date(a.updatedAt ?? a.publishedAt).getTime(),
+  );
+}
+
+export async function getBusinessBySlug(
+  slug: string,
+): Promise<BusinessProfile | undefined> {
+  return (await getBusinesses()).find((business) => business.slug === slug);
+}
+
+export async function getBusinessIndustryNames(): Promise<string[]> {
+  return Array.from(
+    new Set((await getBusinesses()).map((business) => business.industry)),
+  ).sort((a, b) => a.localeCompare(b, "fa"));
+}
+
+export async function getRelatedBusinesses(
+  business: BusinessProfile,
+  limit = 3,
+): Promise<BusinessProfile[]> {
+  const others = (await getBusinesses()).filter((item) => item.slug !== business.slug);
+  const sameIndustry = others.filter((item) => item.industry === business.industry);
+  const rest = others.filter((item) => item.industry !== business.industry);
+  return [...sameIndustry, ...rest].slice(0, limit);
 }
 
 export async function getFaqs(): Promise<FAQItem[]> {
@@ -218,12 +265,20 @@ async function mergeManagedContent<T extends { id: string }>(
     }
     byId.delete(item.id);
     if (row.is_published && !row.is_deleted) {
-      merged.push({ item: { ...item, ...row.content, id: row.id, slug: row.slug } as unknown as T, order: row.sort_order });
+      const content = { ...item, ...row.content, id: row.id, slug: row.slug } as Record<string, unknown>;
+      if (kind === "article" && row.updated_at) {
+        content.updatedAt = toTehranDate(row.updated_at);
+      }
+      merged.push({ item: content as unknown as T, order: row.sort_order });
     }
   }
   for (const row of byId.values()) {
     if (row.is_published && !row.is_deleted) {
-      merged.push({ item: { ...row.content, id: row.id, slug: row.slug } as unknown as T, order: row.sort_order });
+      const content = { ...row.content, id: row.id, slug: row.slug } as Record<string, unknown>;
+      if (kind === "article" && row.updated_at) {
+        content.updatedAt = toTehranDate(row.updated_at);
+      }
+      merged.push({ item: content as unknown as T, order: row.sort_order });
     }
   }
   return merged.sort((a, b) => a.order - b.order).map(({ item }) => item);
@@ -296,14 +351,35 @@ export function articleMatchesQuery(article: Article, query: string): boolean {
   );
 }
 
+export function businessMatchesQuery(
+  business: BusinessProfile,
+  query: string,
+): boolean {
+  return matchesQuery(
+    [
+      business.name,
+      business.nameEn ?? "",
+      business.summary,
+      business.industry,
+      business.city ?? "",
+      ...business.services,
+    ],
+    query,
+  );
+}
+
 export async function searchContent(query: string): Promise<SearchResult[]> {
   const normalized = normalizeQuery(query);
   if (!normalized) return [];
 
   const results: SearchResult[] = [];
-  const [managedProjects, managedArticles, managedFaqs] = await Promise.all([
-    getPortfolioProjects(), getArticles(), getFaqs(),
-  ]);
+  const [managedProjects, managedArticles, managedFaqs, managedBusinesses] =
+    await Promise.all([
+      getPortfolioProjects(),
+      getArticles(),
+      getFaqs(),
+      getBusinesses(),
+    ]);
 
   for (const service of await getServices()) {
     if (matchesQuery([service.title, service.summary, ...service.deliverables], normalized)) {
@@ -370,6 +446,19 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
     }
   }
 
+  for (const business of managedBusinesses) {
+    if (businessMatchesQuery(business, normalized)) {
+      results.push({
+        id: business.id,
+        type: "business",
+        title: business.name,
+        description: business.summary,
+        href: `/businesses/${business.slug}`,
+        context: business.industry,
+      });
+    }
+  }
+
   for (const faq of managedFaqs) {
     if (matchesQuery([faq.question, faq.answer], normalized)) {
       results.push({
@@ -392,5 +481,6 @@ export const searchResultTypeLabels: Record<SearchResult["type"], string> = {
   industry: "حوزه فعالیت",
   portfolio: "نمونه‌کار",
   article: "مقاله",
+  business: "BIN",
   faq: "پرسش متداول",
 };

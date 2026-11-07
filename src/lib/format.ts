@@ -24,13 +24,19 @@ export function formatPersianNumber(value: number): string {
   return toPersianDigits(new Intl.NumberFormat("fa-IR").format(value));
 }
 
-export function formatServicePrice(service: {
-  priceType?: "fixed" | "from" | "quote";
-  priceAmount?: number;
-}): string {
+export function formatServicePrice(
+  service: {
+    priceType?: "fixed" | "from" | "quote";
+    priceAmount?: number;
+  },
+  options?: { omitFromPrefix?: boolean },
+): string {
   if (service.priceType === "quote" || service.priceAmount === undefined) {
     return "استعلام قیمت";
   }
   const amount = `${formatPersianNumber(service.priceAmount)} تومان`;
-  return service.priceType === "from" ? `شروع از ${amount}` : amount;
+  if (service.priceType === "from" && !options?.omitFromPrefix) {
+    return `شروع از ${amount}`;
+  }
+  return amount;
 }

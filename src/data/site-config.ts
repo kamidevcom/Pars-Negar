@@ -24,12 +24,23 @@ export const siteConfig = {
   },
 };
 
+export const binSection = {
+  name: "BIN",
+  nameFa: "بین",
+  title: "BIN — بین",
+  tagline: "شبکه اطلاعات کسب‌وکارها",
+  description:
+    "بخش «بین» برای معرفی و دسترس‌پذیر کردن اطلاعات عمومی کسب‌وکارهاست؛ تا مخاطبان بتوانند با حوزهٔ فعالیت، خدمات، راه‌های ارتباطی و شواهد منتشرشدهٔ هر مجموعه آشنا شوند و مسیر جست‌وجوی مناسب‌تری پیدا کنند.",
+  href: "/businesses",
+};
+
 export const mainNav: NavItem[] = [
   { label: "خانه", href: "/" },
   { label: "خدمات", href: "/services" },
   { label: "بسته‌ها", href: "/packages" },
   { label: "حوزه‌های فعالیت", href: "/industries" },
   { label: "نمونه‌کارها", href: "/portfolio" },
+  { label: "BIN", href: "/businesses", description: "بین — شناسنامه کسب‌وکارها" },
   { label: "درباره ما", href: "/about" },
   { label: "مجله", href: "/blog" },
   { label: "تماس با ما", href: "/contact" },

@@ -136,9 +136,11 @@ export function SiteHeader() {
     };
   }, []);
 
+  const isBinSection = pathname === "/businesses" || pathname.startsWith("/businesses/");
+
   useEffect(() => {
-    document.documentElement.dataset.headerHidden = String(hidden);
-  }, [hidden]);
+    document.documentElement.dataset.headerHidden = String(isBinSection || hidden);
+  }, [hidden, isBinSection]);
 
   const serviceHrefs = servicesNav.map((item) => item.href);
   const aboutHrefs = aboutNav.map((item) => item.href);
@@ -147,6 +149,10 @@ export function SiteHeader() {
     (item) => !["/", "/services", "/about"].includes(item.href),
   );
   const primaryPhone = usePrimaryPhone();
+
+  if (isBinSection) {
+    return null;
+  }
 
   return (
     <>

@@ -42,10 +42,13 @@ export function BusinessCardMaterialPriceProvider({ children }: { children: Reac
       selected,
       selectedId,
       setSelectedId: setId,
-      priceLabel: formatServicePrice({
-        priceType: "from",
-        priceAmount: selected.priceAmount,
-      }),
+      priceLabel: formatServicePrice(
+        {
+          priceType: "from",
+          priceAmount: selected.priceAmount,
+        },
+        { omitFromPrefix: true },
+      ),
     }),
     [selected, selectedId, setId],
   );

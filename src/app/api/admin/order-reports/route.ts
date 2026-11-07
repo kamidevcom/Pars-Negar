@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     const sql = getDatabase();
     if (params.get("format") === "csv") {
       const rows = await sql`WITH order_payments AS (
-          SELECT order_id, SUM(amount)::bigint AS paid FROM payments GROUP BY order_id
+          SELECT order_id, SUM(amount)::bigint AS paid FROM payments WHERE status = 'succeeded' GROUP BY order_id
         )
         SELECT o.order_number AS "orderNumber", o.created_at AS "createdAt", c.full_name AS "customerName",
           o.service_title AS "serviceTitle", COALESCE(s.full_name, 'تخصیص‌نیافته') AS "staffName",
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
 
     const [summaryRows, statusRows, staffRows, dailyOrders, dailyPayments, receiptRows] = await Promise.all([
       sql`WITH order_payments AS (
-          SELECT order_id, SUM(amount)::bigint AS paid FROM payments GROUP BY order_id
+          SELECT order_id, SUM(amount)::bigint AS paid FROM payments WHERE status = 'succeeded' GROUP BY order_id
         ), order_data AS (
           SELECT o.*, COALESCE(p.paid, 0)::bigint AS paid
           FROM orders o LEFT JOIN order_payments p ON p.order_id = o.id
@@ -94,10 +94,12 @@ export async function GET(request: NextRequest) {
         GROUP BY (created_at AT TIME ZONE 'Asia/Tehran')::date ORDER BY day`,
       sql`SELECT (p.received_at AT TIME ZONE 'Asia/Tehran')::date::text AS day, COALESCE(SUM(p.amount), 0)::bigint AS amount
         FROM payments p
-        WHERE (p.received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
+        WHERE p.status = 'succeeded'
+          AND (p.received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date
         GROUP BY (p.received_at AT TIME ZONE 'Asia/Tehran')::date ORDER BY day`,
       sql`SELECT COALESCE(SUM(amount), 0)::bigint AS total FROM payments
-        WHERE (received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date`,
+        WHERE status = 'succeeded'
+          AND (received_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN ${from}::date AND ${to}::date`,
     ]);
     const summary = summaryRows[0] ?? {};
     return json({

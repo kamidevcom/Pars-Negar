@@ -12,6 +12,7 @@ export interface ManagedContentRow {
   content: Record<string, unknown>;
   is_published: boolean;
   is_deleted: boolean;
+  updated_at: string | Date;
 }
 
 export async function readManagedContent(kind: ManagedContentKind): Promise<ManagedContentRow[]> {
@@ -21,7 +22,7 @@ export async function readManagedContent(kind: ManagedContentKind): Promise<Mana
   if (!process.env.DATABASE_URL && process.env.NODE_ENV === "development") return [];
   try {
     const sql = getDatabase();
-    return await sql`SELECT kind, id, slug, sort_order, content, is_published, is_deleted
+    return await sql`SELECT kind, id, slug, sort_order, content, is_published, is_deleted, updated_at
       FROM site_content_entries
       WHERE kind = ${kind}
       ORDER BY sort_order, slug` as unknown as ManagedContentRow[];

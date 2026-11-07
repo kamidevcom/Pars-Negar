@@ -148,12 +148,66 @@ export interface Article {
   relatedServiceSlugs: string[];
   featured?: boolean;
   imageUrl?: string;
+  /** Absolute browser/document title when it must not use the site title template. */
+  metaTitle?: string;
+  metaDescription?: string;
+  /** Intro paragraphs shown before the first H2. */
+  lead?: string[];
+  primaryCta?: {
+    label: string;
+    href: string;
+  };
+}
+
+export interface ArticleTable {
+  headers: string[];
+  rows: string[][];
+  caption?: string;
+}
+
+export interface ArticleFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ArticleSubsection {
+  heading: string;
+  paragraphs: string[];
+  list?: string[];
+  figure?: ArticleFigure;
+}
+
+export interface ArticleFigure {
+  src: string;
+  alt: string;
+  caption?: string;
+  badge?: string;
+}
+
+export interface ArticleServiceLink {
+  href: string;
+  /** Sentence before the linked phrase. */
+  lead: string;
+  /** Clickable service phrase. */
+  label: string;
+  /** Optional text after the link. */
+  trail?: string;
 }
 
 export interface ArticleSection {
   heading: string;
   paragraphs: string[];
   list?: string[];
+  note?: string;
+  table?: ArticleTable;
+  subsections?: ArticleSubsection[];
+  faqs?: ArticleFaqItem[];
+  /** Single image under the section intro. */
+  figure?: ArticleFigure;
+  /** Visual grid — e.g. paper/finish samples. */
+  gallery?: ArticleFigure[];
+  /** Soft in-section link to a related site service. */
+  serviceLink?: ArticleServiceLink;
 }
 
 export interface ContactChannel {
@@ -237,12 +291,118 @@ export interface SubmissionResult {
   message: string;
 }
 
+export type BusinessClaimStatus =
+  | "verified"
+  | "business-stated"
+  | "inferred"
+  | "unknown"
+  | "conflicting"
+  | "stale"
+  | "demo";
+
+export interface BusinessSource {
+  id: string;
+  title: string;
+  url?: string;
+  accessedAt: string;
+  note?: string;
+}
+
+export interface BusinessEditorialSection {
+  title: string;
+  text: string;
+}
+
+export interface BusinessMedia {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface BusinessProjectEntry {
+  name: string;
+  summary: string | null;
+  location: string | null;
+  year: string | null;
+  units?: string | null;
+  architect?: string | null;
+  role?: string | null;
+  completionStatus?: string | null;
+  imageUrl?: string;
+  status: BusinessClaimStatus;
+}
+
+export interface BusinessPersonEntry {
+  name: string;
+  role: string | null;
+  note: string | null;
+  linkedinUrl?: string | null;
+  status: BusinessClaimStatus;
+}
+
+export interface BusinessLocationEntry {
+  label: string;
+  value: string | null;
+  status: BusinessClaimStatus;
+}
+
+export interface BusinessDigitalEntry {
+  label: string;
+  value: string | null;
+  href?: string;
+  status: BusinessClaimStatus;
+}
+
+export interface BusinessNewsEntry {
+  title: string;
+  date: string | null;
+  summary: string | null;
+  status: BusinessClaimStatus;
+}
+
+export interface BusinessProfile {
+  id: string;
+  slug: string;
+  name: string;
+  nameEn?: string;
+  summary: string;
+  seoDescription?: string;
+  industry: string;
+  city: string | null;
+  country: string | null;
+  foundedYear: string | null;
+  activityStatus: string | null;
+  address?: string | null;
+  phone?: string | null;
+  introduction: string[];
+  accuracyNote?: string | null;
+  editorialNote?: string | null;
+  editorialReport?: BusinessEditorialSection[];
+  profileVerification?: "bin-editorial" | "company-confirmed";
+  services: string[];
+  projects: BusinessProjectEntry[];
+  people: BusinessPersonEntry[];
+  locations: BusinessLocationEntry[];
+  digital: BusinessDigitalEntry[];
+  news: BusinessNewsEntry[];
+  sources: BusinessSource[];
+  coverImage?: string;
+  logoUrl?: string;
+  gallery?: BusinessMedia[];
+  reviewedAt: string;
+  publishedAt: string;
+  updatedAt?: string;
+  isDemo?: boolean;
+  imageUrl?: string;
+}
+
 export type SearchResultType =
   | "service"
   | "package"
   | "industry"
   | "portfolio"
   | "article"
+  | "business"
   | "faq";
 
 export interface SearchResult {

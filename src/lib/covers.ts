@@ -53,3 +53,39 @@ export function articleCoverSrc(category: string): string {
   }
   return "/images/covers/photos/brand-design.webp";
 }
+
+const articleCovers: Record<string, string> = {
+  "why-consistent-brand-identity-matters": "/images/blog/why-consistent-brand-identity-matters.webp",
+  "business-card-print-guide": "/images/blog/business-card-print-guide.webp",
+  "business-card-guide": "/images/blog/business-card-guide-cover-v2.jpg",
+  "questions-before-ordering-website": "/images/blog/questions-before-ordering-website.webp",
+  "hidden-cost-of-manual-processes": "/images/blog/hidden-cost-of-manual-processes.webp",
+  "customer-followup-basics": "/images/blog/customer-followup-basics.webp",
+  "where-to-start-with-limited-budget": "/images/blog/where-to-start-with-limited-budget.webp",
+  "logo-design-cost-guide": "/images/blog/logo-design-cost-guide.webp",
+  "mashhad-service-website-guide": "/images/blog/mashhad-service-website-guide.webp",
+  "beauty-salon-digital-catalog": "/images/blog/beauty-salon-digital-catalog.webp",
+  "small-business-visual-identity-basics": "/images/blog/small-business-visual-identity-basics.webp",
+};
+
+export function articleImageSrc(article: {
+  slug: string;
+  category: string;
+  imageUrl?: string;
+}): string {
+  const imageUrl = article.imageUrl;
+  if (imageUrl?.startsWith("/") && !imageUrl.startsWith("//")) return imageUrl;
+  return articleCovers[article.slug] ?? articleCoverSrc(article.category);
+}
+
+export function articleSocialImageSrc(article: {
+  slug: string;
+  category: string;
+  imageUrl?: string;
+}): string {
+  const image = articleImageSrc(article);
+  const defaultImage = articleCovers[article.slug];
+  return defaultImage && image === defaultImage
+    ? image.replace(/\.webp$/, "-og.jpg")
+    : image;
+}

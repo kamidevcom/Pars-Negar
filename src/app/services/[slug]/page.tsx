@@ -83,7 +83,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
   const serviceSchema = getServiceStructuredData(service);
   const faqSchema = getFaqPageStructuredData(faqs);
   const isBusinessCardPrint = service.slug === "business-card-print";
-  const fallbackPriceLabel = formatServicePrice(service);
+  const fallbackPriceLabel = formatServicePrice(service, { omitFromPrefix: true });
 
   const mainSection = (
       <section className="py-10 pb-28 md:py-14 lg:pb-14">
@@ -204,12 +204,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
                 {service.pricingNote}
               </p>
 
-              <ButtonLink
-                href={`/request?service=${service.slug}`}
-                className="w-full"
-              >
-                {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
-              </ButtonLink>
+              <AddServiceButton service={service} showLabel fullWidth />
 
               <div className="rounded-[1.35rem] border border-border bg-primary-soft/60 p-5 shadow-card">
                 <p className="text-sm font-bold text-primary">نیاز شما ترکیبی است؟</p>
@@ -240,13 +235,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
                   </p>
                 )}
               </div>
-              <ButtonLink
-                href={`/request?service=${service.slug}`}
-                size="sm"
-                className="shrink-0"
-              >
-                {service.priceType === "quote" ? "استعلام قیمت" : "ثبت درخواست"}
-              </ButtonLink>
+              <AddServiceButton service={service} showLabel className="shrink-0" />
             </div>
           </div>
         </Container>
@@ -273,7 +262,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
         imageSrc={serviceCoverSrc(service.slug)}
         actions={
           <>
-            <AddServiceButton service={service} showLabel />
+            <AddServiceButton service={service} />
             <ConsultationChoice label="مشاوره پیش از سفارش" />
           </>
         }

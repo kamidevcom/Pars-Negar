@@ -16,6 +16,7 @@ interface PageHeroProps {
   actions?: ReactNode;
   meta?: ReactNode;
   imageSrc?: string;
+  imageAlt?: string;
   imageQuality?: number;
   visualOverlay?: ReactNode;
   visualContent?: ReactNode;
@@ -32,6 +33,7 @@ export function PageHero({
   actions,
   meta,
   imageSrc,
+  imageAlt,
   imageQuality = 80,
   visualOverlay,
   visualContent,
@@ -81,19 +83,19 @@ export function PageHero({
               {actions ? <div className="page-hero__actions">{actions}</div> : null}
             </div>
             {imageSrc ? (
-              <div className="page-hero__visual" aria-hidden="true">
+              <div className="page-hero__visual" aria-hidden={imageAlt ? undefined : true}>
                 {visualContent ?? <Image
                   src={imageSrc}
                   quality={imageQuality}
-                  alt=""
+                  alt={imageAlt ?? ""}
                   fill
-                  sizes="(max-width: 768px) 100vw, 48vw"
+                  sizes="(max-width: 768px) 100vw, 56vw"
                   className="page-hero__image"
                   priority
                 />}
                 <div className="page-hero__image-glow" />
                 {visualOverlay}
-                <div className="page-hero__visual-label">
+                <div className="page-hero__visual-label" aria-hidden="true">
                   <span className="page-hero__visual-mark" />
                   پارس نگار
                 </div>
