@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { PageHero } from "@/components/pages/page-hero";
+import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { formatPersianNumber } from "@/lib/format";
 import { createPageMetadata } from "@/lib/metadata";
+
+export const instant = false;
 
 export const metadata = createPageMetadata({
   title: "نتیجه پرداخت",
@@ -20,7 +24,17 @@ function readParam(
   return value ?? "";
 }
 
-export default async function CheckoutResultPage({
+export default function CheckoutResultPage(props: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <Suspense fallback={<Container className="py-10"><DetailSkeleton /></Container>}>
+      <CheckoutResultBody searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function CheckoutResultBody({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

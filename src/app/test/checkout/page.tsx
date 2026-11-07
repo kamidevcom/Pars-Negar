@@ -5,6 +5,8 @@ import { Container } from "@/components/ui/container";
 import { isMockCheckoutEnabled } from "@/lib/server/payments/provider";
 import { createPageMetadata } from "@/lib/metadata";
 
+export const instant = false;
+
 export const metadata = createPageMetadata({
   title: "تست خرید",
   description: "صفحه آزمایشی برای بررسی جریان خرید تا مرحله پرداخت.",

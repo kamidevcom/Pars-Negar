@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { WebsiteCheckoutForm } from "@/components/checkout/website-checkout-form";
 import { PageHero } from "@/components/pages/page-hero";
+import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { buildCartQuote } from "@/lib/cart-pricing";
 import { getServicesBySlugs } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { readStringParam } from "@/lib/search-params";
+
+export const instant = false;
 
 export const metadata = createPageMetadata({
   title: "تکمیل خرید و پرداخت",
@@ -31,7 +35,9 @@ export default function CheckoutPage(props: PageProps<"/checkout">) {
       />
       <section className="py-10 md:py-14">
         <Container>
-          <CheckoutLoader searchParams={props.searchParams} />
+          <Suspense fallback={<DetailSkeleton />}>
+            <CheckoutLoader searchParams={props.searchParams} />
+          </Suspense>
         </Container>
       </section>
     </>

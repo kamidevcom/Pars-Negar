@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
 import "./globals.css";
 import "./primary-buttons.css";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -89,11 +90,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteContactProvider contact={contact}>
           <NotifyProvider>
-            <PageTransition />
+            <Suspense fallback={null}>
+              <PageTransition />
+            </Suspense>
             <SiteHeader />
-            <ServiceOrderCart><main id="main-content" className="flex-1">
-              {children}
-            </main></ServiceOrderCart>
+            <ServiceOrderCart>
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+            </ServiceOrderCart>
             <GlobalRequestModal />
             <SiteFooter />
           </NotifyProvider>

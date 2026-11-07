@@ -1,10 +1,14 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MockPayPanel } from "@/components/checkout/mock-pay-panel";
 import { PageHero } from "@/components/pages/page-hero";
+import { DetailSkeleton } from "@/components/pages/skeletons";
 import { Container } from "@/components/ui/container";
 import { getMockPaymentIntent } from "@/lib/server/payments/checkout";
 import { isMockCheckoutEnabled } from "@/lib/server/payments/provider";
 import { createPageMetadata } from "@/lib/metadata";
+
+export const instant = false;
 
 export const metadata = createPageMetadata({
   title: "درگاه آزمایشی",
@@ -13,7 +17,17 @@ export const metadata = createPageMetadata({
   robots: { index: false, follow: false },
 });
 
-export default async function TestPayPage({
+export default function TestPayPage(props: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <Suspense fallback={<Container className="py-10"><DetailSkeleton /></Container>}>
+      <TestPayBody searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function TestPayBody({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

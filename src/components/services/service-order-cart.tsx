@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { Suspense, createContext, useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, X, Plus, Check, Trash2, ChevronDown, ChevronUp, Sparkles, Package as PackageIcon } from "lucide-react";
@@ -25,7 +25,6 @@ export function useServiceCart() {
 }
 
 export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [items, setItems] = useState<CartItem[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -43,9 +42,49 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
     remove: (kind, slug) => setItems((current) => current.filter((entry) => !(entry.kind === kind && entry.slug === slug))),
     clear: clearCart,
   }), [items]);
+
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <Suspense fallback={null}>
+        <FloatingCartPanel
+          items={items}
+          collapsed={collapsed}
+          closing={closing}
+          setCollapsed={setCollapsed}
+          setClosing={setClosing}
+          setItems={setItems}
+          clearCart={clearCart}
+          remove={(kind, slug) => value.remove(kind, slug)}
+        />
+      </Suspense>
+    </CartContext.Provider>
+  );
+}
+
+function FloatingCartPanel({
+  items,
+  collapsed,
+  closing,
+  setCollapsed,
+  setClosing,
+  setItems,
+  clearCart,
+  remove,
+}: {
+  items: CartItem[];
+  collapsed: boolean;
+  closing: boolean;
+  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  setClosing: React.Dispatch<React.SetStateAction<boolean>>;
+  setItems: React.Dispatch<React.SetStateAction<CartItem[]>>;
+  clearCart: () => void;
+  remove: (kind: CartItem["kind"], slug: string) => void;
+}) {
+  const pathname = usePathname();
   const removeItem = (kind: CartItem["kind"], slug: string) => {
     if (items.length === 1) clearCart();
-    else value.remove(kind, slug);
+    else remove(kind, slug);
   };
   const services = items.filter((item) => item.kind === "service");
   const packages = items.filter((item) => item.kind === "package");
@@ -64,10 +103,10 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
   if (packages.length) checkoutParams.set("packages", packages.map((item) => item.slug).join(","));
 
   const hideFloatingCart = pathname.startsWith("/checkout") || pathname.startsWith("/test/pay") || pathname.startsWith("/test/checkout");
+  if (items.length === 0 || hideFloatingCart) return null;
 
-  return <CartContext.Provider value={value}>
-    {children}
-    {items.length > 0 && !hideFloatingCart && <aside
+  return (
+    <aside
       className={`${styles.panel} ${closing ? styles.panelClosing : ""}`}
       aria-label="سبد خدمات انتخاب‌شده"
       aria-live="polite"
@@ -114,8 +153,8 @@ export function ServiceOrderCart({ children }: { children: React.ReactNode }) {
         <button type="button" className={styles.clear} onClick={clearCart} disabled={closing}><Trash2 size={14}/> خالی کردن سبد</button>
         </> : <p className={styles.empty}>سبد شما خالی است. خدمت یا بستهٔ موردنظر را به سبد اضافه کنید.</p>}
       </div>}
-    </aside>}
-  </CartContext.Provider>;
+    </aside>
+  );
 }
 
 export function AddServiceButton({
