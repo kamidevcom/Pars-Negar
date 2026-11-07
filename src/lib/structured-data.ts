@@ -179,9 +179,9 @@ export function getBusinessProfileStructuredData(business: BusinessProfile) {
     business.digital.find((item) => item.label === "تلفن دفتر")?.value ??
     business.phone ??
     undefined;
-  const sameAs = business.digital
-    .map((item) => item.href)
-    .filter((href): href is string => Boolean(href) && href.startsWith("http"));
+  const sameAs = business.digital.flatMap((item) =>
+    item.href && item.href.startsWith("http") ? [item.href] : [],
+  );
   const foundingDate = business.foundedYear
     ? business.foundedYear
         .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))

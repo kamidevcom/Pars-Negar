@@ -41,13 +41,13 @@ const NAV_ITEMS = [
   { id: "insights", label: "شناخت", icon: Activity },
 ] as const;
 
-const NEXA_INTRO_HIGHLIGHTS = [
+const NEXA_INTRO_HIGHLIGHTS: string[] = [
   "سرمایه‌گذاری، توسعه و ساخت پروژه‌های ساختمانی",
   "طراحی معماری و تجربه سکونت",
   "جزئیات معماری، کیفیت ساخت و خدمات پس از تحویل",
   "توسعه و ساخت پروژه‌های ملکی",
   "دفترهای معماری و مجموعه‌های اجرایی مختلف",
-] as const;
+];
 
 export function BusinessProfilePanel({
   business,
@@ -63,7 +63,7 @@ export function BusinessProfilePanel({
     business.digital.find((item) => item.label.includes("وب‌سایت"));
   const phone = business.digital.find((item) => item.label === "تلفن دفتر");
   const companyConfirmed = business.profileVerification === "company-confirmed";
-  const introductionHighlights =
+  const introductionHighlights: string[] =
     business.slug === "nexa-group" ? NEXA_INTRO_HIGHLIGHTS : [];
   const introductionHighlightPattern = introductionHighlights.length
     ? new RegExp(`(${introductionHighlights.join("|")})`, "g")
