@@ -1,7 +1,9 @@
 import type { Article } from "@/lib/types";
 import { businessCardGuideArticle } from "@/data/articles/business-card-guide";
+import { tehranPrintPackagingExpo1405Article } from "@/data/articles/tehran-print-packaging-expo-1405";
 
 export const articles: Article[] = [
+  tehranPrintPackagingExpo1405Article,
   businessCardGuideArticle,
   {
     id: "art-brand-identity-small-business",

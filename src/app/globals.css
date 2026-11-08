@@ -441,6 +441,166 @@ button:focus-visible {
   color: var(--color-primary-hover);
 }
 
+.article-body .article-chart {
+  margin: 1.35rem 0 0;
+  padding: 1.15rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-primary-soft) 42%, white),
+      white 58%
+    );
+}
+
+.article-body .article-chart__bars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.65rem;
+  min-height: 13.5rem;
+}
+
+.article-body .article-chart__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.article-body .article-chart__value {
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.article-body .article-chart__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 2.75rem;
+  height: 9.5rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-muted) 70%, white);
+}
+
+.article-body .article-chart__fill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-primary) 78%, white),
+    var(--color-primary)
+  );
+  box-shadow: 0 10px 18px -14px rgb(30 58 138 / 0.55);
+}
+
+.article-body .article-chart__label {
+  color: var(--color-secondary-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.article-body .article-chart__caption {
+  margin: 0.95rem 0 0;
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.article-body .article-callout {
+  position: relative;
+  padding: 1.35rem 1.25rem 1.4rem;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 34%, var(--color-border));
+  border-inline-start: 5px solid var(--color-primary);
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      circle at top left,
+      color-mix(in oklab, var(--color-accent) 16%, white),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--color-primary-soft) 96%, white),
+      white 72%
+    );
+  box-shadow:
+    0 18px 36px -22px rgb(30 58 138 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+.article-body .article-callout h2 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-primary) 18%, var(--color-border));
+  color: var(--color-primary);
+}
+
+.article-body .article-callout p {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.article-body .article-callout__list {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  padding: 0;
+  list-style: none;
+}
+
+.article-body .article-callout__list li {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 14%, var(--color-border));
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.82);
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.article-body .article-callout__list a {
+  color: var(--color-primary);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.article-body a[href^="tel:"],
+.article-body .article-tel {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .article-body .article-chart__bars {
+    gap: 0.4rem;
+    min-height: 12rem;
+  }
+
+  .article-body .article-chart__track {
+    max-width: 2.1rem;
+    height: 8.25rem;
+  }
+
+  .article-body .article-chart__value,
+  .article-body .article-chart__label {
+    font-size: 0.7rem;
+  }
+}
+
 .article-body .table-wrap {
   margin-top: 1.25rem;
   overflow-x: auto;
@@ -448,6 +608,14 @@ button:focus-visible {
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: white;
+}
+
+.article-body > section:first-child {
+  margin-bottom: 2rem;
+}
+
+.article-body > section:first-child .table-wrap {
+  margin-top: 0;
 }
 
 .article-body table {
@@ -484,6 +652,11 @@ button:focus-visible {
 
 .article-body tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.article-body tbody tr.article-table-row--bold td {
+  color: var(--color-foreground);
+  font-weight: 800;
 }
 
 .article-body .faq-list {

@@ -66,6 +66,8 @@ const articleCovers: Record<string, string> = {
   "mashhad-service-website-guide": "/images/blog/mashhad-service-website-guide.webp",
   "beauty-salon-digital-catalog": "/images/blog/beauty-salon-digital-catalog.webp",
   "small-business-visual-identity-basics": "/images/blog/small-business-visual-identity-basics.webp",
+  "tehran-print-packaging-expo-1405":
+    "/images/blog/tehran-print-packaging-expo-1405.jpg",
 };
 
 export function articleImageSrc(article: {

@@ -96,7 +96,11 @@ async function ArticleDetail({
         title={article.title}
         description={article.excerpt}
         imageSrc={articleImageSrc(article)}
-        imageAlt={`کاور مقاله: ${article.title}`}
+        imageAlt={
+          article.slug === "tehran-print-packaging-expo-1405"
+            ? "کاور سی‌وسومین نمایشگاه بین‌المللی چاپ و بسته‌بندی تهران، ۱۷ تا ۲۰ آذر ۱۴۰۵"
+            : `کاور مقاله: ${article.title}`
+        }
         meta={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -115,7 +119,7 @@ async function ArticleDetail({
         }
       />
 
-      <section className="py-10 md:py-14">
+      <section className="pt-4 pb-10 md:pt-5 md:pb-14">
         <Container size="wide">
           <ArticleBody article={article} />
         </Container>
@@ -201,14 +205,18 @@ async function ArticleDetail({
 
       <CTASection
         title={
-          article.primaryCta
+          article.primaryCta?.href.includes("business-card")
             ? "آماده سفارش کارت ویزیت هستید؟"
-            : "می‌خواهید این موضوع در کسب‌وکار شما اجرا شود؟"
+            : article.primaryCta
+              ? "می‌خواهید سفارش چاپ را شروع کنید؟"
+              : "می‌خواهید این موضوع در کسب‌وکار شما اجرا شود؟"
         }
         description={
-          article.primaryCta
+          article.primaryCta?.href.includes("business-card")
             ? "جنس، تیراژ و مشخصات چاپ را بررسی کنید یا برای طراحی و چاپ هماهنگ مشاوره بگیرید."
-            : "نیاز خود را ثبت کنید؛ بر اساس وضعیت فعلی، مسیر اجرا و برآورد آماده می‌شود."
+            : article.primaryCta
+              ? "تیراژ، متریال و مشخصات چاپ را بررسی کنید یا برای هماهنگی طراحی و چاپ مشاوره بگیرید."
+              : "نیاز خود را ثبت کنید؛ بر اساس وضعیت فعلی، مسیر اجرا و برآورد آماده می‌شود."
         }
         primaryAction={
           article.primaryCta

@@ -163,6 +163,8 @@ export interface ArticleTable {
   headers: string[];
   rows: string[][];
   caption?: string;
+  /** Zero-based row indexes rendered with stronger emphasis. */
+  boldRows?: number[];
 }
 
 export interface ArticleFaqItem {
@@ -194,12 +196,27 @@ export interface ArticleServiceLink {
   trail?: string;
 }
 
+export interface ArticleChartBar {
+  label: string;
+  value: number;
+  /** Optional Persian/formatted label shown above the bar. */
+  displayValue?: string;
+}
+
+export interface ArticleChart {
+  bars: ArticleChartBar[];
+  caption?: string;
+  ariaLabel?: string;
+}
+
 export interface ArticleSection {
-  heading: string;
+  /** Optional — omit to render body content without an H2. */
+  heading?: string;
   paragraphs: string[];
   list?: string[];
   note?: string;
   table?: ArticleTable;
+  chart?: ArticleChart;
   subsections?: ArticleSubsection[];
   faqs?: ArticleFaqItem[];
   /** Single image under the section intro. */
@@ -208,6 +225,8 @@ export interface ArticleSection {
   gallery?: ArticleFigure[];
   /** Soft in-section link to a related site service. */
   serviceLink?: ArticleServiceLink;
+  /** Emphasized card layout — e.g. organizer contact block. */
+  variant?: "default" | "callout";
 }
 
 export interface ContactChannel {

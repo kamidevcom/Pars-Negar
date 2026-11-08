@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type {
   Article,
+  ArticleChart,
   ArticleFigure,
   ArticleSection,
   ArticleServiceLink,
 } from "@/lib/types";
+import { toPersianDigits } from "@/lib/format";
 
 function LinkedText({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
@@ -18,11 +20,18 @@ function LinkedText({ text }: { text: string }) {
           return <span key={`${part}-${index}`}>{part}</span>;
         }
 
+        const isTel = match[2].startsWith("tel:");
+
         return (
           <Link
             key={`${match[1]}-${index}`}
             href={match[2]}
-            className="font-semibold text-primary underline-offset-4 hover:underline"
+            dir={isTel ? "ltr" : undefined}
+            className={
+              isTel
+                ? "article-tel font-semibold text-primary underline-offset-4 hover:underline"
+                : "font-semibold text-primary underline-offset-4 hover:underline"
+            }
           >
             {match[1]}
           </Link>
@@ -75,10 +84,51 @@ function CopyWithFigure({
   );
 }
 
-function SectionBlock({ section }: { section: ArticleSection }) {
+function ArticleChartBlock({ chart }: { chart: ArticleChart }) {
+  const max = Math.max(...chart.bars.map((bar) => bar.value), 1);
+
   return (
-    <section className="mb-10">
-      <h2>{section.heading}</h2>
+    <figure
+      className="article-chart"
+      role="img"
+      aria-label={
+        chart.ariaLabel ??
+        chart.caption ??
+        "نمودار تعداد شرکت‌کنندگان گزارش‌شده"
+      }
+    >
+      <div className="article-chart__bars">
+        {chart.bars.map((bar) => {
+          const height = Math.max((bar.value / max) * 100, 8);
+          return (
+            <div key={bar.label} className="article-chart__col">
+              <span className="article-chart__value">
+                {bar.displayValue ?? toPersianDigits(bar.value)}
+              </span>
+              <div className="article-chart__track">
+                <div
+                  className="article-chart__fill"
+                  style={{ height: `${height}%` }}
+                />
+              </div>
+              <span className="article-chart__label">{bar.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      {chart.caption ? (
+        <figcaption className="article-chart__caption">{chart.caption}</figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+function SectionBlock({ section }: { section: ArticleSection }) {
+  const isCallout = section.variant === "callout";
+
+  return (
+    <section className={isCallout ? "article-callout mb-10" : "mb-10"}>
+      {section.heading ? <h2>{section.heading}</h2> : null}
       <CopyWithFigure figure={section.figure}>
         {section.paragraphs.map((paragraph) => (
           <p key={paragraph}>
@@ -86,7 +136,7 @@ function SectionBlock({ section }: { section: ArticleSection }) {
           </p>
         ))}
         {section.list && section.list.length > 0 ? (
-          <ul>
+          <ul className={isCallout ? "article-callout__list" : undefined}>
             {section.list.map((item) => (
               <li key={item}>
                 <LinkedText text={item} />
@@ -95,6 +145,7 @@ function SectionBlock({ section }: { section: ArticleSection }) {
           </ul>
         ) : null}
       </CopyWithFigure>
+      {section.chart ? <ArticleChartBlock chart={section.chart} /> : null}
       {section.gallery && section.gallery.length > 0 ? (
         <div className="material-gallery grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           {section.gallery.map((item) => (
@@ -132,15 +183,21 @@ function SectionBlock({ section }: { section: ArticleSection }) {
               </tr>
             </thead>
             <tbody>
-              {section.table.rows.map((row) => (
-                <tr key={row.join("|")}>
-                  {row.map((cell, index) => (
-                    <td key={`${section.table!.headers[index]}-${cell}`}>
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {section.table.rows.map((row, rowIndex) => {
+                const isBold = section.table!.boldRows?.includes(rowIndex);
+                return (
+                  <tr
+                    key={row.join("|")}
+                    className={isBold ? "article-table-row--bold" : undefined}
+                  >
+                    {row.map((cell, index) => (
+                      <td key={`${section.table!.headers[index]}-${cell}`}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -205,6 +262,15 @@ function ServiceLinkBlock({ link }: { link: ArticleServiceLink }) {
   );
 }
 
+function sectionKey(section: ArticleSection, index: number) {
+  return (
+    section.heading ??
+    section.table?.caption ??
+    section.chart?.caption ??
+    `section-${index}`
+  );
+}
+
 export function ArticleBody({ article }: { article: Article }) {
   return (
     <article className="article-body article-body--wide">
@@ -217,8 +283,8 @@ export function ArticleBody({ article }: { article: Article }) {
           ))}
         </div>
       ) : null}
-      {article.body.map((section) => (
-        <SectionBlock key={section.heading} section={section} />
+      {article.body.map((section, index) => (
+        <SectionBlock key={sectionKey(section, index)} section={section} />
       ))}
       {article.primaryCta ? (
         <p>
