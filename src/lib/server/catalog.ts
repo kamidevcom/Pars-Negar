@@ -58,7 +58,7 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
     }
     cacheLife("hours");
     const localBySlug = new Map(localServices.map((service) => [service.slug, service]));
-    return (serviceRows as unknown as ServiceRow[]).map((row) => {
+    const fromDatabase = (serviceRows as unknown as ServiceRow[]).map((row) => {
       const local = localBySlug.get(row.slug);
       return {
         ...row.content,
@@ -73,10 +73,15 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
         priceType: row.price_type,
         priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
         featured: row.is_featured,
-        relatedServiceSlugs: related.get(row.slug) ?? [],
+        relatedServiceSlugs: related.get(row.slug) ?? local?.relatedServiceSlugs ?? [],
         updatedAt: local?.updatedAt ?? new Date(row.updated_at).toISOString(),
-      };
+      } satisfies Service;
     });
+
+    // Services added in code but not yet synced to service_catalog still appear.
+    const databaseSlugs = new Set(fromDatabase.map((service) => service.slug));
+    const localOnly = localServices.filter((service) => !databaseSlugs.has(service.slug));
+    return [...fromDatabase, ...localOnly];
   } catch (error) {
     cacheLife("minutes");
     console.error("[catalog] Could not read services; using the bundled catalog.", error);

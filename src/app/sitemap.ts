@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getCatalogs } from "@/data/catalogs";
 import { siteConfig } from "@/data/site-config";
 import {
   getArticles,
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getArticles(),
       getBusinesses(),
     ]);
+  const catalogs = getCatalogs();
 
   const entries: { path: string; lastModified?: string }[] = [
     ...staticPaths.map((path) => ({ path, lastModified: SITE_CONTENT_UPDATED_AT })),
@@ -72,6 +74,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bizProfiles.map((business) => ({
       path: `/businesses/${business.slug}`,
       lastModified: business.updatedAt ?? business.reviewedAt ?? business.publishedAt,
+    })),
+    ...catalogs.map((catalog) => ({
+      path: `/catalog/${catalog.slug}`,
+      lastModified: catalog.updatedAt ?? SITE_CONTENT_UPDATED_AT,
     })),
   ];
 

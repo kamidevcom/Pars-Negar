@@ -14,6 +14,7 @@ const serviceCoverGroups: Record<string, string[]> = {
     "custom-admin-panel", "custom-web-app", "process-analysis", "order-management",
     "customer-management", "inventory-payment-workflows", "management-dashboards",
     "reporting-analytics", "workflow-automation", "system-integration", "custom-business-software",
+    "online-appointment-system",
   ],
 };
 
@@ -68,6 +69,8 @@ const articleCovers: Record<string, string> = {
   "small-business-visual-identity-basics": "/images/blog/small-business-visual-identity-basics.webp",
   "tehran-print-packaging-expo-1405":
     "/images/blog/tehran-print-packaging-expo-1405.jpg",
+  "online-appointment-system-guide":
+    "/images/blog/online-appointment-system-guide-v2.jpg",
 };
 
 export function articleImageSrc(article: {

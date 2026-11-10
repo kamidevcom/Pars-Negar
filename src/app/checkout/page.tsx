@@ -6,6 +6,7 @@ import { DetailSkeleton } from "@/components/pages/skeletons";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { buildCartQuote } from "@/lib/cart-pricing";
+import { isOnlineCheckoutEnabled } from "@/lib/checkout-flags";
 import { getServicesBySlugs } from "@/lib/data";
 import { createPageMetadata } from "@/lib/metadata";
 import { readStringParam } from "@/lib/search-params";
@@ -24,13 +25,27 @@ function parseSlugs(value: string | undefined) {
   return [...new Set(value.split(",").map((slug) => slug.trim()).filter(Boolean))].slice(0, 20);
 }
 
+function buildRequestHref(serviceSlugs: string[], packageSlugs: string[]) {
+  const requestParams = new URLSearchParams();
+  if (serviceSlugs.length) requestParams.set("services", serviceSlugs.join(","));
+  if (packageSlugs.length) requestParams.set("packages", packageSlugs.join(","));
+  const query = requestParams.toString();
+  return query ? `/request?${query}` : "/request";
+}
+
 export default function CheckoutPage(props: PageProps<"/checkout">) {
+  const checkoutEnabled = isOnlineCheckoutEnabled();
+
   return (
     <>
       <PageHero
-        eyebrow="خرید آنلاین"
-        title="تکمیل خرید"
-        description="مبلغ از کاتالوگ محاسبه می‌شود. پس از وارد کردن مشخصات، به درگاه پرداخت منتقل می‌شوید."
+        eyebrow={checkoutEnabled ? "خرید آنلاین" : "ثبت سفارش"}
+        title={checkoutEnabled ? "تکمیل خرید" : "پرداخت آنلاین موقتاً غیرفعال است"}
+        description={
+          checkoutEnabled
+            ? "مبلغ از کاتالوگ محاسبه می‌شود. پس از وارد کردن مشخصات، به درگاه پرداخت منتقل می‌شوید."
+            : "درگاه پرداخت هنوز وصل نشده است. سفارش را از مسیر ثبت درخواست ادامه دهید."
+        }
         breadcrumbPath="/checkout"
       />
       <section className="py-10 md:py-14">
@@ -50,6 +65,17 @@ async function CheckoutLoader({
   const params = await searchParams;
   const serviceSlugs = parseSlugs(readStringParam(params.services));
   const packageSlugs = parseSlugs(readStringParam(params.packages));
+  const requestHref = buildRequestHref(serviceSlugs, packageSlugs);
+
+  if (!isOnlineCheckoutEnabled()) {
+    return (
+      <EmptyCheckout
+        title="خرید آنلاین فعلاً فعال نیست"
+        description="می‌توانید همان خدمات انتخاب‌شده را از مسیر ثبت درخواست سفارش ارسال کنید تا پیگیری شود."
+        requestHref={requestHref}
+      />
+    );
+  }
 
   if (!serviceSlugs.length) {
     return (
@@ -64,14 +90,11 @@ async function CheckoutLoader({
   const quote = buildCartQuote(services);
 
   if (!quote.lines.length) {
-    const requestParams = new URLSearchParams();
-    requestParams.set("services", serviceSlugs.join(","));
-    if (packageSlugs.length) requestParams.set("packages", packageSlugs.join(","));
     return (
       <EmptyCheckout
         title="این خدمات فعلاً پرداخت آنلاین ندارند"
         description="خدمات استعلامی یا بدون قیمت ثابت از مسیر درخواست پروژه پیگیری می‌شوند."
-        requestHref={`/request?${requestParams}`}
+        requestHref={requestHref}
       />
     );
   }

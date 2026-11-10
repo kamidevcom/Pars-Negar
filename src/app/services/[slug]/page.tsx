@@ -14,6 +14,8 @@ import {
   BusinessCardMaterialPriceProvider,
   BusinessCardMaterialPriceText,
 } from "@/components/services/business-card-material-price";
+import { AppointmentLanding } from "@/components/appointment-system/appointment-landing";
+import { APPOINTMENT_SERVICE_SLUG } from "@/components/appointment-system/appointment-content";
 import { ButtonLink } from "@/components/ui/button";
 import { CTASection } from "@/components/ui/cta-section";
 import { Container } from "@/components/ui/container";
@@ -83,7 +85,18 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
   const serviceSchema = getServiceStructuredData(service);
   const faqSchema = getFaqPageStructuredData(faqs);
   const isBusinessCardPrint = service.slug === "business-card-print";
+  const isAppointmentSystem = service.slug === APPOINTMENT_SERVICE_SLUG;
   const fallbackPriceLabel = formatServicePrice(service, { omitFromPrefix: true });
+
+  if (isAppointmentSystem) {
+    return (
+      <>
+        <JsonLd data={serviceSchema} />
+        {faqSchema ? <JsonLd data={faqSchema} /> : null}
+        <AppointmentLanding service={service} faqs={faqs} />
+      </>
+    );
+  }
 
   const mainSection = (
       <section className="py-10 pb-28 md:py-14 lg:pb-14">

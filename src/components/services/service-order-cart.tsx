@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, X, Plus, Check, Trash2, ChevronDown, ChevronUp, Sparkles, Package as PackageIcon } from "lucide-react";
 import { buildCartQuote } from "@/lib/cart-pricing";
+import { isOnlineCheckoutEnabled } from "@/lib/checkout-flags";
 import type { Service, Package } from "@/lib/types";
 import { formatPersianNumber } from "@/lib/format";
 import styles from "./service-order-cart.module.css";
@@ -144,11 +145,14 @@ function FloatingCartPanel({
         })}</ul>
         <div className={styles.total}><span>جمع قیمت‌ها پس از تخفیف</span><strong key={payableTotal}>{formatPersianNumber(payableTotal)} تومان</strong></div>
         {(packages.length > 0 || services.some((item) => !item.priceAmount || item.priceType === "quote")) && <p className={styles.note}>هزینه بسته‌ها و خدمات استعلامی در جمع بالا نیست و پس از بررسی اعلام می‌شود.</p>}
-        {payableTotal > 0 ? (
+        {isOnlineCheckoutEnabled() && payableTotal > 0 ? (
           <Link href={`/checkout?${checkoutParams}`} className={styles.continue}>ادامه خرید و پرداخت</Link>
         ) : null}
-        <Link href={`/request?${requestParams}`} className={payableTotal > 0 ? styles.requestLink : styles.continue}>
-          {payableTotal > 0 ? "ثبت درخواست بدون پرداخت" : "ادامه ثبت درخواست"}
+        <Link
+          href={`/request?${requestParams}`}
+          className={isOnlineCheckoutEnabled() && payableTotal > 0 ? styles.requestLink : styles.continue}
+        >
+          {isOnlineCheckoutEnabled() && payableTotal > 0 ? "ثبت درخواست بدون پرداخت" : "ادامه ثبت درخواست"}
         </Link>
         <button type="button" className={styles.clear} onClick={clearCart} disabled={closing}><Trash2 size={14}/> خالی کردن سبد</button>
         </> : <p className={styles.empty}>سبد شما خالی است. خدمت یا بستهٔ موردنظر را به سبد اضافه کنید.</p>}

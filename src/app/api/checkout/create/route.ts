@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isOnlineCheckoutEnabled } from "@/lib/checkout-flags";
 import {
   CheckoutError,
   createWebsiteCheckout,
@@ -23,6 +24,12 @@ function readStringArray(value: unknown) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isOnlineCheckoutEnabled()) {
+    return json(
+      { error: "پرداخت آنلاین فعلاً فعال نیست. از مسیر ثبت درخواست سفارش استفاده کنید." },
+      503,
+    );
+  }
   if (!process.env.DATABASE_URL) {
     return json({ error: "پایگاه داده پیکربندی نشده است." }, 503);
   }

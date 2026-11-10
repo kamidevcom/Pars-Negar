@@ -16,5 +16,7 @@ export function getPaymentProvider(): PaymentProvider {
 }
 
 export function isMockCheckoutEnabled() {
+  // Test checkout stays off while public online checkout is disabled.
+  if (process.env.NEXT_PUBLIC_ONLINE_CHECKOUT_ENABLED !== "true") return false;
   return getPaymentProviderId() === "mock";
 }

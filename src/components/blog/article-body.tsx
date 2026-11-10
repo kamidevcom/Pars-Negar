@@ -9,6 +9,27 @@ import type {
 } from "@/lib/types";
 import { toPersianDigits } from "@/lib/format";
 
+function RichTextSegment({ text, keyPrefix }: { text: string; keyPrefix: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        const bold = /^\*\*([^*]+)\*\*$/.exec(part);
+        if (bold) {
+          return (
+            <strong key={`${keyPrefix}-b-${index}`} className="font-bold text-foreground">
+              {bold[1]}
+            </strong>
+          );
+        }
+
+        return <span key={`${keyPrefix}-t-${index}`}>{part}</span>;
+      })}
+    </>
+  );
+}
+
 function LinkedText({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
 
@@ -17,7 +38,13 @@ function LinkedText({ text }: { text: string }) {
       {parts.map((part, index) => {
         const match = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
         if (!match) {
-          return <span key={`${part}-${index}`}>{part}</span>;
+          return (
+            <RichTextSegment
+              key={`plain-${index}`}
+              keyPrefix={`plain-${index}`}
+              text={part}
+            />
+          );
         }
 
         const isTel = match[2].startsWith("tel:");

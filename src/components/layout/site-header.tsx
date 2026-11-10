@@ -137,10 +137,12 @@ export function SiteHeader() {
   }, []);
 
   const isBinSection = pathname === "/businesses" || pathname.startsWith("/businesses/");
+  const isCatalogSection = pathname === "/catalog" || pathname.startsWith("/catalog/");
+  const hideChrome = isBinSection || isCatalogSection;
 
   useEffect(() => {
-    document.documentElement.dataset.headerHidden = String(isBinSection || hidden);
-  }, [hidden, isBinSection]);
+    document.documentElement.dataset.headerHidden = String(hideChrome || hidden);
+  }, [hidden, hideChrome]);
 
   const serviceHrefs = servicesNav.map((item) => item.href);
   const aboutHrefs = aboutNav.map((item) => item.href);
@@ -150,7 +152,7 @@ export function SiteHeader() {
   );
   const primaryPhone = usePrimaryPhone();
 
-  if (isBinSection) {
+  if (hideChrome) {
     return null;
   }
 
@@ -163,7 +165,7 @@ export function SiteHeader() {
           hidden && "-translate-y-full shadow-none",
         )}
       >
-      <Container size="wide" className="flex h-16 items-center justify-between gap-3">
+      <Container size="wide" className="flex h-14 items-center justify-between gap-3">
         <Link
           href="/"
           className="flex flex-col leading-tight"

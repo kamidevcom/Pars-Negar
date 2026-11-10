@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import "./primary-buttons.css";
+import { HideOnCatalog } from "@/components/layout/hide-on-catalog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/site-config";
@@ -99,8 +100,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 {children}
               </main>
             </ServiceOrderCart>
-            <GlobalRequestModal />
-            <SiteFooter />
+            <HideOnCatalog>
+              <GlobalRequestModal />
+            </HideOnCatalog>
+            <HideOnCatalog>
+              <SiteFooter />
+            </HideOnCatalog>
           </NotifyProvider>
         </SiteContactProvider>
       </body>

@@ -65,7 +65,7 @@ const salonConfig: DiagnosisConfig = {
     { id: "print", label: "کارت ویزیت، کارت نوبت و منوی خدمات", services: ["business-card-design", "brochure-catalog-design", "business-card-print"] },
     { id: "online", label: "صفحهٔ معرفی و درخواست نوبت آنلاین", services: ["service-business-website"] },
     { id: "promo", label: "تبلیغ خدمات تازه و جشنواره‌ها", services: ["flyer-poster-design", "banner-design", "flyer-brochure-print"] },
-    { id: "booking", label: "نظم در نوبت‌ها", services: ["order-management"] },
+    { id: "booking", label: "نظم در نوبت‌ها", services: ["online-appointment-system"] },
     { id: "returning", label: "برگشتن مشتری‌های قبلی", services: ["customer-management"] },
     { id: UNSURE_GOAL, label: "مطمئن نیستم؛ مشاوره می‌خواهم", services: [] },
   ],
@@ -75,11 +75,10 @@ const salonConfig: DiagnosisConfig = {
     { id: "card", label: "کارت ویزیت", covers: ["business-card-design"] },
     { id: "menu", label: "منوی خدمات چاپی", covers: ["brochure-catalog-design"] },
     { id: "website", label: "سایت یا صفحهٔ معرفی", covers: ["service-business-website", "landing-page"] },
-    { id: "booking", label: "سیستم نوبت‌دهی", covers: ["order-management"] },
+    { id: "booking", label: "سیستم نوبت‌دهی", covers: ["online-appointment-system"] },
     { id: NO_ASSETS, label: "هیچ‌کدام" },
   ],
 };
-
 const industryConfigs: Record<string, DiagnosisConfig> = {
   "beauty-salons": salonConfig,
 };

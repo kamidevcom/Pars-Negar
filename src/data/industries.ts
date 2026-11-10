@@ -59,7 +59,7 @@ export const industries: Industry[] = [
     recommendedServiceSlugs: [
       "visual-identity",
       "service-business-website",
-      "order-management",
+      "online-appointment-system",
       "flyer-poster-design",
     ],
     recommendedPackageSlugs: ["business-start", "online-presence", "promotion"],
@@ -88,7 +88,7 @@ export const industries: Industry[] = [
     ],
     recommendedServiceSlugs: [
       "service-business-website",
-      "order-management",
+      "online-appointment-system",
       "workflow-automation",
       "logo-design",
     ],

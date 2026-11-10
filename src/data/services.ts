@@ -561,7 +561,7 @@ export const services: Service[] = [
     timeline: "حدود ۲ تا ۵ هفته کاری",
     pricingNote:
       "قیمت از مبلغ پایه اعلام‌شده شروع می‌شود و پس از تعیین تعداد خدمات، فرم‌ها و امکانات جانبی نهایی می‌گردد.",
-    relatedServiceSlugs: ["corporate-website", "landing-page", "website-maintenance"],
+    relatedServiceSlugs: ["corporate-website", "landing-page", "online-appointment-system", "website-maintenance"],
   },
   {
     id: "srv-landing-page",
@@ -702,7 +702,7 @@ export const services: Service[] = [
     timeline: "بسته به دامنه، از ۸ هفته به بالا",
     pricingNote:
       "برآورد پس از تحلیل نیاز و تعیین دامنه فنی انجام می‌شود.",
-    relatedServiceSlugs: ["custom-admin-panel", "custom-business-software", "system-integration"],
+    relatedServiceSlugs: ["custom-admin-panel", "custom-business-software", "online-appointment-system", "system-integration"],
   },
   {
     id: "srv-website-maintenance",
@@ -807,7 +807,7 @@ export const services: Service[] = [
     timeline: "حدود ۴ تا ۱۰ هفته کاری",
     pricingNote:
       "قیمت پس از تحلیل گردش کار سفارش شما اعلام می‌شود.",
-    relatedServiceSlugs: ["customer-management", "inventory-payment-workflows", "custom-admin-panel"],
+    relatedServiceSlugs: ["customer-management", "online-appointment-system", "inventory-payment-workflows", "custom-admin-panel"],
     featured: true,
   },
   {
@@ -842,7 +842,7 @@ export const services: Service[] = [
     timeline: "حدود ۳ تا ۸ هفته کاری",
     pricingNote:
       "برآورد بر اساس تعداد کاربران و سطح امکانات (پیگیری، گزارش) اعلام می‌شود.",
-    relatedServiceSlugs: ["order-management", "reporting-analytics", "system-integration"],
+    relatedServiceSlugs: ["order-management", "online-appointment-system", "reporting-analytics", "system-integration"],
   },
   {
     id: "srv-inventory-payment-workflows",
@@ -1046,6 +1046,53 @@ export const services: Service[] = [
     timeline: "بسته به دامنه، از ۸ هفته به بالا",
     pricingNote:
       "پروژه‌های این خدمت پس از تحلیل کامل و تعیین دامنه فنی برآورد می‌شوند.",
-    relatedServiceSlugs: ["custom-admin-panel", "custom-web-app", "process-analysis"],
+    relatedServiceSlugs: ["custom-admin-panel", "custom-web-app", "online-appointment-system", "process-analysis"],
+  },
+  {
+    id: "srv-online-appointment-system",
+    slug: "online-appointment-system",
+    priceType: "quote",
+    categorySlug: "business-systems",
+    title: "طراحی سیستم نوبت‌دهی آنلاین اختصاصی",
+    seoTitle: "طراحی سیستم نوبت‌دهی آنلاین اختصاصی | ساخت سایت رزرو نوبت",
+    seoDescription:
+      "طراحی و توسعه سیستم نوبت‌دهی آنلاین اختصاصی برای سالن، مطب، کلینیک و مجموعه‌های خدماتی؛ رزرو، تقویم، یادآوری و گزارش متناسب با فرایند شما.",
+    summary:
+      "سیستم رزرو و مدیریت نوبت که بر اساس فرایند واقعی کسب‌وکار شما طراحی می‌شود؛ نه یک قالب آماده با ظاهر متفاوت.",
+    intro: [
+      "نوبت‌دهی دستی در تماس، دایرکت و دفترچه، ظرفیت را هدر می‌دهد، زمان تیم را می‌گیرد و تجربه مشتری را پراکنده می‌کند. سیستم نوبت‌دهی آنلاین وقتی درست طراحی شود، رزرو را شفاف می‌کند، ظرفیت را کنترل می‌کند و پیگیری را سبک‌تر می‌سازد.",
+      "پارس نگار این سامانه را به‌صورت اختصاصی و متناسب با خدمات، کارکنان، قوانین لغو و نیازهای هر مجموعه می‌سازد. امکانات بر اساس نیاز پروژه انتخاب و پیاده‌سازی می‌شوند؛ نه اینکه همه قابلیت‌ها برای همه پروژه‌ها یکسان باشد.",
+    ],
+    updatedAt: "2026-11-10",
+    problems: [
+      "نوبت‌ها در تماس، پیام‌رسان و دفترچه پخش‌اند و تداخل زمانی زیاد رخ می‌دهد.",
+      "مشتری برای گرفتن وقت باید منتظر پاسخ بماند و بخشی از درخواست‌ها از دست می‌رود.",
+      "یادآوری نوبت دستی است و غیبت یا کنسلی دیرهنگام زیاد می‌شود.",
+      "گزارش واقعی از ظرفیت، کارکنان پرتقاضا و ساعات خلوت در دسترس نیست.",
+    ],
+    useCases: [
+      "سالن‌های زیبایی، آرایشگاه و مراکز خدمات شخصی",
+      "مطب، کلینیک و مراکز مشاوره",
+      "مجموعه‌های خدماتی با چند متخصص و چند نوع خدمت",
+      "کسب‌وکارهایی که می‌خواهند رزرو آنلاین را به سایت یا فرایند فعلی وصل کنند",
+    ],
+    deliverables: [
+      "تحلیل فرایند نوبت‌دهی و قوانین کسب‌وکار شما",
+      "طراحی تجربه رزرو برای مشتری و پنل مدیریت برای تیم",
+      "پیاده‌سازی سامانه با امکانات توافق‌شده در دامنه پروژه",
+      "اتصال به سایت یا کانال‌های موردنیاز در صورت تعریف در پروژه",
+      "آموزش تیم، تحویل و پشتیبانی اولیه",
+    ],
+    timeline: "معمولاً از چند هفته تا چند ماه، بسته به دامنه امکانات",
+    pricingNote:
+      "هزینه پس از نیازسنجی و تعیین دامنه امکانات، تعداد نقش‌ها، اتصال‌ها و سطح گزارش‌گیری اعلام می‌شود. قیمت ثابت عمومی برای همه پروژه‌ها اعلام نمی‌کنیم.",
+    relatedServiceSlugs: [
+      "custom-web-app",
+      "custom-admin-panel",
+      "service-business-website",
+      "customer-management",
+      "custom-business-software",
+    ],
+    featured: true,
   },
 ];
