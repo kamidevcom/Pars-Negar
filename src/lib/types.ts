@@ -216,6 +216,7 @@ export interface ArticleSection {
   heading?: string;
   paragraphs: string[];
   list?: string[];
+  listStyle?: "default" | "highlights" | "checks";
   note?: string;
   table?: ArticleTable;
   chart?: ArticleChart;
