@@ -330,6 +330,12 @@
 .footerCredit {
   color: var(--cat-ink);
   font-weight: 700;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.footerCredit:hover {
+  color: var(--cat-main);
 }
 
 @media (max-width: 960px) {

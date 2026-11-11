@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   AtSign,
   Clock3,
@@ -186,9 +187,9 @@ export function CatalogLanding({ catalog }: CatalogLandingProps) {
           <span>
             کاتالوگ دیجیتال {catalog.businessName}
           </span>
-          <span className={styles.footerCredit}>
+          <Link href="/" className={styles.footerCredit}>
             طراحی با {siteConfig.name}
-          </span>
+          </Link>
         </div>
       </footer>
     </div>

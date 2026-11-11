@@ -176,6 +176,7 @@ export interface ArticleSubsection {
   heading: string;
   paragraphs: string[];
   list?: string[];
+  listStyle?: "default" | "highlights" | "checks";
   figure?: ArticleFigure;
 }
 
@@ -184,6 +185,7 @@ export interface ArticleFigure {
   alt: string;
   caption?: string;
   badge?: string;
+  side?: "left" | "right";
 }
 
 export interface ArticleServiceLink {

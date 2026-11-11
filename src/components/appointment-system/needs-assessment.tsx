@@ -58,9 +58,11 @@ export function NeedsAssessment() {
               برای پروژه سیستم نوبت‌دهی، این امکانات را به‌عنوان اولویت اولیه مشخص کرده‌اید.
               در بررسی دامنه مشخص می‌شود کدام‌ها در نسخه اول و کدام‌ها در مراحل بعد قرار بگیرند.
             </p>
-            <ul>
+            <ul className={styles.needsChips}>
               {selectedLabels.map((label) => (
-                <li key={label}>{label}</li>
+                <li key={label} className={styles.needsChip}>
+                  {label}
+                </li>
               ))}
             </ul>
           </>
@@ -70,7 +72,7 @@ export function NeedsAssessment() {
 
         <div className={styles.needsActions}>
           <Link href={requestHref} className={styles.primaryCta}>
-            ثبت درخواست سفارش
+            ثبت درخواست
             <ArrowLeft size={16} aria-hidden="true" />
           </Link>
           <Link href="/consultation" className={styles.secondaryCta}>

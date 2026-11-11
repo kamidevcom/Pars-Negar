@@ -82,7 +82,7 @@ export function HeroShowcase() {
                 alt={slide.alt}
                 fill
                 priority={index === 0}
-                sizes="(max-width: 960px) 92vw, 640px"
+                sizes="(max-width: 768px) 100vw, 56vw"
                 className={styles.heroSlideImage}
               />
             </div>

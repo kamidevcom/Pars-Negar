@@ -70,13 +70,13 @@ function LinkedText({ text }: { text: string }) {
 
 function ArticleFigureBlock({ figure }: { figure: ArticleFigure }) {
   return (
-    <figure className="article-figure m-0 w-full max-w-[16rem] shrink-0 md:max-w-[14rem]">
+    <figure className="article-figure m-0 w-full max-w-full shrink-0 md:max-w-none">
       <div className="article-figure__media relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
         <Image
           src={figure.src}
           alt={figure.alt}
           fill
-          sizes="224px"
+          sizes="(max-width: 767px) 100vw, 33vw"
           className="object-cover"
         />
       </div>
@@ -86,9 +86,11 @@ function ArticleFigureBlock({ figure }: { figure: ArticleFigure }) {
 
 function CopyWithFigure({
   figure,
+  heading,
   children,
 }: {
   figure?: ArticleFigure;
+  heading?: string;
   children: React.ReactNode;
 }) {
   if (!figure) {
@@ -96,8 +98,9 @@ function CopyWithFigure({
   }
 
   return (
-    <div className="article-copy-with-figure mt-1 flex flex-col items-center gap-4 md:flex-row md:items-start md:gap-5">
+    <div className={`article-copy-with-figure mt-1 flex flex-col items-center gap-4 md:flex-row md:items-start md:gap-5${figure.side ? ` article-copy-with-figure--image-${figure.side}` : ""}`}>
       <div className="article-copy min-w-0 flex-1">
+        {heading ? <h2>{heading}</h2> : null}
         {children}
         {figure.caption ? (
           <p className="article-figure-note" role="note">
@@ -152,24 +155,41 @@ function ArticleChartBlock({ chart }: { chart: ArticleChart }) {
 
 function SectionBlock({ section }: { section: ArticleSection }) {
   const isCallout = section.variant === "callout";
+  const headingBesideFigure = Boolean(section.figure?.side);
 
   return (
     <section className={isCallout ? "article-callout mb-10" : "mb-10"}>
-      {section.heading ? <h2>{section.heading}</h2> : null}
-      <CopyWithFigure figure={section.figure}>
+      {section.heading && !headingBesideFigure ? <h2>{section.heading}</h2> : null}
+      <CopyWithFigure
+        figure={section.figure}
+        heading={headingBesideFigure ? section.heading : undefined}
+      >
         {section.paragraphs.map((paragraph) => (
           <p key={paragraph}>
             <LinkedText text={paragraph} />
           </p>
         ))}
         {section.list && section.list.length > 0 ? (
-          <ul className={isCallout ? "article-callout__list" : undefined}>
+          <ul
+            className={
+              isCallout
+                ? "article-callout__list"
+                : section.listStyle === "highlights"
+                  ? "article-list-highlights"
+                  : section.listStyle === "checks"
+                    ? "article-list-checks"
+                  : undefined
+            }
+          >
             {section.list.map((item) => (
               <li key={item}>
                 <LinkedText text={item} />
               </li>
             ))}
           </ul>
+        ) : null}
+        {section.serviceLink ? (
+          <ServiceLinkBlock link={section.serviceLink} />
         ) : null}
       </CopyWithFigure>
       {section.chart ? <ArticleChartBlock chart={section.chart} /> : null}
@@ -269,9 +289,6 @@ function SectionBlock({ section }: { section: ArticleSection }) {
             <LinkedText text={section.note} />
           </p>
         </aside>
-      ) : null}
-      {section.serviceLink ? (
-        <ServiceLinkBlock link={section.serviceLink} />
       ) : null}
     </section>
   );

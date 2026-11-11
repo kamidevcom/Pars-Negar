@@ -336,6 +336,27 @@ export const capabilityGroups = [
   },
 ];
 
+export const pricingTiers = [
+  {
+    id: "basic",
+    title: "پایه",
+    priceLabel: "از ۵ میلیون تومان",
+    text: "رزرو آنلاین، تقویم و مدیریت خدمات و کارکنان برای یک مجموعه با فرایند استاندارد.",
+  },
+  {
+    id: "standard",
+    title: "استاندارد",
+    priceLabel: "حدود ۱۰ میلیون تومان",
+    text: "نقش‌های بیشتر، قوانین لغو/تغییر، یادآوری و پنل مدیریت کامل‌تر برای تیم.",
+  },
+  {
+    id: "advanced",
+    title: "پیشرفته",
+    priceLabel: "تا ۱۵ میلیون تومان",
+    text: "اتصال به سایت یا سیستم‌های فعلی، گزارش‌گیری و امکانات اختصاصی بر اساس فرایند شما.",
+  },
+] as const;
+
 export const suitableBusinesses = [
   {
     id: "salon",

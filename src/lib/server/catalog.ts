@@ -70,8 +70,14 @@ export async function readServicesFromDatabase(): Promise<Service[]> {
         slug: row.slug,
         categorySlug: row.category_slug,
         timeline: row.timeline ?? local?.timeline ?? undefined,
-        priceType: row.price_type,
-        priceAmount: row.price_amount === null ? undefined : Number(row.price_amount),
+        // Prefer bundled price when set so site pricing tracks the codebase.
+        priceType: local?.priceType ?? row.price_type,
+        priceAmount:
+          local?.priceAmount !== undefined
+            ? local.priceAmount
+            : row.price_amount === null
+              ? undefined
+              : Number(row.price_amount),
         featured: row.is_featured,
         relatedServiceSlugs: related.get(row.slug) ?? local?.relatedServiceSlugs ?? [],
         updatedAt: local?.updatedAt ?? new Date(row.updated_at).toISOString(),

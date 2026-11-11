@@ -93,7 +93,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
       <>
         <JsonLd data={serviceSchema} />
         {faqSchema ? <JsonLd data={faqSchema} /> : null}
-        <AppointmentLanding service={service} faqs={faqs} />
+        <AppointmentLanding service={service} category={category} />
       </>
     );
   }

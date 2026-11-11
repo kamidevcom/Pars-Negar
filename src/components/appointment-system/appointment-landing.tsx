@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
-  ArrowDown,
   BarChart3,
   BellOff,
   Building2,
@@ -14,13 +13,18 @@ import {
   Stethoscope,
   type LucideIcon,
 } from "lucide-react";
-import { FAQAccordion } from "@/components/faq/faq-accordion";
-import type { FAQItem, Service } from "@/lib/types";
+import { PageHero } from "@/components/pages/page-hero";
+import { AddServiceButton } from "@/components/services/service-order-cart";
+import { ConsultationChoice } from "@/components/services/consultation-choice";
+import type { Service, ServiceCategory } from "@/lib/types";
+import { formatServicePrice } from "@/lib/format";
+import { serviceCoverSrc } from "@/lib/covers";
 import {
   APPOINTMENT_SERVICE_SLUG,
   capabilityGroups,
   capabilityModules,
   comparisonRows,
+  pricingTiers,
   processSteps,
   suitableBusinesses,
 } from "./appointment-content";
@@ -31,53 +35,69 @@ import styles from "./appointment.module.css";
 
 interface AppointmentLandingProps {
   service: Service;
-  faqs: FAQItem[];
+  category?: ServiceCategory | null;
 }
 
 const VALUE_ICONS: LucideIcon[] = [MessagesSquare, Clock3, BellOff, BarChart3];
 
-export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
+export function AppointmentLanding({ service, category }: AppointmentLandingProps) {
   const requestHref = `/request?service=${APPOINTMENT_SERVICE_SLUG}`;
+  const priceLabel = formatServicePrice(service);
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero} aria-labelledby="appointment-title">
-        <Image
-          src="/images/services/appointment-system/hero.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className={styles.heroPhoto}
-        />
-        <div className={styles.heroScrim} aria-hidden="true" />
+      <PageHero
+        breadcrumbPath={`/services/${service.slug}`}
+        breadcrumbs={[
+          { label: "خانه", href: "/" },
+          { label: "خدمات", href: "/services" },
+          ...(category
+            ? [{ label: category.title, href: `/categories/${category.slug}` }]
+            : []),
+          { label: service.title },
+        ]}
+        eyebrow={category?.title}
+        title={service.title}
+        description={service.summary}
+        imageSrc={serviceCoverSrc(service.slug)}
+        imageAlt="نمونه‌های سیستم نوبت‌دهی آنلاین برای کسب‌وکارهای مختلف"
+        visualContent={<HeroShowcase />}
+        className={styles.heroWithSlider}
+        actions={
+          <>
+            <AddServiceButton service={service} />
+            <ConsultationChoice label="مشاوره پیش از سفارش" />
+          </>
+        }
+        meta={
+          <p className={styles.heroPriceMeta}>
+            {priceLabel}
+            <span>تا ۱۵ میلیون تومان، بسته به دامنه</span>
+          </p>
+        }
+      />
 
-        <div className={styles.heroScene}>
-          <HeroShowcase />
-        </div>
-
-        <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <p className={styles.brand}>پارس نگار</p>
-            <h1 id="appointment-title">
-              طراحی سیستم نوبت‌دهی آنلاین
-              <br />
-              اختصاصی
-            </h1>
-            <p className={styles.heroLead}>
-              سیستم رزرو نوبت را متناسب با خدمات، کارکنان و قوانین کسب‌وکار خود بسازید؛
-              مشتری آنلاین وقت بگیرد و تیم شما ظرفیت را شفاف مدیریت کند.
-            </p>
-            <div className={styles.heroActions}>
-              <Link href={requestHref} className={styles.primaryCta}>
-                درخواست مشاوره و استعلام
-                <ArrowLeft size={16} aria-hidden="true" />
-              </Link>
-              <a href="#appointment-demo" className={styles.secondaryCta} data-no-transition>
-                تجربه دموی رزرو
-                <ArrowDown size={16} aria-hidden="true" />
-              </a>
+      <section className={styles.priceStrip} aria-labelledby="appointment-price-title">
+        <div className={styles.sectionInner}>
+          <div className={styles.priceStripHead}>
+            <div>
+              <span className={styles.eyebrow}>قیمت و سفارش</span>
+              <h2 id="appointment-price-title">شروع از ۵ میلیون تومان</h2>
+              <p className={styles.sectionLead}>{service.pricingNote}</p>
             </div>
+            <div className={styles.priceStripActions}>
+              <strong className={styles.priceStripAmount}>{priceLabel}</strong>
+              <AddServiceButton service={service} showLabel />
+            </div>
+          </div>
+          <div className={styles.tierGrid}>
+            {pricingTiers.map((tier) => (
+              <article key={tier.id} className={styles.tierItem}>
+                <strong>{tier.title}</strong>
+                <em>{tier.priceLabel}</em>
+                <p>{tier.text}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -107,11 +127,7 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
       >
         <div className={styles.sectionInner}>
           <span className={styles.eyebrow}>پنل رزرو آزمایشی</span>
-          <h2 id="appointment-demo-title">لیست رزروها را زنده ببینید</h2>
-          <p className={styles.sectionLead}>
-            حوزه کاری را از تب‌ها انتخاب کنید، زمان بگیرید و ببینید رزرو تازه چطور به پنل لیست اضافه می‌شود.
-            خروجی پروژه نهایی بر اساس نیاز شما طراحی می‌شود.
-          </p>
+          <h2 id="appointment-demo-title">لیست رزروها را در لحظه ببینید</h2>
           <BookingDemo />
         </div>
       </section>
@@ -119,7 +135,7 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
       <section className={styles.section} aria-labelledby="appointment-capabilities-title">
         <div className={styles.sectionInner}>
           <span className={styles.eyebrow}>امکانات قابل پیاده‌سازی</span>
-          <h2 id="appointment-capabilities-title">بر اساس دامنه پروژه انتخاب می‌شوند</h2>
+          <h2 id="appointment-capabilities-title">بر اساس نیاز شما طراحی میشود</h2>
           <p className={styles.sectionLead}>
             فهرست زیر قابلیت‌های رایجی است که می‌توان در سامانه گنجاند؛ نه امکانات قطعی همه پروژه‌ها.
           </p>
@@ -180,10 +196,10 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
                       <Icon size={18} />
                     </span>
                     <span className={styles.bizHighlight}>{item.highlight}</span>
-                  </div>
-                  <div className={styles.bizCopy}>
-                    <strong>{item.title}</strong>
-                    <p>{item.text}</p>
+                    <div className={styles.bizCopy}>
+                      <strong>{item.title}</strong>
+                      <p>{item.text}</p>
+                    </div>
                   </div>
                 </article>
               );
@@ -276,25 +292,6 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
         </div>
       </section>
 
-      {faqs.length > 0 ? (
-        <section className={styles.section} aria-labelledby="appointment-faq-title">
-          <div className={styles.sectionInner}>
-            <span className={styles.eyebrow}>پرسش‌های پرتکرار</span>
-            <h2 id="appointment-faq-title">قبل از سفارش، این‌ها را روشن کنید</h2>
-            <div className={styles.faqWrap}>
-              <FAQAccordion items={faqs} />
-            </div>
-            <p className={styles.articleLink}>
-              اگر هنوز در مرحله تحقیق هستید، مقاله{" "}
-              <Link href="/blog/online-appointment-system-guide">
-                سیستم نوبت‌دهی آنلاین چیست؟
-              </Link>{" "}
-              را هم ببینید.
-            </p>
-          </div>
-        </section>
-      ) : null}
-
       <section className={styles.section} aria-labelledby="appointment-final-title">
         <div className={styles.sectionInner}>
           <div className={styles.finalCta}>
@@ -307,7 +304,7 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
             </div>
             <div className={styles.needsActions}>
               <Link href={requestHref} className={styles.primaryCta}>
-                ثبت درخواست سفارش
+                ثبت درخواست
                 <ArrowLeft size={16} aria-hidden="true" />
               </Link>
               <Link href="/consultation" className={styles.secondaryCta}>
@@ -317,6 +314,17 @@ export function AppointmentLanding({ service, faqs }: AppointmentLandingProps) {
           </div>
         </div>
       </section>
+
+      <div className={styles.mobileBuyBar}>
+        <div className={styles.mobileBuyInner}>
+          <div>
+            <small>شروع قیمت</small>
+            <strong>{priceLabel}</strong>
+          </div>
+          <AddServiceButton service={service} showLabel />
+        </div>
+      </div>
+      <div className={styles.mobileBuySpacer} aria-hidden="true" />
     </div>
   );
 }
