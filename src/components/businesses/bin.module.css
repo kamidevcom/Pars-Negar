@@ -1769,14 +1769,15 @@ a.peopleLinkedin:hover {
 
 .businessGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 21rem));
   gap: 1rem;
   width: min(100%, 1500px);
   margin-inline: auto;
+  justify-content: start;
 }
 
 .businessGridSingle {
-  max-width: 24rem;
+  max-width: 21rem;
   grid-template-columns: minmax(0, 1fr);
 }
 

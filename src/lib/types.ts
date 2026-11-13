@@ -397,6 +397,7 @@ export interface BusinessProfile {
   address?: string | null;
   phone?: string | null;
   introduction: string[];
+  introductionHighlights?: string[];
   accuracyNote?: string | null;
   editorialNote?: string | null;
   editorialReport?: BusinessEditorialSection[];
