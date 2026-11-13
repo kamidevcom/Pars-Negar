@@ -231,6 +231,7 @@ export function SiteHeader() {
           {primaryPhone?.href ? (
             <a
               href={primaryPhone.href}
+              data-ga-location="site_header"
               aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
               className="flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors hover:bg-primary hover:text-white sm:hidden"
             >
@@ -240,6 +241,7 @@ export function SiteHeader() {
           {primaryPhone?.href ? (
             <a
               href={primaryPhone.href}
+              data-ga-location="site_header"
               aria-label={`تماس با پارس نگار: ${primaryPhone.value}`}
               className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft sm:inline-flex sm:px-3 lg:hidden xl:inline-flex"
             >

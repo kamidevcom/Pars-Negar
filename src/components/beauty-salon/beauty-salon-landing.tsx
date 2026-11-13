@@ -149,7 +149,7 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
           <h2 id="salon-final-title">{formatPersianNumber(CAMPAIGN_CAPACITY)} جایگاه، {formatPersianNumber(CAMPAIGN_CAPACITY)} سالن. یکی‌اش می‌تواند مال شما باشد.</h2>
           <a href="#salon-apply" className={styles.ctaPrimary} data-no-transition>ثبت درخواست طرح رایگان <ArrowLeft size={18} aria-hidden="true" /></a>
           {phone ? (
-            <a href={phone.href} className={styles.ctaGhost}><Phone size={18} aria-hidden="true" /> سؤال دارید؟ تماس با <bdi dir="ltr">{phone.value}</bdi></a>
+            <a href={phone.href} data-ga-location="industry_page" className={styles.ctaGhost}><Phone size={18} aria-hidden="true" /> سؤال دارید؟ تماس با <bdi dir="ltr">{phone.value}</bdi></a>
           ) : null}
           {hours ? <small>ساعت پاسخ‌گویی: {hours}</small> : null}
     </div>

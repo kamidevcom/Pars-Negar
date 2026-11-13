@@ -12,6 +12,7 @@ import { SelectField, TextAreaField, TextField } from "@/components/forms/fields
 import { FormSuccessPanel } from "@/components/forms/form-success-panel";
 import { Button } from "@/components/ui/button";
 import { useNotify, withRequestNotify } from "@/components/ui/notify";
+import { trackGenerateLead } from "@/lib/analytics";
 import { submitConsultationRequest } from "@/lib/submission";
 import type {
   ConsultationRequest,
@@ -151,6 +152,10 @@ export function SimpleRequestForm({
       setStatus("idle");
       return;
     }
+    trackGenerateLead({
+      formType: "consultation",
+      referenceId: submission.referenceId,
+    });
     setResult(submission);
     setStatus("success");
     window.scrollTo({ top: 0, behavior: "smooth" });

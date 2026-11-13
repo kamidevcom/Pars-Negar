@@ -68,7 +68,14 @@ export default async function ContactPage() {
                         </p>
                         <p className="mt-1 text-sm text-secondary-foreground">
                           {channel.href ? (
-                            <a href={channel.href} dir="ltr" className="inline-block hover:underline">
+                            <a
+                              href={channel.href}
+                              dir="ltr"
+                              className="inline-block hover:underline"
+                              {...(channel.href.startsWith("tel:")
+                                ? { "data-ga-location": "contact_page" }
+                                : {})}
+                            >
                               {channel.value}
                             </a>
                           ) : channel.value}

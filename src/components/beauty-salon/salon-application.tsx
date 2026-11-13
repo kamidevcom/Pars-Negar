@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Palette, Smartphon
 import { formatPersianNumber } from "@/lib/format";
 import { getDiagnosisConfig, toggleAsset } from "@/lib/request-diagnosis";
 import { useNotify, withRequestNotify } from "@/components/ui/notify";
+import { trackGenerateLead } from "@/lib/analytics";
 import { submitProjectInquiry } from "@/lib/submission";
 import { normalizePhoneInput } from "@/lib/validation";
 import type { SubmissionResult } from "@/lib/types";
@@ -124,7 +125,13 @@ export function SalonApplication({ salonName, onSalonNameChange }: { salonName: 
         },
       );
       setResult(response);
-      if (response.ok) go("done");
+      if (response.ok) {
+        trackGenerateLead({
+          formType: "order_request",
+          referenceId: response.referenceId,
+        });
+        go("done");
+      }
     } finally {
       busy.current = false;
       setPending(false);

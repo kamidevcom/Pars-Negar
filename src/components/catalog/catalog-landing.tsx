@@ -22,6 +22,7 @@ export function CatalogLanding({ catalog }: CatalogLandingProps) {
   return (
     <div
       className={styles.page}
+      data-catalog-root
       style={
         {
           "--cat-main": theme.main,
@@ -45,7 +46,7 @@ export function CatalogLanding({ catalog }: CatalogLandingProps) {
             </div>
           </div>
           {contact.phoneHref && contact.phoneLabel ? (
-            <a href={contact.phoneHref} className={styles.topPhone}>
+            <a href={contact.phoneHref} data-ga-location="catalog" className={styles.topPhone}>
               <Phone size={15} aria-hidden="true" />
               {contact.phoneLabel}
             </a>

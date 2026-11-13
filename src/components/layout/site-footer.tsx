@@ -71,7 +71,7 @@ export async function SiteFooter() {
               <span aria-hidden="true"><ArrowLeft size={16} /></span>
             </Link>
             {primaryPhone?.href ? (
-              <a href={primaryPhone.href} className={styles.ctaSecondary}>
+              <a href={primaryPhone.href} data-ga-location="site_footer" className={styles.ctaSecondary}>
                 <Phone size={16} aria-hidden="true" />
                 <bdi>{primaryPhone.value}</bdi>
               </a>
@@ -172,7 +172,18 @@ export async function SiteFooter() {
                 );
                 return (
                   <li key={channel.label}>
-                    {channel.href ? <a href={channel.href}>{content}</a> : <div>{content}</div>}
+                    {channel.href ? (
+                      <a
+                        href={channel.href}
+                        {...(channel.href.startsWith("tel:")
+                          ? { "data-ga-location": "site_footer" }
+                          : {})}
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div>{content}</div>
+                    )}
                   </li>
                 );
               })}

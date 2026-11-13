@@ -142,7 +142,7 @@ export function BusinessProfilePanel({
   ];
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-bin-profile>
       <BinAppBar title={business.nameEn ?? business.name} />
 
       <Container size="fluid" className={styles.dashboard}>
@@ -359,7 +359,12 @@ export function BusinessProfilePanel({
                     <span>{item.label}</span>
                     <span>
                       {item.href ? (
-                        <a href={item.href} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={item.href}
+                          {...(item.href.startsWith("tel:")
+                            ? { "data-ga-location": "business_profile" }
+                            : { target: "_blank", rel: "noopener noreferrer" })}
+                        >
                           {displayText(item.value)}
                         </a>
                       ) : (
@@ -584,8 +589,9 @@ export function BusinessProfilePanel({
                       {"href" in fact && fact.href ? (
                         <a
                           href={fact.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          {...(fact.href.startsWith("tel:")
+                            ? { "data-ga-location": "business_profile" }
+                            : { target: "_blank", rel: "noopener noreferrer" })}
                         >
                           {fact.value}
                         </a>

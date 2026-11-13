@@ -28,6 +28,7 @@ export function ConsultationChoice({
   return (
     <div
       ref={wrapperRef}
+      data-consultation-choice
       className={cn("relative", open ? "z-30" : "z-10")}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -68,6 +69,7 @@ export function ConsultationChoice({
           {phone?.href ? (
             <a
               href={phone.href}
+              data-ga-location="consultation_choice"
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
             >

@@ -37,6 +37,7 @@ import {
   type DiagnosisAnswers,
   type DiagnosisChoice,
 } from "@/lib/request-diagnosis";
+import { trackGenerateLead } from "@/lib/analytics";
 import { submitProjectInquiry } from "@/lib/submission";
 import type {
   MessageChannel,
@@ -298,6 +299,10 @@ export function InquiryForm({
       setStatus("idle");
       return;
     }
+    trackGenerateLead({
+      formType: "order_request",
+      referenceId: submission.referenceId,
+    });
     setResult(submission);
     setStatus("success");
     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -134,7 +134,7 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
   const moreItems = [aboutNav[1], aboutNav[2], { label: "جست‌وجو در سایت", href: "/search" }];
 
   return (
-    <div className={cn(styles.overlay, "lg:hidden")}>
+    <div className={cn(styles.overlay, "lg:hidden")} data-mobile-nav>
       <button
         type="button"
         aria-label="بستن منو"
@@ -215,7 +215,12 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
           </ButtonLink>
           <div className={styles.phoneRow}>
             {primaryPhone?.href ? (
-              <a href={primaryPhone.href} className={styles.phoneLink} onClick={onClose}>
+              <a
+                href={primaryPhone.href}
+                data-ga-location="mobile_nav"
+                className={styles.phoneLink}
+                onClick={onClose}
+              >
                 <Phone className="size-4" aria-hidden="true" />
                 تماس
               </a>
