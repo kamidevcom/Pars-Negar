@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </NotifyProvider>
         </SiteContactProvider>
       </body>
+      <GoogleAnalytics gaId="G-6W88DCNV72" />
     </html>
   );
 }
