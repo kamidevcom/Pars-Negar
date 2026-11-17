@@ -75,9 +75,6 @@ export function NeedsAssessment() {
             ثبت درخواست
             <ArrowLeft size={16} aria-hidden="true" />
           </Link>
-          <Link href="/consultation" className={styles.secondaryCta}>
-            مشاوره اولیه
-          </Link>
         </div>
       </div>
     </div>

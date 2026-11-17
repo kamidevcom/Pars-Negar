@@ -250,8 +250,8 @@ export function SiteHeader() {
             </a>
           ) : null}
           <div className="hidden sm:block">
-            <ButtonLink href="/request" size="sm">
-              ثبت درخواست
+            <ButtonLink href="/consultation" size="sm">
+              درخواست مشاوره
             </ButtonLink>
           </div>
           <button

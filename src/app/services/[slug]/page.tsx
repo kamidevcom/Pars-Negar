@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CalendarDays, Target } from "lucide-react";
+import { ArrowLeft, CalendarDays, Target } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { PackageCard } from "@/components/packages/package-card";
 import { PageHero } from "@/components/pages/page-hero";
@@ -79,7 +80,12 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
     getCategoryBySlug(service.categorySlug),
     getRelatedServices(service),
     getPackagesForService(service),
-    getFaqsForService(service),
+    getFaqsForService(
+      service,
+      service.slug === APPOINTMENT_SERVICE_SLUG || service.slug === "business-card-print"
+        ? 8
+        : 5,
+    ),
   ]);
 
   const serviceSchema = getServiceStructuredData(service);
@@ -93,7 +99,7 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
       <>
         <JsonLd data={serviceSchema} />
         {faqSchema ? <JsonLd data={faqSchema} /> : null}
-        <AppointmentLanding service={service} category={category} />
+        <AppointmentLanding service={service} category={category} faqs={faqs} />
       </>
     );
   }
@@ -119,6 +125,38 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
                 ))}
               </div>
             </div>
+
+            {isBusinessCardPrint ? (
+              <div className="mt-10 rounded-xl border border-border bg-white p-5 shadow-card sm:p-6">
+                <SectionHeading as="h2" eyebrow="راهنماها" title="قبل از سفارش بیشتر بخوانید" />
+                <ul className="mt-5 flex flex-col gap-3">
+                  <li>
+                    <Link
+                      href="/blog/business-card-guide"
+                      className="group flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/50 hover:text-primary"
+                    >
+                      <span>انواع کارت ویزیت؛ جنس، طراحی و چاپ</span>
+                      <ArrowLeft
+                        className="size-4 shrink-0 text-secondary-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/blog/business-card-print-guide"
+                      className="group flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/50 hover:text-primary"
+                    >
+                      <span>راهنمای کاغذ، پوشش و کیفیت چاپ</span>
+                      <ArrowLeft
+                        className="size-4 shrink-0 text-secondary-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            ) : null}
 
             <div className="mt-12">
               <SectionHeading as="h2" eyebrow="موارد استفاده" />

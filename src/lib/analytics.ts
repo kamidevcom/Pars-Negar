@@ -9,6 +9,17 @@ function currentPagePath(): string {
   return `${window.location.pathname}${window.location.search}`;
 }
 
+/** Client-side App Router navigations — skip the first paint (gtag config already sends it). */
+export function trackPageView(params?: { pagePath?: string }) {
+  const pagePath = params?.pagePath ?? currentPagePath();
+  sendGAEvent("event", "page_view", {
+    page_path: pagePath,
+    page_location:
+      typeof window !== "undefined" ? window.location.href : undefined,
+    page_title: typeof document !== "undefined" ? document.title : undefined,
+  });
+}
+
 /** Phone CTA clicks — no PII beyond the dialed href scheme. */
 export function trackContactClick(params: {
   buttonLocation: string;

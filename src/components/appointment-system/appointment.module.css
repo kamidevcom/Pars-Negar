@@ -332,6 +332,19 @@
   background: white;
 }
 
+/* On dark blue panels, invert so the CTA stays readable */
+.needsSummary .primaryCta,
+.finalCta .primaryCta {
+  color: var(--ap-navy);
+  background: white;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 18%);
+}
+
+.needsSummary .primaryCta:hover,
+.finalCta .primaryCta:hover {
+  background: #f8fafc;
+}
+
 .heroPriceMeta {
   display: grid;
   gap: 0.2rem;

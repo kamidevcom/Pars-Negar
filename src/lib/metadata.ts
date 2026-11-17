@@ -27,14 +27,20 @@ export function createPageMetadata({
     ? new URL(path, siteConfig.siteUrl).toString()
     : undefined;
   // Version query helps messengers refresh a previously cached cover.
-  const imageUrl = image.includes("?") ? image : `${image}?v=20261101b`;
+  const imageUrl = image.includes("?") ? image : `${image}?v=20261117`;
   const imagePath = new URL(imageUrl, siteConfig.siteUrl).pathname.toLowerCase();
   const imageType = imagePath.endsWith(".webp")
     ? "image/webp"
     : imagePath.endsWith(".png")
       ? "image/png"
       : "image/jpeg";
-  const imageHeight = imageType === "image/webp" ? 675 : 630;
+  const isDefaultOg = imagePath.includes("/images/og/default.");
+  const imageWidth = isDefaultOg ? 1024 : 1200;
+  const imageHeight = isDefaultOg
+    ? 576
+    : imageType === "image/webp"
+      ? 675
+      : 630;
   const socialTitle = absoluteTitle
     ?? (title ? `${title} | ${siteConfig.name}` : siteConfig.name);
 
@@ -52,7 +58,7 @@ export function createPageMetadata({
       url,
       images: [{
         url: imageUrl,
-        width: 1200,
+        width: imageWidth,
         height: imageHeight,
         type: imageType,
         alt: imageAlt,

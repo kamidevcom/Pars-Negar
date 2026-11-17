@@ -1,13 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
-import { resolveTelButtonLocation, trackContactClick } from "@/lib/analytics";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { resolveTelButtonLocation, trackContactClick, trackPageView } from "@/lib/analytics";
 
 /**
- * Single document-level listener for tel: CTAs.
- * Mount once in the root layout — do not add per-link onClick handlers.
+ * Root analytics helpers:
+ * - page_view on App Router client navigations (first load is covered by gtag config)
+ * - contact_click on tel: CTAs via one document listener
  */
 export function SiteAnalytics() {
+  const pathname = usePathname();
+  const isFirstPath = useRef(true);
+
+  useEffect(() => {
+    if (isFirstPath.current) {
+      isFirstPath.current = false;
+      return;
+    }
+    if (pathname.startsWith("/admin")) return;
+
+    trackPageView({
+      pagePath: `${pathname}${window.location.search}`,
+    });
+  }, [pathname]);
+
   useEffect(() => {
     function onClick(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0) return;

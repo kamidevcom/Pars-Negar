@@ -13,10 +13,10 @@ import {
   Stethoscope,
   type LucideIcon,
 } from "lucide-react";
+import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { PageHero } from "@/components/pages/page-hero";
 import { AddServiceButton } from "@/components/services/service-order-cart";
-import { ConsultationChoice } from "@/components/services/consultation-choice";
-import type { Service, ServiceCategory } from "@/lib/types";
+import type { FAQItem, Service, ServiceCategory } from "@/lib/types";
 import { formatServicePrice } from "@/lib/format";
 import { serviceCoverSrc } from "@/lib/covers";
 import {
@@ -24,6 +24,7 @@ import {
   capabilityGroups,
   capabilityModules,
   comparisonRows,
+  localCoverage,
   pricingTiers,
   processSteps,
   suitableBusinesses,
@@ -36,11 +37,12 @@ import styles from "./appointment.module.css";
 interface AppointmentLandingProps {
   service: Service;
   category?: ServiceCategory | null;
+  faqs?: FAQItem[];
 }
 
 const VALUE_ICONS: LucideIcon[] = [MessagesSquare, Clock3, BellOff, BarChart3];
 
-export function AppointmentLanding({ service, category }: AppointmentLandingProps) {
+export function AppointmentLanding({ service, category, faqs = [] }: AppointmentLandingProps) {
   const requestHref = `/request?service=${APPOINTMENT_SERVICE_SLUG}`;
   const priceLabel = formatServicePrice(service);
 
@@ -66,13 +68,16 @@ export function AppointmentLanding({ service, category }: AppointmentLandingProp
         actions={
           <>
             <AddServiceButton service={service} />
-            <ConsultationChoice label="مشاوره پیش از سفارش" />
+            <Link href={requestHref} className={styles.primaryCta}>
+              ثبت درخواست
+              <ArrowLeft size={16} aria-hidden="true" />
+            </Link>
           </>
         }
         meta={
           <p className={styles.heroPriceMeta}>
             {priceLabel}
-            <span>تا ۱۵ میلیون تومان، بسته به دامنه</span>
+            <span>مبلغ نهایی بسته به دامنه پروژه</span>
           </p>
         }
       />
@@ -278,8 +283,28 @@ export function AppointmentLanding({ service, category }: AppointmentLandingProp
       </section>
 
       <section
-        id="appointment-needs"
         className={`${styles.section} ${styles.sectionSoft}`}
+        aria-labelledby="appointment-local-title"
+      >
+        <div className={styles.sectionInner}>
+          <span className={styles.eyebrow}>{localCoverage.eyebrow}</span>
+          <h2 id="appointment-local-title">{localCoverage.title}</h2>
+          <p className={styles.sectionLead}>{localCoverage.lead}</p>
+          <ul className={styles.factorList}>
+            {localCoverage.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <p className={styles.articleLink}>
+            بیشتر بخوانید:{" "}
+            <Link href={localCoverage.articleHref}>{localCoverage.articleLabel}</Link>
+          </p>
+        </div>
+      </section>
+
+      <section
+        id="appointment-needs"
+        className={styles.section}
         aria-labelledby="appointment-needs-title"
       >
         <div className={styles.sectionInner}>
@@ -291,6 +316,21 @@ export function AppointmentLanding({ service, category }: AppointmentLandingProp
           <NeedsAssessment />
         </div>
       </section>
+
+      {faqs.length > 0 ? (
+        <section
+          className={`${styles.section} ${styles.sectionSoft}`}
+          aria-labelledby="appointment-faq-title"
+        >
+          <div className={styles.sectionInner}>
+            <span className={styles.eyebrow}>سؤال‌های رایج</span>
+            <h2 id="appointment-faq-title">قبل از ثبت درخواست بدانید</h2>
+            <div className={styles.faqWrap}>
+              <FAQAccordion items={faqs} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.section} aria-labelledby="appointment-final-title">
         <div className={styles.sectionInner}>
@@ -306,9 +346,6 @@ export function AppointmentLanding({ service, category }: AppointmentLandingProp
               <Link href={requestHref} className={styles.primaryCta}>
                 ثبت درخواست
                 <ArrowLeft size={16} aria-hidden="true" />
-              </Link>
-              <Link href="/consultation" className={styles.secondaryCta}>
-                درخواست مشاوره
               </Link>
             </div>
           </div>

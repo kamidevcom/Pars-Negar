@@ -210,8 +210,8 @@ export function MobileNavigation({ open, onClose, pathname }: MobileNavigationPr
         </nav>
 
         <div className={styles.footer}>
-          <ButtonLink href="/request" onClick={onClose} className="w-full rounded-xl">
-            ثبت درخواست
+          <ButtonLink href="/consultation" onClick={onClose} className="w-full rounded-xl">
+            درخواست مشاوره
           </ButtonLink>
           <div className={styles.phoneRow}>
             {primaryPhone?.href ? (

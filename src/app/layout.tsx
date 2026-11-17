@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     title: `طراحی سایت، هویت بصری و چاپ تبلیغاتی | ${siteConfig.name}`,
     description: siteConfig.description,
     images: [{
-      url: "/images/og/default.jpg?v=20261101b",
-      width: 1200,
-      height: 630,
+      url: "/images/og/default.jpg?v=20261117",
+      width: 1024,
+      height: 576,
       type: "image/jpeg",
       alt: `${siteConfig.name}؛ طراحی سایت، هویت بصری و چاپ`,
     }],
@@ -55,12 +55,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `طراحی سایت، هویت بصری و چاپ تبلیغاتی | ${siteConfig.name}`,
     description: siteConfig.description,
-    images: ["/images/og/default.jpg?v=20261101b"],
+    images: ["/images/og/default.jpg?v=20261117"],
   },
   other: {
     enamad: siteConfig.enamad.id,
-    "og:image:width": "1200",
-    "og:image:height": "630",
+    "og:image:width": "1024",
+    "og:image:height": "576",
   },
   formatDetection: {
     telephone: false,
