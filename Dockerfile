@@ -1,14 +1,15 @@
 # Lean Next.js production image for Liara Docker platform.
 # Alpine final image is materially smaller than the previous ~430MB Next platform image.
 
-FROM node:22-alpine AS deps
+# Use Liara's Docker Hub mirror so builds don't depend on docker.io access.
+FROM docker-mirror.liara.ir/node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm config set registry https://package-mirror.liara.ir/repository/npm/ \
   && npm ci \
   || (npm config set registry https://registry.npmjs.org/ && npm ci)
 
-FROM node:22-alpine AS builder
+FROM docker-mirror.liara.ir/node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -24,7 +25,7 @@ ENV ADMIN_PASSWORD=$ADMIN_PASSWORD
 ENV ADMIN_SESSION_SECRET=$ADMIN_SESSION_SECRET
 RUN npm run build
 
-FROM node:22-alpine AS runner
+FROM docker-mirror.liara.ir/node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
