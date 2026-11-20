@@ -49,9 +49,9 @@ export default async function HomePage() {
 
   const popularServiceSlugs = [
     "logo-design",
-    "business-card-design",
     "business-card-print",
     "corporate-website",
+    "online-appointment-system",
     "visual-identity",
     "service-business-website",
     "landing-page",
@@ -207,8 +207,12 @@ export default async function HomePage() {
             action={{ label: "مشاهده همه مقالات", href: "/blog" }}
           />
           <div className={styles.articleGrid}>
-            {latestArticles.map((article) => (
-              <ArticleCard key={article.id} article={article} />
+            {latestArticles.map((article, index) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                variant={index === 0 ? "featured" : "default"}
+              />
             ))}
           </div>
         </Container>

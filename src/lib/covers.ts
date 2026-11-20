@@ -71,6 +71,8 @@ const articleCovers: Record<string, string> = {
     "/images/blog/tehran-print-packaging-expo-1405.jpg",
   "online-appointment-system-guide":
     "/images/blog/online-appointment-system-guide-v2.jpg",
+  "ai-website-design-guide":
+    "/images/blog/ai-website-design-guide-cover-v2.jpg",
 };
 
 export function articleImageSrc(article: {

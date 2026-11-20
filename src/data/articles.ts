@@ -1,9 +1,11 @@
 import type { Article } from "@/lib/types";
+import { aiWebsiteDesignGuideArticle } from "@/data/articles/ai-website-design-guide";
 import { businessCardGuideArticle } from "@/data/articles/business-card-guide";
 import { onlineAppointmentSystemGuideArticle } from "@/data/articles/online-appointment-system-guide";
 import { tehranPrintPackagingExpo1405Article } from "@/data/articles/tehran-print-packaging-expo-1405";
 
 export const articles: Article[] = [
+  aiWebsiteDesignGuideArticle,
   onlineAppointmentSystemGuideArticle,
   tehranPrintPackagingExpo1405Article,
   businessCardGuideArticle,
