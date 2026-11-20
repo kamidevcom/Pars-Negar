@@ -295,10 +295,16 @@ export function AppointmentLanding({ service, category, faqs = [] }: Appointment
               <li key={point}>{point}</li>
             ))}
           </ul>
-          <p className={styles.articleLink}>
-            بیشتر بخوانید:{" "}
-            <Link href={localCoverage.articleHref}>{localCoverage.articleLabel}</Link>
-          </p>
+          <div className={styles.localActions}>
+            <Link href={localCoverage.ctaHref} className={styles.primaryCta}>
+              {localCoverage.ctaLabel}
+              <ArrowLeft size={16} aria-hidden="true" />
+            </Link>
+            <p className={styles.articleLink}>
+              بیشتر بخوانید:{" "}
+              <Link href={localCoverage.articleHref}>{localCoverage.articleLabel}</Link>
+            </p>
+          </div>
         </div>
       </section>
 

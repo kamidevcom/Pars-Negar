@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, Check, ChevronDown, Gift, Palette, Phone, Smartphone, Sparkles, Timer } from "lucide-react";
 import { FAQAccordion } from "@/components/faq/faq-accordion";
 import { formatPersianNumber } from "@/lib/format";
@@ -119,6 +120,13 @@ export function BeautySalonLanding({ initialSalonName = "", phone, hours }: Beau
           </div>
           <h3 className={styles.studioTitle}>خودتان امتحان کنید: سالن شما با لوگو، کاتالوگ و نوبت‌دهی هماهنگ</h3>
           <SalonStudio salonName={salonName} onSalonNameChange={setSalonName} />
+          <p className={styles.studioServiceLink}>
+            اگر به‌جای دمو، سامانه کامل می‌خواهید،{" "}
+            <Link href="/services/online-appointment-system">طراحی سایت نوبت‌دهی در مشهد</Link>
+            {" "}یا{" "}
+            <Link href="/blog/mashhad-appointment-website-design">راهنمای محلی نوبت‌دهی</Link>
+            {" "}را ببینید.
+          </p>
           <a href="#salon-apply" className={styles.ctaStudio} data-no-transition>
             <Sparkles size={17} aria-hidden="true" />
             <span>همین را برای {salonName.trim() ? `«${salonName.trim()}»` : "سالنم"} رایگان می‌خواهم</span>

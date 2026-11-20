@@ -45,6 +45,13 @@ export const businessNeeds: BusinessNeed[] = [
     categorySlug: "business-systems",
   },
   {
+    id: "need-appointment-booking",
+    problem: "نوبت‌ها با تماس و دایرکت هماهنگ می‌شود و تداخل زمانی زیاد است.",
+    solution: "طراحی سایت نوبت‌دهی در مشهد",
+    href: "/services/online-appointment-system",
+    categorySlug: "business-systems",
+  },
+  {
     id: "need-old-website",
     problem: "سایت قدیمی داریم؛ کند است و کسی مسئول به‌روزرسانی آن نیست.",
     solution: "بهبود و نگهداری سایت",

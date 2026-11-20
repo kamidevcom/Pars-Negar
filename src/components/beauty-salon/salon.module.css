@@ -747,6 +747,21 @@
   line-height: 1.8;
 }
 
+.studioServiceLink {
+  margin: 0 0 1rem;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.9rem;
+  line-height: 1.85;
+  text-align: center;
+}
+
+.studioServiceLink a {
+  color: #f4d9a8;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .studio {
   display: grid;
   gap: 18px;

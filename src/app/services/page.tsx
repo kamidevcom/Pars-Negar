@@ -22,7 +22,7 @@ const quickServices: QuickServiceFocus[] = [
 export const metadata = createPageMetadata({
   title: "خدمات",
   description:
-    "فهرست کامل خدمات پارس نگار در چهار حوزه طراحی و هویت بصری، چاپ، وب و دیجیتال، و سیستم‌های کسب‌وکار.",
+    "فهرست خدمات پارس نگار در طراحی و هویت بصری، چاپ، وب و دیجیتال و سیستم‌های کسب‌وکار؛ از جمله طراحی سایت نوبت‌دهی در مشهد.",
   path: "/services",
 });
 

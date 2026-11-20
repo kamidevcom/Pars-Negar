@@ -1,10 +1,12 @@
 import type { Article } from "@/lib/types";
 import { aiWebsiteDesignGuideArticle } from "@/data/articles/ai-website-design-guide";
 import { businessCardGuideArticle } from "@/data/articles/business-card-guide";
+import { mashhadAppointmentWebsiteDesignArticle } from "@/data/articles/mashhad-appointment-website-design";
 import { onlineAppointmentSystemGuideArticle } from "@/data/articles/online-appointment-system-guide";
 import { tehranPrintPackagingExpo1405Article } from "@/data/articles/tehran-print-packaging-expo-1405";
 
 export const articles: Article[] = [
+  mashhadAppointmentWebsiteDesignArticle,
   aiWebsiteDesignGuideArticle,
   onlineAppointmentSystemGuideArticle,
   tehranPrintPackagingExpo1405Article,
@@ -326,10 +328,15 @@ export const articles: Article[] = [
     category: "وب و دیجیتال",
     publishedAt: "2026-11-03",
     imageUrl: "/images/blog/mashhad-service-website-guide.webp",
-    updatedAt: "2026-11-03",
+    updatedAt: "2026-11-20",
     readingMinutes: 7,
     author: "تیم پارس نگار",
-    relatedServiceSlugs: ["service-business-website", "corporate-website", "landing-page"],
+    relatedServiceSlugs: [
+      "service-business-website",
+      "corporate-website",
+      "landing-page",
+      "online-appointment-system",
+    ],
     body: [
       {
         heading: "سایت خدماتی چه فرقی دارد؟",
@@ -353,8 +360,15 @@ export const articles: Article[] = [
         heading: "نقش پارس نگار در مشهد",
         paragraphs: [
           "دفتر پارس نگار در مشهد است و جلسه نیازسنجی می‌تواند حضوری یا آنلاین باشد. مسیر پیشنهادی معمولاً از سایت کسب‌وکار خدماتی یا لندینگ متمرکز شروع می‌شود و در صورت نیاز با هویت بصری و چاپ هماهنگ می‌گردد.",
-          "اگر مشتریان از محدوده‌های مشخصی در مشهد می‌آیند، همان محدوده‌های واقعی و شیوه ارائه خدمت را توضیح دهید؛ نام شهر را بی‌هدف در همه متن‌ها تکرار نکنید. نشانی، شماره تماس و ساعت پاسخ‌گویی را با پروفایل کسب‌وکار و شبکه‌های اجتماعی هماهنگ نگه دارید. صفحه هر خدمت باید نمونه‌کار مرتبط، روش تماس یا رزرو و اطلاعات لازم برای مراجعه را سریع و در موبایل نشان دهد."
+          "اگر هدف اصلی سایت گرفتن نوبت است، مسیر [طراحی سایت نوبت‌دهی در مشهد](/blog/mashhad-appointment-website-design) و صفحه خدمت مربوط را جداگانه بررسی کنید؛ برای معرفی خدمات و استعلام، سایت خدماتی معمولاً کافی است.",
+          "اگر مشتریان از محدوده‌های مشخصی در مشهد می‌آیند، همان محدوده‌های واقعی و شیوه ارائه خدمت را توضیح دهید؛ نام شهر را بی‌هدف در همه متن‌ها تکرار نکنید. نشانی، شماره تماس و ساعت پاسخ‌گویی را با پروفایل کسب‌وکار و شبکه‌های اجتماعی هماهنگ نگه دارید. صفحه هر خدمت باید نمونه‌کار مرتبط، روش تماس یا رزرو و اطلاعات لازم برای مراجعه را سریع و در موبایل نشان دهد.",
         ],
+        serviceLink: {
+          href: "/services/online-appointment-system",
+          lead: "اگر رزرو آنلاین اولویت شماست، ",
+          label: "طراحی سایت نوبت‌دهی",
+          trail: " را ببینید.",
+        },
       },
     ],
   },
